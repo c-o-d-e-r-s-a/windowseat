@@ -1,0 +1,12 @@
+# Wallpaper media never goes in git; the starter pack ships as a GitHub Release asset.
+free wallpapers/
+*.mp4
+*.webm
+*.mkv
+*.mov
+*.avi
+*.wmv
+*.gif
+*.zip
+
+TASKS.md
