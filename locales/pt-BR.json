@@ -45,5 +45,16 @@
   "aboutBody": "Windowseat {0}\n\nAbrir a página do projeto no GitHub?",
   "aboutDevBuild": "versão de desenvolvimento",
   "livelyMissingBanner": "O Lively Wallpaper não está instalado. O Windowseat precisa dele para exibir os papéis de parede.",
-  "livelyMissingButton": "Obter o Lively Wallpaper"
+  "livelyMissingButton": "Obter o Lively Wallpaper",
+  "findMoreButton": "Encontrar mais papéis de parede",
+  "findMoreSites": "Melhores sites de papéis de parede",
+  "findMoreRecs": "Minhas recomendações",
+  "starterButton": "Baixar papéis de parede iniciais ({0} MB)",
+  "starterAsk": "Baixar {0} MB de papéis de parede iniciais gratuitos do GitHub? Eles são de domínio público. É preciso ter internet.",
+  "starterDownloading": "Baixando os papéis de parede iniciais...",
+  "starterProgress": "{0} de {1} MB",
+  "starterVerifying": "Verificando o download...",
+  "starterExtracting": "Adicionando os papéis de parede...",
+  "starterDone": "Pronto. {0} arquivos foram adicionados à sua pasta de papéis de parede.",
+  "starterFailed": "Não foi possível baixar os papéis de parede iniciais. Nada foi alterado. Verifique sua conexão com a internet e tente novamente mais tarde."
 }

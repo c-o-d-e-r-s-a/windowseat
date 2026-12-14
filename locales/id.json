@@ -45,5 +45,16 @@
   "aboutBody": "Windowseat {0}\n\nBuka halaman GitHub proyek ini?",
   "aboutDevBuild": "versi pengembangan",
   "livelyMissingBanner": "Lively Wallpaper belum terpasang. Windowseat memerlukannya untuk menampilkan wallpaper.",
-  "livelyMissingButton": "Dapatkan Lively Wallpaper"
+  "livelyMissingButton": "Dapatkan Lively Wallpaper",
+  "findMoreButton": "Cari wallpaper lainnya",
+  "findMoreSites": "Situs web wallpaper terbaik",
+  "findMoreRecs": "Rekomendasi saya",
+  "starterButton": "Unduh wallpaper awal ({0} MB)",
+  "starterAsk": "Unduh {0} MB wallpaper awal gratis dari GitHub? Semuanya milik domain publik. Perlu internet.",
+  "starterDownloading": "Mengunduh wallpaper awal...",
+  "starterProgress": "{0} dari {1} MB",
+  "starterVerifying": "Memeriksa unduhan...",
+  "starterExtracting": "Menambahkan wallpaper...",
+  "starterDone": "Selesai. {0} file ditambahkan ke folder wallpaper Anda.",
+  "starterFailed": "Wallpaper awal tidak dapat diunduh. Tidak ada yang diubah. Periksa koneksi internet Anda dan coba lagi nanti."
 }

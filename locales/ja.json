@@ -45,5 +45,16 @@
   "aboutBody": "Windowseat {0}\n\nプロジェクトの GitHub ページを開きますか？",
   "aboutDevBuild": "開発版",
   "livelyMissingBanner": "Lively Wallpaper がインストールされていません。Windowseat が壁紙を表示するために必要です。",
-  "livelyMissingButton": "Lively Wallpaper を入手"
+  "livelyMissingButton": "Lively Wallpaper を入手",
+  "findMoreButton": "壁紙をもっと探す",
+  "findMoreSites": "おすすめの壁紙サイト",
+  "findMoreRecs": "私のおすすめ",
+  "starterButton": "スターター壁紙をダウンロード（{0} MB）",
+  "starterAsk": "GitHub から無料のスターター壁紙 {0} MB をダウンロードしますか？ パブリックドメインの作品です。インターネット接続が必要です。",
+  "starterDownloading": "スターター壁紙をダウンロードしています...",
+  "starterProgress": "{0} / {1} MB",
+  "starterVerifying": "ダウンロードを確認しています...",
+  "starterExtracting": "壁紙を追加しています...",
+  "starterDone": "完了しました。壁紙フォルダーに {0} 個のファイルを追加しました。",
+  "starterFailed": "スターター壁紙をダウンロードできませんでした。何も変更されていません。インターネット接続を確認して、後でもう一度お試しください。"
 }

@@ -45,5 +45,16 @@
   "aboutBody": "Windowseat {0}\n\nOuvrir la page GitHub du projet ?",
   "aboutDevBuild": "version de développement",
   "livelyMissingBanner": "Lively Wallpaper n'est pas installé. Windowseat en a besoin pour afficher les fonds d'écran.",
-  "livelyMissingButton": "Obtenir Lively Wallpaper"
+  "livelyMissingButton": "Obtenir Lively Wallpaper",
+  "findMoreButton": "Trouver plus de fonds d'écran",
+  "findMoreSites": "Meilleurs sites de fonds d'écran",
+  "findMoreRecs": "Mes recommandations",
+  "starterButton": "Télécharger les fonds d'écran de départ ({0} Mo)",
+  "starterAsk": "Télécharger {0} Mo de fonds d'écran de départ gratuits depuis GitHub ? Ils sont dans le domaine public. Internet est nécessaire.",
+  "starterDownloading": "Téléchargement des fonds d'écran de départ...",
+  "starterProgress": "{0} sur {1} Mo",
+  "starterVerifying": "Vérification du téléchargement...",
+  "starterExtracting": "Ajout des fonds d'écran...",
+  "starterDone": "Terminé. {0} fichiers ont été ajoutés à votre dossier de fonds d'écran.",
+  "starterFailed": "Les fonds d'écran de départ n'ont pas pu être téléchargés. Rien n'a été modifié. Vérifiez votre connexion internet et réessayez plus tard."
 }

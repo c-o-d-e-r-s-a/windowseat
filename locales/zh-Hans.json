@@ -45,5 +45,16 @@
   "aboutBody": "Windowseat {0}\n\n要打开项目的 GitHub 页面吗？",
   "aboutDevBuild": "开发版本",
   "livelyMissingBanner": "Lively Wallpaper 没有安装。Windowseat 需要它来显示壁纸。",
-  "livelyMissingButton": "获取 Lively Wallpaper"
+  "livelyMissingButton": "获取 Lively Wallpaper",
+  "findMoreButton": "查找更多壁纸",
+  "findMoreSites": "最佳壁纸网站",
+  "findMoreRecs": "我的推荐",
+  "starterButton": "下载入门壁纸（{0} MB）",
+  "starterAsk": "要从 GitHub 下载 {0} MB 的免费入门壁纸吗？它们属于公共领域。需要联网。",
+  "starterDownloading": "正在下载入门壁纸...",
+  "starterProgress": "{0} / {1} MB",
+  "starterVerifying": "正在检查下载内容...",
+  "starterExtracting": "正在添加壁纸...",
+  "starterDone": "完成。已向壁纸文件夹添加 {0} 个文件。",
+  "starterFailed": "无法下载入门壁纸。没有任何更改。请检查网络连接，稍后再试。"
 }

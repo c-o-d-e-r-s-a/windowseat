@@ -45,5 +45,16 @@
   "aboutBody": "Windowseat {0}\n\nОткрыть страницу проекта на GitHub?",
   "aboutDevBuild": "версия для разработки",
   "livelyMissingBanner": "Lively Wallpaper не установлен. Он нужен Windowseat для показа обоев.",
-  "livelyMissingButton": "Получить Lively Wallpaper"
+  "livelyMissingButton": "Получить Lively Wallpaper",
+  "findMoreButton": "Найти больше обоев",
+  "findMoreSites": "Лучшие сайты с обоями",
+  "findMoreRecs": "Мои рекомендации",
+  "starterButton": "Скачать стартовые обои ({0} МБ)",
+  "starterAsk": "Скачать {0} МБ бесплатных стартовых обоев с GitHub? Они находятся в общественном достоянии. Нужен интернет.",
+  "starterDownloading": "Скачивание стартовых обоев...",
+  "starterProgress": "{0} из {1} МБ",
+  "starterVerifying": "Проверка загрузки...",
+  "starterExtracting": "Добавление обоев...",
+  "starterDone": "Готово. Файлов добавлено в папку с обоями: {0}.",
+  "starterFailed": "Не удалось скачать стартовые обои. Ничего не изменено. Проверьте подключение к интернету и попробуйте позже."
 }

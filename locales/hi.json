@@ -45,5 +45,16 @@
   "aboutBody": "Windowseat {0}\n\nक्या प्रोजेक्ट का GitHub पेज खोलें?",
   "aboutDevBuild": "डेवलपमेंट संस्करण",
   "livelyMissingBanner": "Lively Wallpaper इंस्टॉल नहीं है। वॉलपेपर दिखाने के लिए Windowseat को इसकी ज़रूरत है।",
-  "livelyMissingButton": "Lively Wallpaper पाएँ"
+  "livelyMissingButton": "Lively Wallpaper पाएँ",
+  "findMoreButton": "और वॉलपेपर खोजें",
+  "findMoreSites": "वॉलपेपर के लिए सबसे अच्छी वेबसाइटें",
+  "findMoreRecs": "मेरी सिफ़ारिशें",
+  "starterButton": "शुरुआती वॉलपेपर डाउनलोड करें ({0} MB)",
+  "starterAsk": "GitHub से {0} MB के मुफ़्त शुरुआती वॉलपेपर डाउनलोड करें? ये सार्वजनिक डोमेन में हैं। इसके लिए इंटरनेट चाहिए।",
+  "starterDownloading": "शुरुआती वॉलपेपर डाउनलोड हो रहे हैं...",
+  "starterProgress": "{1} MB में से {0} MB",
+  "starterVerifying": "डाउनलोड जाँचा जा रहा है...",
+  "starterExtracting": "वॉलपेपर जोड़े जा रहे हैं...",
+  "starterDone": "हो गया। आपके वॉलपेपर फ़ोल्डर में {0} फ़ाइलें जोड़ी गईं।",
+  "starterFailed": "शुरुआती वॉलपेपर डाउनलोड नहीं हो सके। कुछ भी नहीं बदला गया। अपना इंटरनेट कनेक्शन जाँचें और बाद में फिर कोशिश करें।"
 }

@@ -60,5 +60,16 @@
   "_comment_aboutBody": "{0} is a version number or the text from aboutDevBuild. The user answers Yes or No.",
   "aboutDevBuild": "development build",
   "livelyMissingBanner": "Lively Wallpaper is not installed. Windowseat needs it to show wallpapers.",
-  "livelyMissingButton": "Get Lively Wallpaper"
+  "livelyMissingButton": "Get Lively Wallpaper",
+  "findMoreButton": "Find more wallpapers",
+  "findMoreSites": "Best websites for wallpapers",
+  "findMoreRecs": "My recommendations",
+  "starterButton": "Download starter wallpapers ({0} MB)",
+  "starterAsk": "Download {0} MB of free starter wallpapers from GitHub? They are in the public domain. This needs the internet.",
+  "starterDownloading": "Downloading starter wallpapers...",
+  "starterProgress": "{0} of {1} MB",
+  "starterVerifying": "Checking the download...",
+  "starterExtracting": "Adding the wallpapers...",
+  "starterDone": "Done. {0} files were added to your wallpapers folder.",
+  "starterFailed": "The starter wallpapers could not be downloaded. Nothing was changed. Check your internet connection and try again later."
 }

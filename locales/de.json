@@ -45,5 +45,16 @@
   "aboutBody": "Windowseat {0}\n\nDie GitHub-Seite des Projekts öffnen?",
   "aboutDevBuild": "Entwicklungsversion",
   "livelyMissingBanner": "Lively Wallpaper ist nicht installiert. Windowseat braucht es, um Hintergründe anzuzeigen.",
-  "livelyMissingButton": "Lively Wallpaper herunterladen"
+  "livelyMissingButton": "Lively Wallpaper herunterladen",
+  "findMoreButton": "Weitere Hintergründe finden",
+  "findMoreSites": "Beste Websites für Hintergründe",
+  "findMoreRecs": "Meine Empfehlungen",
+  "starterButton": "Start-Hintergründe herunterladen ({0} MB)",
+  "starterAsk": "{0} MB kostenlose Start-Hintergründe von GitHub herunterladen? Sie sind gemeinfrei. Dafür wird das Internet benötigt.",
+  "starterDownloading": "Start-Hintergründe werden heruntergeladen...",
+  "starterProgress": "{0} von {1} MB",
+  "starterVerifying": "Download wird geprüft...",
+  "starterExtracting": "Hintergründe werden hinzugefügt...",
+  "starterDone": "Fertig. {0} Dateien wurden zu Ihrem Hintergrund-Ordner hinzugefügt.",
+  "starterFailed": "Die Start-Hintergründe konnten nicht heruntergeladen werden. Es wurde nichts geändert. Prüfen Sie Ihre Internetverbindung und versuchen Sie es später erneut."
 }

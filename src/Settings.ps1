@@ -236,6 +236,43 @@ $btnChooseFolder.Add_Click({
 Add-WsRow $folderSection.Panel $folderButtons
 [void]$outer.Controls.Add($folderSection.Box)
 
+# Starter wallpapers and "Find more wallpapers"
+$moreRow = New-WsFlow
+$moreRow.Margin = New-Object System.Windows.Forms.Padding(0, 0, 0, 10)
+$release = Read-Json (Join-Path $PSScriptRoot 'release.json')
+if (-not $release) { $release = Read-Json (Join-Path $PSScriptRoot '..\packs\starter\release.json') }
+if ($release -and $release.size_bytes -gt 0) {
+    $btnStarter = New-Object System.Windows.Forms.Button
+    $btnStarter.AutoSize = $true
+    $btnStarter.AutoSizeMode = 'GrowAndShrink'
+    $btnStarter.Text = Get-Text 'starterButton' ('{0:N0}' -f ($release.size_bytes / 1MB))
+    $btnStarter.Margin = New-Object System.Windows.Forms.Padding(0, 0, 8, 0)
+    $btnStarter.Add_Click({
+        if (-not (Show-WsMessage (Get-Text 'starterAsk' ('{0:N0}' -f ($release.size_bytes / 1MB))) -YesNo)) { return }
+        $btnStarter.Enabled = $false
+        # A separate process shows its own progress window, so this window stays responsive.
+        $p = Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -PassThru -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
+            "`"$PSScriptRoot\Get-StarterPack.ps1`"", '-Destination', "`"$(Join-Path $script:WsFolder 'Starter pack')`"", '-ShowDone'
+        while (-not $p.HasExited) { [System.Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 100 }
+        $btnStarter.Enabled = $true
+        Update-WsFolderLabels
+    })
+    [void]$moreRow.Controls.Add($btnStarter)
+}
+$btnFindMore = New-Object System.Windows.Forms.Button
+$btnFindMore.AutoSize = $true
+$btnFindMore.AutoSizeMode = 'GrowAndShrink'
+$btnFindMore.Text = Get-Text 'findMoreButton'
+$findMoreMenu = New-Object System.Windows.Forms.ContextMenuStrip
+foreach ($page in @(@('findMoreSites', 'wallpaper-sites.md'), @('findMoreRecs', 'my-recommendations.md'))) {
+    $item = $findMoreMenu.Items.Add((Get-Text $page[0]))
+    $item.Tag = "$WsGithubPage/blob/main/docs/$($page[1])"
+    $item.Add_Click({ param($s, $e) Start-Process $s.Tag })
+}
+$btnFindMore.Add_Click({ $findMoreMenu.Show($btnFindMore, 0, $btnFindMore.Height) })
+[void]$moreRow.Controls.Add($btnFindMore)
+[void]$outer.Controls.Add($moreRow)
+
 # Pause automatic changes
 $chkPaused = New-Object System.Windows.Forms.CheckBox
 $chkPaused.AutoSize = $true

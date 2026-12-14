@@ -45,5 +45,16 @@
   "aboutBody": "Windowseat {0}\n\n¿Abrir la página del proyecto en GitHub?",
   "aboutDevBuild": "versión de desarrollo",
   "livelyMissingBanner": "Lively Wallpaper no está instalado. Windowseat lo necesita para mostrar los fondos.",
-  "livelyMissingButton": "Obtener Lively Wallpaper"
+  "livelyMissingButton": "Obtener Lively Wallpaper",
+  "findMoreButton": "Buscar más fondos",
+  "findMoreSites": "Los mejores sitios web de fondos",
+  "findMoreRecs": "Mis recomendaciones",
+  "starterButton": "Descargar fondos iniciales ({0} MB)",
+  "starterAsk": "¿Descargar {0} MB de fondos iniciales gratuitos desde GitHub? Son de dominio público. Se necesita internet.",
+  "starterDownloading": "Descargando los fondos iniciales...",
+  "starterProgress": "{0} de {1} MB",
+  "starterVerifying": "Comprobando la descarga...",
+  "starterExtracting": "Añadiendo los fondos...",
+  "starterDone": "Listo. Se añadieron {0} archivos a tu carpeta de fondos.",
+  "starterFailed": "No se pudieron descargar los fondos iniciales. No se cambió nada. Revisa tu conexión a internet e inténtalo más tarde."
 }
