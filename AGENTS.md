@@ -1,10 +1,12 @@
 # AGENTS.md
 
-Instructions for AI coding agents working on Windowseat. Read this whole file before changing anything. `README.md` describes the product from the user's side; this file is the technical contract.
+Instructions for AI coding agents working on WindowSeat. Read this whole file before changing anything. `README.md` describes the product from the user's side; this file is the technical contract.
+
+**Name:** users see **WindowSeat** (capital S) everywhere: app title, shortcuts, installer, Store, docs. Internal identifiers stay `Windowseat` because existing installs use them: the scheduled task, `%LOCALAPPDATA%\Windowseat`, `%LOCALAPPDATA%\Programs\Windowseat`, `windowseat.log`, file names, and the repo folder. Don't rename those.
 
 ## What we are building
 
-A free, open-source Windows add-on for [Lively Wallpaper](https://github.com/rocksdanister/lively) that rotates live (video) wallpapers automatically. It offers an optional starter pack of public-domain wallpapers and two pages that help users find more ("Best websites for wallpapers" and "My recommendations"). It installs in one download with no admin rights, and lets anyone, including non-technical people anywhere in the world, choose when wallpapers change and manage their own collection.
+A free, open-source Windows add-on for [Lively Wallpaper](https://github.com/rocksdanister/lively) that rotates live (video) wallpapers automatically. The **WindowSeat app** keeps everything in one place: the user's wallpapers (with a preview), settings, the pages that help users find more ("Best websites for wallpapers" and "My recommendations"), an optional starter pack of public-domain wallpapers, and About (credits, license, the author: Saad Agaria). It installs with no admin rights from the Microsoft Store, winget, or a GitHub download, and lets anyone, including non-technical people anywhere in the world, choose when wallpapers change and manage their own collection. The app only runs while it's open; the scheduled engine does the rotating.
 
 Priorities, in order. When two conflict, the higher one wins:
 
@@ -15,16 +17,18 @@ Priorities, in order. When two conflict, the higher one wins:
 ## Hard rules
 
 - **No network calls** in any runtime script. There are exactly two exceptions, and both happen only when the user asks for them:
-  1. The installer may run `winget` to install Lively, after asking.
-  2. **The starter pack zip** may be downloaded from this project's own GitHub Release, at install time or from a Settings button, only after the user ticks a box that shows its size. Rules:
+  1. `Install.ps1` or the app's welcome screen may run `winget` to install Lively, after asking (a silent install counts as having asked, as today).
+  2. **The starter pack zip** may be downloaded from this project's own GitHub Release, from the app's welcome screen or Wallpapers page (or `Install.ps1 -StarterPack`), only after the user ticks a box or clicks a button that shows its size. A silent install (winget, Store) never downloads it. Rules:
      - the only allowed URL is the one in `packs/starter/release.json`, `https` on `github.com`, plus GitHub's own download redirect host (`objects.githubusercontent.com` or `release-assets.githubusercontent.com`; verify which);
      - write to a `.part` file and accept it only if its SHA256 matches `release.json`; otherwise delete it;
      - extract only entries with allowed wallpaper extensions plus `credits.txt`, and reject any entry path containing `..` or a drive letter;
      - a failure shows a clear message and never stops the install.
 
   Opening a web page in the browser when the user clicks a link (the wallpaper pages, About) is fine; Windowseat itself fetches nothing. No update checks, no telemetry, no other downloads.
+- **Zero cost.** Publishing and running WindowSeat must never need money: no paid service, certificate, subscription, or tool. Free routes only (Inno Setup, GitHub Actions on a public repo, winget-pkgs, a free individual Partner Center account, Microsoft's free signing of Store MSIX packages, SignPath Foundation later if it accepts us). If a step seems to need money, stop and report it.
+- **No resident process.** No tray icon, no background service. The app runs only while its window is open; rotation is done by the scheduled task.
 - **No admin.** Everything is per-user: files under `%LOCALAPPDATA%`, scheduled tasks for the current user only, never "Run with highest privileges". If something seems to need admin, stop and report it instead of working around it.
-- **Windows PowerShell 5.1 only** (built into Windows). Do not use PowerShell 7 syntax (`??`, `?:`, `-Parallel`, `ForEach-Object -AsJob`, and so on). .NET Framework 4.8 types (WinForms) are fine. No third-party modules.
+- **Windows PowerShell 5.1 only** (built into Windows). Do not use PowerShell 7 syntax (`??`, `?:`, `-Parallel`, `ForEach-Object -AsJob`, and so on). .NET Framework 4.8 types are fine: WPF loaded from a XAML string with `[Windows.Markup.XamlReader]` (the app), and WinForms. No `Add-Type` or other runtime compiling (it fails when `%TEMP%` has CJK characters). No third-party modules.
 - **Save every `.ps1` as UTF-8 with BOM.** PowerShell 5.1 reads BOM-less files as the system ANSI code page, which corrupts non-English text. Read and write JSON with `-Encoding UTF8`.
 - **Paths must work for everyone:** user names with spaces and non-ASCII characters (`C:\Users\José María`, `C:\Users\张伟`), other drive letters, and OneDrive. Always quote paths. Never hardcode `C:\`, a user name, or `C:\Wallpapers`. Use `$env:LOCALAPPDATA`, `$env:USERPROFILE`, and so on.
 - **No user-facing text in code.** Every string a user can see comes from `locales/<lang>.json` through the shared `Get-Text` helper. Write English strings in simple, short sentences with no idioms, so they translate well.
@@ -52,8 +56,9 @@ windowseat/                     (this repo)
     Common.ps1                  shared: paths, config/state load+save, logging, Get-Text, Lively discovery
     Rotate.ps1                  the engine; run by the scheduled task and by "Change wallpaper now"
     Schedule.ps1                registers/unregisters the scheduled task for a given mode
-    Settings.ps1                the settings window (WinForms)
-    Install.ps1                 per-user install / upgrade (idempotent); called by the setup .exe
+    Settings.ps1                the settings window (WinForms); replaced by App.ps1 in Task 8
+    App.ps1                     (Task 8) the WindowSeat app (WPF): Wallpapers, Settings, Find more, About, first-run welcome
+    Install.ps1                 per-user install / upgrade (idempotent); called by the setup .exe and the MSIX first run
     Uninstall.ps1               removes everything Windowseat added
     Get-StarterPack.ps1         downloads, verifies, and extracts the starter pack zip from GitHub Releases
   locales/
@@ -66,11 +71,16 @@ windowseat/                     (this repo)
   docs/
     wallpaper-sites.md          "Best websites for wallpapers"
     my-recommendations.md       "My recommendations": the owner's 49 favourites, linked to their pages
+  assets/                       (Task 7) logo master, windowseat.ico, store/ PNGs; the only images allowed in git
   installer/
     windowseat.iss              Inno Setup script (wraps Install.ps1 / Uninstall.ps1)
+  packaging/
+    msix/                       (Tasks 10-11) AppxManifest.xml and the entry launcher for the Store package
+    winget/                     (Task 13) winget-pkgs manifests
   tests/
     run.ps1                     runs every check in tests/; exits non-zero on failure
-  .github/workflows/release.yml builds Windowseat-Setup.exe + SHA256 on tag
+  LICENSE, NOTICE               Apache 2.0 and the attribution notice (Task 7; LICENSE is MIT until then)
+  .github/workflows/release.yml builds Windowseat-Setup.exe (+ the Store package) + SHA256 on tag
 ```
 
 ### On the user's machine
@@ -81,7 +91,7 @@ windowseat/                     (this repo)
 | Config, state, log | `%LOCALAPPDATA%\Windowseat\config.json`, `state.json`, `windowseat.log` |
 | Wallpapers (default) | `%LOCALAPPDATA%\Windowseat\Wallpapers\` (the starter pack goes in a `Starter pack` subfolder) |
 | Scheduled task | `Windowseat` in the Task Scheduler root, for the current user only |
-| Start menu | `Windowseat` folder: **Windowseat Settings**, **Change wallpaper now** (hotkey Ctrl+Alt+W), **My wallpapers** |
+| Start menu | `WindowSeat` folder (renamed in Task 7): **WindowSeat** (the app, from Task 8; today **Windowseat Settings**), **Change wallpaper now** (hotkey Ctrl+Alt+W), **My wallpapers**. The Store build has no **WindowSeat** shortcut, because the Store's Start entry is the app. |
 
 The wallpapers folder is under `%LOCALAPPDATA%` on purpose. Known-folder redirection often syncs Documents, Pictures, or Videos to OneDrive, which would upload hundreds of MB and break the "nothing leaves your PC" promise. Users can choose another folder in Settings.
 
@@ -114,7 +124,7 @@ Any file in the wallpaper folder (recursively) with an extension Lively can play
 - the zip contains the videos plus a `credits.txt` (title, author, source link, license for each);
 - `packs/starter/pack.csv` is the source of truth; `tools/New-StarterPack.ps1` refuses to build if any row's license isn't CC0, public domain, or "own work".
 
-**Finding more:** `docs/wallpaper-sites.md` and `docs/my-recommendations.md` are plain Markdown pages on GitHub. Settings has a **Find more wallpapers** button that opens them in the browser, only when clicked. They link to the sites; we never fetch from them.
+**Finding more:** `docs/wallpaper-sites.md` and `docs/my-recommendations.md` are plain Markdown pages on GitHub and the single source for that content. Today Settings has a **Find more wallpapers** button that opens them in the browser; from Task 8 the app renders the bundled copies on its Find more page. Links open in the browser only when clicked. They link to the sites; we never fetch from them.
 
 ### Scheduling
 
@@ -135,6 +145,26 @@ conhost.exe --headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File "
 | `manual` | task disabled | never (only "Change now", which runs `Rotate.ps1` without `-Auto`) |
 
 Battery conditions are off: the task must run on battery.
+
+### Distribution
+
+Three channels, all free, two packages built from the same `src/` by `release.yml`:
+
+| Channel | Package | Signed | How it installs |
+|---|---|---|---|
+| GitHub Releases | `Windowseat-Setup.exe` (Inno, per-user) | no (SmartScreen warns; SignPath later, optional) | Inno copies files, runs `Install.ps1 -Silent` |
+| winget (`winget-pkgs`) | the same `.exe`, silent switches | no (winget doesn't require it) | same, silently: never downloads the starter pack |
+| Microsoft Store | MSIX | by Microsoft, free, on submission | see below |
+
+All channels end the same way: the app's first-run welcome (Task 8) asks for the mode and offers the starter pack, so the Inno wizard has no custom pages.
+
+**MSIX is only a delivery vehicle; the runtime is the same as the Inno build.** Tasks 10 (proof of concept) and 11 implement it, and Task 10 must confirm each point first:
+- Manifest: `runFullTrust` and `unvirtualizedResources`, with `desktop6:FileSystemWriteVirtualization` and `RegistryWriteVirtualization` disabled, minimum Windows 10 2004 (10.0.19041.0). Without that, a packaged app's `%LOCALAPPDATA%` writes are redirected to a private folder that the scheduled task, Lively and Explorer can't see (the same issue as Store Lively).
+- The package's install path changes with every version, so nothing runs from it except the app's first start: `Install.ps1` copies the files to `%LOCALAPPDATA%\Programs\Windowseat\` and writes `package.json` (family name, version). The scheduled task points at that stable copy, as with Inno.
+- `Rotate.ps1 -Auto`, when `package.json` exists: if the package is newer, refresh the copy from the package's install location; if the package is gone (`Get-AppxPackage`), run `Uninstall.ps1 -Silent`. An MSIX uninstall can't run our code, so cleanup happens at the next sign-in or unlock.
+- Lively must never run inside our package context (don't start it as a child of the packaged app).
+- The entry point is a small launcher `.exe` (Microsoft's Package Support Framework launcher, or a tiny launcher compiled at build time in CI; never on the user's machine).
+- Store only: an MSIX installed outside the Store needs a trusted signature, which costs money, so the MSIX is never offered as a download.
 
 ## Verified facts about Lively
 
@@ -190,3 +220,4 @@ Each agent appends one entry when it finishes: date, task number, what was done,
 - 2026-12-14: Starter pack download button visibility. `Test-StarterPackComplete` in Common.ps1 (pack.csv + credits.txt on disk under Starter pack); Settings hides the button when complete and shows it again if files are missing or the user picks another folder; Install.ps1 now ships pack.csv beside release.json. tests\run.ps1 passes.
 - 2026-12-14: Task 6 (starter pack, find-more pages). The starter pack is 5 CC0 videos from freenaturestock.com (its license page says Creative Commons Zero, commercial use allowed). The Pixabay and Pexels candidates became link-only: `docs/my-recommendations.md` now has 82 rows (22 Pixabay + 10 Pexels added, sorted). Added `packs/starter/pack.csv`, `release.json`, `tools/New-StarterPack.ps1` (`-UpdateHashes`, `-Reencode`), `src/Get-StarterPack.ps1`, `tests/StarterPack.Check.ps1`, `docs/wallpaper-sites.md` (7 sites), 11 new strings in `locales/*.json` (machine-translated like the rest), and in Settings.ps1 a "Download starter wallpapers (N MB)" button and a "Find more wallpapers" menu. 4 of the 5 source videos were 4K (352 MB in total); with the owner's OK I installed ffmpeg per-user (winget `Gyan.FFmpeg`) and re-encoded them to 1080p H.264 (CRF 23, no audio) in a temp folder, so the zip is 114.7 MB (SHA256 in release.json); originals untouched. Verified: tests pass; the real zip passes the hash and size check and extracts to the expected 6 files; `Get-StarterPack.ps1` against the not-yet-uploaded release fails cleanly (HTTP 404 logged, message box, nothing written, exit 1); Settings.ps1 starts. NOT verified: a real download (release not uploaded yet), the progress window and the new Settings buttons by eye, 150% scaling. Design notes: redirects are followed by hand so every hop is checked against the host list; the progress window lives in Get-StarterPack.ps1, so Settings runs it as a separate process; `state.starterPack` keys are `Starter pack\<file>`; files already in the folder are never overwritten (and not recorded). The `published` column in pack.csv is empty (the site shows no dates). The built zip is `free wallpapers\windowseat-starter-pack.zip` (git-ignored); upload it as release `starter-pack-v1` with exactly that name. Open for Task 7: the setup .exe checkbox must call `Install.ps1 -StarterPack`; the README translations still describe the buttons in their own words.
 - 2026-12-14: Removed Settings "Pause automatic changes" checkbox; use **Never (I change it myself)** instead. Save sets `paused=false`; `Rotate.ps1` still honors legacy `paused:true` in config. Dropped `pauseCheckbox` from all locales; README notes temporary-off workflow. Verified: `tests\run.ps1` passes.
+- 2026-12-14: Planning after Task 6 (owner decisions, docs only, no code). (1) Display name **WindowSeat**; internal names stay `Windowseat`. (2) A WindowSeat app (WPF from XAML, no `Add-Type`) replaces Settings.ps1: Wallpapers with preview and "Set as wallpaper now" (`Rotate.ps1 -File`), Settings, Find more (renders the bundled docs), About (author, credits, NOTICE/LICENSE). No tray icon. (3) A first-run welcome in the app asks for the mode and offers the starter pack for every channel. This supersedes Task 6's note that the setup .exe checkbox calls `Install.ps1 -StarterPack`: the Inno wizard has no custom pages. (4) Distribution on GitHub, winget and the Microsoft Store, at zero cost (new hard rule). The Store gets an MSIX, signed free by Microsoft, used only as a delivery vehicle (see "Distribution"). GitHub and winget get the unsigned Inno .exe. SignPath Foundation is optional and later; it is not a gate, because it favours established projects. (5) License moves from MIT to Apache 2.0 with a NOTICE crediting Saad Agaria (Task 7). (6) The owner makes the logo. TASKS.md was renumbered: 7 license/name/logo, 8 app, 9 setup .exe + CI, 10 MSIX proof of concept, 11 Store package, 12 review, 13 release (GitHub, winget, Store), 14 migration. README.md describes the app and the three install channels. The translated docs/README.*.md files are not updated yet (Task 7 for the name and license, Task 8 for the app).
