@@ -323,13 +323,20 @@ $btnSave.Add_Click({
     if ($radSame) { $config.screens = if ($radSame.Checked) { 'same' } else { 'different' } }
     $config.wallpaperFolder = $script:WsFolder
     $config.paused = $chkPaused.Checked
+    $languageChanged = $config.language -ne $cmbLanguage.SelectedItem.Code
     $config.language = $cmbLanguage.SelectedItem.Code
     Save-Config $config
     $script:WsConfig = $config
+    $script:WsTexts = $null   # forget the cached language so the shortcut names and messages below use the new one
     Set-WindowseatSchedule -Mode $config.mode -IntervalHours $config.intervalHours
     Set-WsShortcuts $config.wallpaperFolder
     Write-Log "Settings saved: mode=$($config.mode) order=$($config.order) screens=$($config.screens) paused=$($config.paused) language=$($config.language)"
     [void](Show-WsMessage (Get-Text 'settingsSaved'))
+    # The window's text was built once at startup, so open a fresh window in the new language.
+    if ($languageChanged) {
+        Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\conhost.exe') -ArgumentList '--headless', 'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`""
+        $form.Close()
+    }
 })
 
 [void]$form.ShowDialog()
