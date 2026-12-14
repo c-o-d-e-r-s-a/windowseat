@@ -40,6 +40,8 @@ Open **Windowseat Settings** from the Start menu and pick one:
 | **Only when I start my computer** | A new wallpaper only after you sign in |
 | **Never (I change it myself)** | Use **Change wallpaper now** whenever you like |
 
+To stop automatic changes for a while, pick **Never (I change it myself)**. When you want them back, open Settings, choose your usual option, and click **Save**.
+
 ## Add or remove wallpapers
 
 - **Add your own:** click **Open my wallpapers folder** in Settings and drop video files (`.mp4`, `.webm`) into it. Windowseat picks them up automatically.

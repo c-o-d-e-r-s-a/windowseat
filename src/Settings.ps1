@@ -279,14 +279,6 @@ $btnFindMore.Add_Click({ $findMoreMenu.Show($btnFindMore, 0, $btnFindMore.Height
 [void]$moreRow.Controls.Add($btnFindMore)
 [void]$outer.Controls.Add($moreRow)
 
-# Pause automatic changes
-$chkPaused = New-Object System.Windows.Forms.CheckBox
-$chkPaused.AutoSize = $true
-$chkPaused.Text = Get-Text 'pauseCheckbox'
-$chkPaused.Checked = [bool]$script:WsConfig.paused
-$chkPaused.Margin = New-Object System.Windows.Forms.Padding(3, 3, 3, 10)
-[void]$outer.Controls.Add($chkPaused)
-
 # Language
 $languageRow = New-WsFlow
 $languageRow.Margin = New-Object System.Windows.Forms.Padding(0, 0, 0, 14)
@@ -365,7 +357,7 @@ $btnSave.Add_Click({
     $config.order = if ($radShuffle.Checked) { 'shuffle' } else { 'sequential' }
     if ($radSame) { $config.screens = if ($radSame.Checked) { 'same' } else { 'different' } }
     $config.wallpaperFolder = $script:WsFolder
-    $config.paused = $chkPaused.Checked
+    $config.paused = $false
     $languageChanged = $config.language -ne $cmbLanguage.SelectedItem.Code
     $config.language = $cmbLanguage.SelectedItem.Code
     Save-Config $config
