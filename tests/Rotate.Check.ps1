@@ -6,8 +6,10 @@ function Due($Mode, $Last, $Hours = 6, $Paused = $false) {
     Test-RotationDue @{ mode = $Mode; intervalHours = $Hours; paused = $Paused } $Last $now
 }
 Assert (Due 'unlock' $null) 'unlock: never rotated'
-Assert (Due 'unlock' '2026-12-13T11:55:00') 'unlock: 5 min ago'
-Assert (-not (Due 'unlock' '2026-12-13T11:57:00')) 'unlock: 3 min ago'
+Assert (Due 'unlock' '2026-12-13T11:55:00') 'unlock: over 60 s ago'
+Assert (Due 'unlock' '2026-12-13T11:57:00') 'unlock: 3 min ago'
+Assert (-not (Due 'unlock' '2026-12-13T11:59:10')) 'unlock: 50 s ago'
+Assert (Due 'unlock' '2026-12-13T11:59:00') 'unlock: 60 s ago'
 Assert (Due 'unlock' 'not a date') 'unlock: corrupt lastRotation'
 Assert (Due 'unlock' '2026-12-14T12:00:00') 'unlock: lastRotation in the future (clock changed)'
 Assert (Due 'daily' '2026-12-12T23:59:00') 'daily: yesterday'

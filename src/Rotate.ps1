@@ -9,7 +9,8 @@ function Test-RotationDue($Config, [string]$LastRotation, [datetime]$Now) {
     $known = [datetime]::TryParseExact($LastRotation, 's', [cultureinfo]::InvariantCulture, [Globalization.DateTimeStyles]::None, [ref]$last)
     if (-not $known -or $last -gt $Now) { return $true }
     switch ($Config.mode) {
-        'unlock' { return ($Now - $last).TotalMinutes -ge 5 }
+        # Collapses sign-in (30 s delay) + the next unlock; quick Win+L cycles still rotate after 60 s.
+        'unlock' { return ($Now - $last).TotalSeconds -ge 60 }
         'daily'  { return $last.Date -ne $Now.Date }
         # lastRotation is saved a few seconds after the trigger fired, so allow some slack or every other trigger is skipped.
         'hours'  { return ($Now - $last).TotalMinutes -ge $Config.intervalHours * 60 - 5 }
