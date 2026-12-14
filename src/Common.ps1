@@ -57,12 +57,13 @@ function Get-Config([string]$Path = $WsConfigPath) {
 function Save-Config($Config, [string]$Path = $WsConfigPath) { Save-Json $Config $Path }
 
 function Get-State([string]$Path = $WsStatePath) {
-    $state = [ordered]@{ played = @(); lastRotation = $null; imports = @{} }
+    $state = [ordered]@{ played = @(); lastRotation = $null; imports = @{}; createdImports = @() }
     $file = Read-Json $Path
     if ($file) {
         foreach ($p in $file.PSObject.Properties) {
             switch ($p.Name) {
-                'played'       { $state.played = @($p.Value | Where-Object { $_ -is [string] }) }
+                'played'         { $state.played = @($p.Value | Where-Object { $_ -is [string] }) }
+                'createdImports' { $state.createdImports = @($p.Value | Where-Object { $_ -is [string] }) }
                 'lastRotation' { if ($p.Value -is [string]) { $state.lastRotation = $p.Value } }
                 'imports'      {
                     if ($p.Value -is [System.Management.Automation.PSCustomObject]) {
@@ -97,19 +98,57 @@ function Get-Text([string]$Key, [Parameter(ValueFromRemainingArguments = $true)]
     $Key
 }
 
+# A message box rather than console text: install and uninstall run without a visible console. Returns $true for OK or Yes.
+function Show-WsMessage([string]$Text, [switch]$YesNo) {
+    Add-Type -AssemblyName System.Windows.Forms
+    $buttons, $icon = if ($YesNo) { 'YesNo', 'Question' } else { 'OK', 'Information' }
+    'OK', 'Yes' -contains [System.Windows.Forms.MessageBox]::Show($Text, (Get-Text 'appName'), $buttons, $icon)
+}
+
 # ---------- Lively: every interaction with Lively lives below this line ----------
 
-# Returns @{ Exe; WallpaperDir } or $null.
-# ponytail: installer locations only; the Microsoft Store version's paths are verified in Task 3.
-function Find-Lively {
+$WsLivelyView = Join-Path $env:LOCALAPPDATA 'Lively Wallpaper'
+
+# Returns @{ Exe; DataDir; Store } or $null. Works before Lively's first run, when Settings.json doesn't exist yet.
+# The Microsoft Store version keeps its data in its package's LocalCache, but sees (and expects in commands) %LOCALAPPDATA%\Lively Wallpaper.
+# ponytail: Store paths come from Lively's author (wiki and issues #1691, #1872); not tested on a real Store install yet.
+function Find-LivelyInstall {
     $exe = "$env:LOCALAPPDATA\Programs\Lively Wallpaper\Lively.exe",
            "$env:LOCALAPPDATA\Lively Wallpaper\Lively.exe",
            "$env:ProgramFiles\Lively Wallpaper\Lively.exe" |
            Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-    if (-not $exe) { Write-Log 'Lively.exe not found in any known location'; return $null }
-    $settings = Read-Json "$env:LOCALAPPDATA\Lively Wallpaper\Settings.json"
+    if ($exe) { return [pscustomobject]@{ Exe = $exe; DataDir = $WsLivelyView; Store = $false } }
+    $pkg = Get-AppxPackage -Name '12030rocksdanister.LivelyWallpaper' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($pkg) {
+        return [pscustomobject]@{ Exe = Join-Path $pkg.InstallLocation 'Build\Lively.exe'; Store = $true
+                                  DataDir = "$env:LOCALAPPDATA\Packages\$($pkg.PackageFamilyName)\LocalCache\Local\Lively Wallpaper" }
+    }
+    Write-Log 'Lively not found (installer locations or Microsoft Store package)'
+}
+
+# Returns @{ Exe; DataDir; Store; WallpaperDir } or $null. WallpaperDir is the real path on disk.
+function Find-Lively {
+    $lively = Find-LivelyInstall
+    if (-not $lively) { return $null }
+    $settings = Read-Json (Join-Path $lively.DataDir 'Settings.json')
     if (-not $settings -or -not $settings.WallpaperDir) { Write-Log 'Lively Settings.json is missing or has no WallpaperDir'; return $null }
-    [pscustomobject]@{ Exe = $exe; WallpaperDir = $settings.WallpaperDir }
+    $lively | Add-Member WallpaperDir (ConvertFrom-LivelyPath $lively $settings.WallpaperDir) -PassThru
+}
+
+function Switch-PathRoot([string]$Path, [string]$From, [string]$To) {
+    if ($Path -eq $From -or $Path.StartsWith("$From\", [StringComparison]::OrdinalIgnoreCase)) { return $To + $Path.Substring($From.Length) }
+    $Path
+}
+# Between Lively's own view of its data folder and the real path; a no-op for the installer version.
+function ConvertFrom-LivelyPath($Lively, [string]$Path) { Switch-PathRoot $Path $WsLivelyView $Lively.DataDir }
+function ConvertTo-LivelyPath($Lively, [string]$Path) { Switch-PathRoot $Path $Lively.DataDir $WsLivelyView }
+
+# The Store exe must be started through its app entry to run inside its package.
+function Start-Lively($Lively) {
+    if (-not $Lively.Store) { Start-Process -FilePath $Lively.Exe; return }
+    $pkg = Get-AppxPackage -Name '12030rocksdanister.LivelyWallpaper' | Select-Object -First 1
+    $appId = @((Get-AppxPackageManifest $pkg).Package.Applications.Application)[0].Id
+    Start-Process "shell:AppsFolder\$($pkg.PackageFamilyName)!$appId"
 }
 
 # setwp with a raw file copies it into wptmp every time, so find an earlier copy by file name and size.
@@ -121,12 +160,12 @@ function Find-LivelyImport($Lively, [IO.FileInfo]$File) {
     } | Select-Object -First 1 -ExpandProperty FullName
 }
 
-# The folder of the wallpaper on the primary screen, or $null.
-function Get-LivelyWallpaper {
-    try { $layout = Get-Content -LiteralPath "$env:LOCALAPPDATA\Lively Wallpaper\WallpaperLayout.json" -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json } catch { return $null }
+# The real folder of the wallpaper on the primary screen, or $null.
+function Get-LivelyWallpaper($Lively) {
+    try { $layout = Get-Content -LiteralPath (Join-Path $Lively.DataDir 'WallpaperLayout.json') -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json } catch { return $null }
     $entries = @($layout | Where-Object { $_.LivelyInfoPath })
     $primary = @($entries | Where-Object { $_.LivelyScreen.IsPrimary }) + $entries | Select-Object -First 1
-    if ($primary) { $primary.LivelyInfoPath.TrimEnd('\') }
+    if ($primary) { ConvertFrom-LivelyPath $Lively $primary.LivelyInfoPath.TrimEnd('\') }
 }
 
 # Returns $true if setwp exited in time. Lively.exe always exits 0, so callers confirm with Get-LivelyWallpaper.
@@ -140,7 +179,7 @@ function Invoke-LivelySetwp($Lively, [string]$Target) {
         Write-Log 'Lively is not running or started less than 60 s ago; waiting 20 s'
         Start-Sleep -Seconds 20
     }
-    $setwp = Start-Process -FilePath $Lively.Exe -ArgumentList @('setwp', '--file', "`"$Target`"") -PassThru -WindowStyle Hidden
+    $setwp = Start-Process -FilePath $Lively.Exe -ArgumentList @('setwp', '--file', "`"$(ConvertTo-LivelyPath $Lively $Target)`"") -PassThru -WindowStyle Hidden
     if ($setwp.WaitForExit(15000)) { return $true }
     Write-Log 'Lively setwp did not exit within 15 s; killing it'
     Stop-Process -Id $setwp.Id -Force -ErrorAction SilentlyContinue

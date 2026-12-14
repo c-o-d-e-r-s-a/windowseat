@@ -1,0 +1,124 @@
+﻿# Per-user install, also used to upgrade: keeps config.json, state.json and the wallpapers. Never needs admin.
+param(
+    [ValidateSet('unlock', 'daily', 'hours', 'signin', 'manual')]
+    [string]$Mode,
+    [switch]$Silent,
+    [switch]$StarterPack
+)
+
+. "$PSScriptRoot\Common.ps1"
+
+$WsLivelyDownloadPage = 'https://www.rocksdanister.com/lively/'
+$WsStartMenuDir = Join-Path ([Environment]::GetFolderPath('Programs')) 'Windowseat'
+
+# WScript.Shell is ANSI-only (it rejects or garbles paths like C:\Users\张伟) and Add-Type can't compile when %TEMP% has such
+# characters, so write an empty shell link (MS-SHLLINK: 76-byte header plus the 4-byte terminal block) and fill it in through
+# Shell.Application, which is Unicode.
+function Save-WsShortcut([string]$Path, [string]$Target, [string]$Arguments, [string]$WorkingDirectory, [int]$Hotkey) {
+    $bytes = New-Object byte[] 80
+    $bytes[0] = 0x4C
+    ([guid]'00021401-0000-0000-C000-000000000046').ToByteArray().CopyTo($bytes, 4)
+    $bytes[60] = 1   # ShowCommand: normal window
+    [IO.File]::WriteAllBytes($Path, $bytes)
+    $folder = (New-Object -ComObject Shell.Application).NameSpace([IO.Path]::GetDirectoryName($Path))
+    $link = $folder.ParseName([IO.Path]::GetFileName($Path)).GetLink
+    $link.Path = $Target
+    if ($Arguments) { $link.Arguments = $Arguments }
+    if ($WorkingDirectory) { $link.WorkingDirectory = $WorkingDirectory }
+    if ($Hotkey) { $link.Hotkey = $Hotkey }
+    $link.Save()
+}
+
+# ponytail: "My wallpapers" points at the folder chosen at install time; Settings must call this again when the folder changes.
+function Set-WsShortcuts([string]$WallpaperFolder) {
+    [void][IO.Directory]::CreateDirectory($WsStartMenuDir)
+    # Shortcut names are translated, so an earlier install may have used other names.
+    Get-ChildItem -LiteralPath $WsStartMenuDir -Filter '*.lnk' | Remove-Item -Force
+    $conhost = Join-Path $env:SystemRoot 'System32\conhost.exe'
+    $ps = '--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File'
+    $ctrlAltW = 0x0657   # HOTKEYF_CONTROL|HOTKEYF_ALT (0x06) in the high byte, VK 'W' in the low byte
+    foreach ($s in @(
+        @{ Name = 'shortcutSettings';     Target = $conhost; Arguments = "$ps `"$WsInstallDir\Settings.ps1`"" }
+        @{ Name = 'shortcutChangeNow';    Target = $conhost; Arguments = "$ps `"$WsInstallDir\Rotate.ps1`""; Hotkey = $ctrlAltW }
+        @{ Name = 'shortcutMyWallpapers'; Target = $WallpaperFolder }
+    )) {
+        $name = (Get-Text $s.Name).Split([IO.Path]::GetInvalidFileNameChars()) -join ''
+        $workDir = if ($s.Arguments) { $WsInstallDir }
+        Save-WsShortcut (Join-Path $WsStartMenuDir "$name.lnk") $s.Target $s.Arguments $workDir $s.Hotkey
+    }
+}
+
+if ($MyInvocation.InvocationName -eq '.') { return }
+
+$ErrorActionPreference = 'Stop'
+try {
+    Write-Log "----- Install started (Mode=$Mode, Silent=$Silent, StarterPack=$StarterPack) from $PSScriptRoot -----"
+
+    # The setup .exe may run this script from the install dir itself; then there is nothing to copy.
+    if ([IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\') -ne $WsInstallDir) {
+        [void][IO.Directory]::CreateDirectory("$WsInstallDir\locales")
+        Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1' | Copy-Item -Destination $WsInstallDir -Force
+        Get-ChildItem -LiteralPath "$PSScriptRoot\..\locales" -Filter '*.json' | Copy-Item -Destination "$WsInstallDir\locales" -Force
+        $release = "$PSScriptRoot\..\packs\starter\release.json"
+        if (Test-Path -LiteralPath $release) { Copy-Item -LiteralPath $release -Destination $WsInstallDir -Force }
+        Write-Log "Copied program files to $WsInstallDir"
+    }
+
+    $config = Get-Config
+    if ($Mode) { $config.mode = $Mode }
+    [void][IO.Directory]::CreateDirectory($WsDefaultWallpaperFolder)
+
+    if ($StarterPack) {
+        $getPack = Join-Path $WsInstallDir 'Get-StarterPack.ps1'
+        if (Test-Path -LiteralPath $getPack) {
+            # A failed download must never stop the install.
+            try { & $getPack -Destination (Join-Path $config.wallpaperFolder 'Starter pack') } catch { Write-Log "Starter pack failed: $($_.Exception.Message)" }
+        } else { Write-Log 'Starter pack requested, but Get-StarterPack.ps1 is not part of this version' }
+    }
+
+    $lively = Find-LivelyInstall
+    if (-not $lively) {
+        $winget = Get-Command winget.exe -ErrorAction SilentlyContinue
+        if ($winget -and ($Silent -or (Show-WsMessage (Get-Text 'livelyAskInstall') -YesNo))) {
+            Write-Log 'Installing Lively with winget'
+            $p = Start-Process -FilePath $winget.Source -Wait -PassThru -WindowStyle Hidden -ArgumentList `
+                'install --id rocksdanister.LivelyWallpaper -e --silent --accept-package-agreements --accept-source-agreements'
+            Write-Log "winget exited with code $($p.ExitCode)"
+            $lively = Find-LivelyInstall
+        }
+        if (-not $lively) {
+            Write-Log "Lively is not installed; opening $WsLivelyDownloadPage"
+            Start-Process $WsLivelyDownloadPage
+            [void](Show-WsMessage (Get-Text 'livelyManual'))
+        }
+    }
+    if ($lively) {
+        if (-not (Get-Process Lively -ErrorAction SilentlyContinue)) { Write-Log 'Starting Lively'; Start-Lively $lively }
+        # Lively writes Settings.json on its first run; the rotation below needs it.
+        $livelySettings = Join-Path $lively.DataDir 'Settings.json'
+        for ($i = 0; $i -lt 60 -and -not (Test-Path -LiteralPath $livelySettings); $i++) { Start-Sleep -Seconds 1 }
+        # Lively's own "Start with Windows" command (the per-user Run value "Lively"); respect it if the user turned it off in Lively.
+        if ((Read-Json $livelySettings).Startup -ne $false) {
+            $p = Start-Process -FilePath $lively.Exe -ArgumentList 'app', '--startup', 'true' -PassThru -WindowStyle Hidden
+            if (-not $p.WaitForExit(15000)) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+            Write-Log 'Asked Lively to start with Windows'
+        } else { Write-Log 'Lively is set not to start with Windows; leaving that choice alone' }
+    }
+
+    Save-Config $config
+    & "$WsInstallDir\Schedule.ps1" -Mode $config.mode -IntervalHours $config.intervalHours
+    Set-WsShortcuts $config.wallpaperFolder
+    Write-Log "Start menu shortcuts created in $WsStartMenuDir"
+
+    # A separate process, exactly like the "Change wallpaper now" shortcut.
+    $p = Start-Process -FilePath 'powershell.exe' -Wait -PassThru -WindowStyle Hidden `
+        -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$WsInstallDir\Rotate.ps1`""
+    Write-Log "First rotation exited with code $($p.ExitCode)"
+
+    Write-Log 'Install finished'
+    if (-not $Silent) { [void](Show-WsMessage (Get-Text 'installDone')) }
+    exit 0
+} catch {
+    Write-Log "ERROR: Install failed: $($_.Exception.Message)"
+    exit 1
+}

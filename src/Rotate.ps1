@@ -85,6 +85,7 @@ try {
     $import = $state.imports[$key]
     if ($import -and -not (Test-Path -LiteralPath (Join-Path $import $file.Name))) { $import = $null }
     if (-not $import) { $import = Find-LivelyImport $lively $file }
+    $created = -not $import
     if ($import) { Write-Log "Reusing Lively import: $import" } else { Write-Log 'No earlier Lively import; passing the file itself' }
 
     if (-not (Invoke-LivelySetwp $lively $(if ($import) { $import } else { $file.FullName }))) { exit 1 }
@@ -93,7 +94,7 @@ try {
     $confirmed = $false
     do {
         if (-not $import) { $import = Find-LivelyImport $lively $file }
-        $current = Get-LivelyWallpaper
+        $current = Get-LivelyWallpaper $lively
         if ($import -and $current -eq $import.TrimEnd('\')) { $confirmed = $true; break }
         Start-Sleep -Milliseconds 500
     } while ((Get-Date) -lt $deadline)
@@ -103,6 +104,8 @@ try {
     $state.played = $choice.Played
     $state.lastRotation = (Get-Date).ToString('s')
     $state.imports[$key] = $import
+    # Only imports Windowseat caused may be deleted on uninstall; reused ones may predate it.
+    if ($created) { $state.createdImports = @($state.createdImports) + $import }
     Save-State $state
     Write-Log "Wallpaper changed: $($choice.Pick)"
     exit 0

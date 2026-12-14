@@ -1,3 +1,12 @@
 {
-  "appName": "Windowseat"
+  "appName": "Windowseat",
+  "shortcutSettings": "Windowseat Settings",
+  "shortcutChangeNow": "Change wallpaper now",
+  "shortcutMyWallpapers": "My wallpapers",
+  "livelyAskInstall": "Windowseat needs the free app Lively Wallpaper to play wallpapers. Install Lively now from its official source? This needs an internet connection.",
+  "livelyManual": "Lively Wallpaper was not installed. Its download page will now open in your browser. Install Lively from that page. Then open the Start menu and click \"Change wallpaper now\".",
+  "installDone": "Windowseat is installed. To change when your wallpaper changes, open \"Windowseat Settings\" from the Start menu.",
+  "uninstallAsk": "Remove Windowseat from this computer? Lively Wallpaper will stay installed.",
+  "uninstallDone": "Windowseat was removed.",
+  "uninstallKeptWallpapers": "Windowseat was removed. Your wallpapers are still in this folder:\n{0}"
 }
