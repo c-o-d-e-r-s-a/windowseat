@@ -59,8 +59,10 @@ try {
         [void][IO.Directory]::CreateDirectory("$WsInstallDir\locales")
         Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1' | Copy-Item -Destination $WsInstallDir -Force
         Get-ChildItem -LiteralPath "$PSScriptRoot\..\locales" -Filter '*.json' | Copy-Item -Destination "$WsInstallDir\locales" -Force
-        $release = "$PSScriptRoot\..\packs\starter\release.json"
-        if (Test-Path -LiteralPath $release) { Copy-Item -LiteralPath $release -Destination $WsInstallDir -Force }
+        foreach ($ship in @('release.json', 'pack.csv')) {
+            $src = Join-Path $PSScriptRoot "..\packs\starter\$ship"
+            if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination $WsInstallDir -Force }
+        }
         Write-Log "Copied program files to $WsInstallDir"
     }
 

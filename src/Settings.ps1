@@ -199,10 +199,12 @@ function Update-WsFolderLabels {
     $toolTip.SetToolTip($lblFolderPath, $script:WsFolder)
     if (-not (Test-Path -LiteralPath $script:WsFolder -PathType Container)) {
         $lblFolderCount.Text = Get-Text 'folderMissing'
+        if ($script:btnStarter) { $script:btnStarter.Visible = $true }
         return
     }
     $count = (Get-WallpaperFiles $script:WsFolder).Count
     $lblFolderCount.Text = if ($count -eq 1) { Get-Text 'folderCountOne' } else { Get-Text 'folderCount' $count }
+    if ($script:btnStarter) { $script:btnStarter.Visible = -not (Test-StarterPackComplete $script:WsFolder) }
 }
 Update-WsFolderLabels
 Add-WsRow $folderSection.Panel $lblFolderPath -Fill
@@ -239,10 +241,12 @@ Add-WsRow $folderSection.Panel $folderButtons
 # Starter wallpapers and "Find more wallpapers"
 $moreRow = New-WsFlow
 $moreRow.Margin = New-Object System.Windows.Forms.Padding(0, 0, 0, 10)
+$script:btnStarter = $null
 $release = Read-Json (Join-Path $PSScriptRoot 'release.json')
 if (-not $release) { $release = Read-Json (Join-Path $PSScriptRoot '..\packs\starter\release.json') }
 if ($release -and $release.size_bytes -gt 0) {
-    $btnStarter = New-Object System.Windows.Forms.Button
+    $script:btnStarter = New-Object System.Windows.Forms.Button
+    $btnStarter = $script:btnStarter
     $btnStarter.AutoSize = $true
     $btnStarter.AutoSizeMode = 'GrowAndShrink'
     $btnStarter.Text = Get-Text 'starterButton' ('{0:N0}' -f ($release.size_bytes / 1MB))
@@ -258,6 +262,7 @@ if ($release -and $release.size_bytes -gt 0) {
         $btnStarter.Enabled = $true
         Update-WsFolderLabels
     })
+    $btnStarter.Visible = -not (Test-StarterPackComplete $script:WsFolder)
     [void]$moreRow.Controls.Add($btnStarter)
 }
 $btnFindMore = New-Object System.Windows.Forms.Button

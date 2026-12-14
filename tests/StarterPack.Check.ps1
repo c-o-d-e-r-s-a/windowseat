@@ -54,4 +54,20 @@ try {
     Assert ((Get-Content -LiteralPath (Join-Path $dest 'mine.mp4')) -eq 'user file') 'overwrote a user file'
     Assert ((Get-ChildItem -LiteralPath $dest).Count -eq 3) 'unexpected files in the destination'
     Assert (-not (Test-Path -LiteralPath (Join-Path $tmp 'out\escape.mp4')) -and -not (Test-Path -LiteralPath (Join-Path $tmp 'escape.mp4'))) 'a file escaped the destination'
+
+    # Settings hides the download button when every file from pack.csv is already in Starter pack.
+    $wallRoot = Join-Path $tmp 'ws-complete'
+    Assert (-not (Test-StarterPackComplete $wallRoot)) 'an empty folder looked complete'
+    $packDir = Join-Path $wallRoot 'Starter pack'
+    [void][IO.Directory]::CreateDirectory($packDir)
+    $manifest = Get-WsStarterPackManifestPath
+    Assert (Test-Path -LiteralPath $manifest) 'pack.csv was not found'
+    foreach ($row in Import-Csv -LiteralPath $manifest) {
+        [IO.File]::WriteAllBytes((Join-Path $packDir $row.file), [byte[]](1))
+    }
+    Assert (-not (Test-StarterPackComplete $wallRoot)) 'missing credits.txt looked complete'
+    Set-Content -LiteralPath (Join-Path $packDir 'credits.txt') -Value 'credits' -Encoding UTF8
+    Assert (Test-StarterPackComplete $wallRoot) 'a full starter pack was not detected'
+    Remove-Item -LiteralPath (Join-Path $packDir 'credits.txt') -Force
+    Assert (-not (Test-StarterPackComplete $wallRoot)) 'after deleting credits.txt still looked complete'
 } finally { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue }

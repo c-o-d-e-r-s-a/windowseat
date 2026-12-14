@@ -79,6 +79,31 @@ function Get-State([string]$Path = $WsStatePath) {
 
 function Save-State($State, [string]$Path = $WsStatePath) { Save-Json $State $Path }
 
+# pack.csv sits next to the scripts once installed; in the repo it lives under packs\starter.
+function Get-WsStarterPackManifestPath {
+    $nextToScripts = Join-Path $PSScriptRoot 'pack.csv'
+    if (Test-Path -LiteralPath $nextToScripts) { return $nextToScripts }
+    Join-Path $PSScriptRoot '..\packs\starter\pack.csv'
+}
+
+# True when every wallpaper from pack.csv and credits.txt are present under <WallpaperFolder>\Starter pack.
+function Test-StarterPackComplete([string]$WallpaperFolder) {
+    if (-not $WallpaperFolder) { return $false }
+    $manifest = Get-WsStarterPackManifestPath
+    if (-not (Test-Path -LiteralPath $manifest)) { return $false }
+    $packDir = Join-Path $WallpaperFolder 'Starter pack'
+    if (-not (Test-Path -LiteralPath $packDir -PathType Container)) { return $false }
+    try { $rows = Import-Csv -LiteralPath $manifest } catch { return $false }
+    foreach ($row in $rows) {
+        if (-not $row.file) { return $false }
+        $path = Join-Path $packDir $row.file
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return $false }
+        if ((Get-Item -LiteralPath $path).Length -le 0) { return $false }
+    }
+    $credits = Join-Path $packDir 'credits.txt'
+    (Test-Path -LiteralPath $credits -PathType Leaf) -and (Get-Item -LiteralPath $credits).Length -gt 0
+}
+
 # Locale files to try, best first: "es-MX" -> es, "zh-CN" -> zh-Hans, "pt-PT" -> pt-BR, then en.
 function Get-WsLocaleCodes([string]$Lang) {
     $base = $Lang.Split('-')[0]
