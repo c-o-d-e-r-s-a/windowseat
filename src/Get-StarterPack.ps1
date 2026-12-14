@@ -99,25 +99,32 @@ $form.StartPosition = 'CenterScreen'
 $form.FormBorderStyle = 'FixedDialog'
 $form.ControlBox = $false
 $form.TopMost = $true
-$form.ClientSize = New-Object Drawing.Size ([int](28 * $form.Font.Height), [int](5 * $form.Font.Height))
+$form.ClientSize = New-Object Drawing.Size ([int](24 * $form.Font.Height), [int](5 * $form.Font.Height))
+$layout = New-Object Windows.Forms.TableLayoutPanel
+$layout.Dock = 'Fill'
+$layout.ColumnCount = 1
+$layout.RowCount = 2
+$layout.Padding = New-Object Windows.Forms.Padding ([int]($form.Font.Height / 2))
+[void]$layout.RowStyles.Add((New-Object Windows.Forms.RowStyle ([Windows.Forms.SizeType]::Percent, 65)))
+[void]$layout.RowStyles.Add((New-Object Windows.Forms.RowStyle ([Windows.Forms.SizeType]::Absolute, [int](1.35 * $form.Font.Height))))
 $label = New-Object Windows.Forms.Label
 $label.AutoSize = $false
-$label.Dock = 'Top'
-$label.Height = [int](2.5 * $form.Font.Height)
-$label.Padding = New-Object Windows.Forms.Padding ([int]($form.Font.Height / 2))
+$label.Dock = 'Fill'
 $bar = New-Object Windows.Forms.ProgressBar
-$bar.Minimum = 0; $bar.Maximum = 100
-$bar.Width = $form.ClientSize.Width - [int](2 * $form.Font.Height)
-$bar.Location = New-Object Drawing.Point ([int]($form.Font.Height), [int](3 * $form.Font.Height))
-$form.Controls.AddRange(@($label, $bar))
+$bar.Dock = 'Fill'
+$bar.Minimum = 0
+$bar.Maximum = 100
+[void]$layout.Controls.Add($label, 0, 0)
+[void]$layout.Controls.Add($bar, 0, 1)
+$form.Controls.Add($layout)
 
 function Set-Status([string]$Text, [int]$Percent = -1) {
     $label.Text = $Text
     if ($Percent -ge 0) { $bar.Value = [Math]::Min($Percent, 100) }
+    $bar.Refresh()
     [Windows.Forms.Application]::DoEvents()
 }
 
-$part = $null
 try {
     Write-Log "Starter pack: started, destination $Destination"
     $releaseFile = "$PSScriptRoot\release.json", "$PSScriptRoot\..\packs\starter\release.json" | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
@@ -127,20 +134,40 @@ try {
     $size = [long]$release.size_bytes
     $sizeMb = '{0:N0}' -f ($size / 1MB)
 
-    $form.Show()
-    $wallpaperRoot = Split-Path -Parent ([IO.Path]::GetFullPath($Destination).TrimEnd('\'))
-    [void][IO.Directory]::CreateDirectory($wallpaperRoot)
-    $part = Join-Path $wallpaperRoot 'windowseat-starter-pack.zip.part'
-    Set-Status (Get-Text 'starterDownloading') 0
-    Save-WsPack $release.url $part $size {
-        param($bytes)
-        Set-Status ((Get-Text 'starterDownloading') + "`n" + (Get-Text 'starterProgress' ('{0:N0}' -f ($bytes / 1MB)) $sizeMb)) ([int](100 * $bytes / $size))
+    $packOk = $false
+    $extracted = $null
+    $failMessage = $null
+    # ShowDialog keeps a real message loop running so the progress bar repaints during the download.
+    $form.Add_Shown({
+        $part = $null
+        try {
+            $wallpaperRoot = Split-Path -Parent ([IO.Path]::GetFullPath($Destination).TrimEnd('\'))
+            [void][IO.Directory]::CreateDirectory($wallpaperRoot)
+            $part = Join-Path $wallpaperRoot 'windowseat-starter-pack.zip.part'
+            Set-Status (Get-Text 'starterDownloading') 0
+            Save-WsPack $release.url $part $size {
+                param($bytes)
+                Set-Status ((Get-Text 'starterDownloading') + "`n" + (Get-Text 'starterProgress' ('{0:N0}' -f ($bytes / 1MB)) $sizeMb)) ([int](100 * $bytes / $size))
+            }
+            Set-Status (Get-Text 'starterVerifying') 100
+            if (-not (Confirm-WsPackFile $part $release.sha256 $size)) { throw 'The downloaded file does not match the expected size or SHA256; it was deleted' }
+            Set-Status (Get-Text 'starterExtracting') 100
+            $script:extracted = Expand-WsPack $part $Destination
+            Remove-Item -LiteralPath $part -Force
+            $script:packOk = $true
+        } catch {
+            $script:failMessage = $_.Exception.Message
+            if ($part) { Remove-Item -LiteralPath $part -Force -ErrorAction SilentlyContinue }
+        } finally {
+            $form.Close()
+        }
+    })
+    [void]$form.ShowDialog()
+    if (-not $packOk) {
+        Write-Log "Starter pack: FAILED: $failMessage"
+        [void](Show-WsMessage (Get-Text 'starterFailed'))
+        exit 1
     }
-    Set-Status (Get-Text 'starterVerifying') 100
-    if (-not (Confirm-WsPackFile $part $release.sha256 $size)) { throw 'The downloaded file does not match the expected size or SHA256; it was deleted' }
-    Set-Status (Get-Text 'starterExtracting') 100
-    $extracted = Expand-WsPack $part $Destination
-    Remove-Item -LiteralPath $part -Force
 
     # Uninstall removes the default wallpapers folder only when every file in it is listed here.
     $leaf = Split-Path -Leaf $Destination
@@ -151,13 +178,10 @@ try {
     $state.starterPack = $map
     Save-State $state
     Write-Log "Starter pack: done, $($extracted.Count) files added"
-    $form.Close()
     if ($ShowDone) { [void](Show-WsMessage (Get-Text 'starterDone' $extracted.Count)) }
     exit 0
 } catch {
     Write-Log "Starter pack: FAILED: $($_.Exception.Message)"
-    if ($part) { Remove-Item -LiteralPath $part -Force -ErrorAction SilentlyContinue }
-    $form.Close()
     [void](Show-WsMessage (Get-Text 'starterFailed'))
     exit 1
 }

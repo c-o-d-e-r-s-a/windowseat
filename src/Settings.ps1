@@ -251,7 +251,8 @@ if ($release -and $release.size_bytes -gt 0) {
         if (-not (Show-WsMessage (Get-Text 'starterAsk' ('{0:N0}' -f ($release.size_bytes / 1MB))) -YesNo)) { return }
         $btnStarter.Enabled = $false
         # A separate process shows its own progress window, so this window stays responsive.
-        $p = Start-Process -FilePath 'powershell.exe' -WindowStyle Hidden -PassThru -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
+        $conhost = Join-Path $env:SystemRoot 'System32\conhost.exe'
+        $p = Start-Process -FilePath $conhost -PassThru -ArgumentList '--headless', 'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
             "`"$PSScriptRoot\Get-StarterPack.ps1`"", '-Destination', "`"$(Join-Path $script:WsFolder 'Starter pack')`"", '-ShowDone'
         while (-not $p.HasExited) { [System.Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 100 }
         $btnStarter.Enabled = $true
