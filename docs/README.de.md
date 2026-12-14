@@ -1,0 +1,100 @@
+# Windowseat
+
+[English](../README.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · **Deutsch** · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · [Bahasa Indonesia](README.id.md) · [Türkçe](README.tr.md)
+
+> Maschinelle Übersetzung, noch nicht von Muttersprachlern geprüft. Die englische Version ([README.md](../README.md)) ist das Original.
+
+**Jedes Mal, wenn Sie Ihren Laptop öffnen, ein neuer Anblick.**
+
+Windowseat gibt Ihrem Windows-Desktop einen bewegten Hintergrund (ein kurzes Video in Endlosschleife, zum Beispiel ein Zug im Sonnenuntergang oder Schnee, der auf einen See fällt) und wechselt ihn automatisch für Sie. Jeder Hintergrund wird einmal gezeigt, bevor sich einer wiederholt.
+
+> **Status: in Entwicklung.** Noch nicht bereit zur Installation. Diese Seite beschreibt, wie Windowseat funktionieren wird.
+
+---
+
+## Was Sie brauchen
+
+- Einen Computer mit **Windows 10 oder Windows 11**
+- Eine Internetverbindung **nur während der Installation**. Danach funktioniert alles offline.
+
+Windowseat nutzt die kostenlose App [Lively Wallpaper](https://github.com/rocksdanister/lively), um die Videos abzuspielen. Wenn Sie sie nicht haben, holt das Installationsprogramm sie für Sie aus der offiziellen Quelle.
+
+## Installieren
+
+1. Laden Sie **`Windowseat-Setup.exe`** von der [Releases-Seite](../../../releases) herunter.
+2. Doppelklicken Sie darauf.
+   - Wenn Windows *„Der Computer wurde durch Windows geschützt“* meldet, klicken Sie auf **Weitere Informationen** und dann auf **Trotzdem ausführen**. Diese Meldung erscheint bei neuen Apps, die noch nicht weit bekannt sind. Sie können den gesamten Code von Windowseat auf dieser Seite lesen.
+3. Wählen Sie, **wann Ihr Hintergrund wechseln soll**.
+4. Lassen Sie **„Starter-Paket mit Hintergründen herunterladen“** angehakt, wenn Sie eine fertige Sammlung kostenloser Hintergründe möchten (die Größe steht neben dem Kästchen). Entfernen Sie den Haken, wenn Sie nur Ihre eigenen Videos nutzen wollen.
+5. Klicken Sie auf **Installieren**.
+
+Das war's. Sie brauchen kein Administrator-Kennwort.
+
+## Wählen, wann er wechselt
+
+Öffnen Sie **Windowseat-Einstellungen** im Startmenü und wählen Sie eine Option:
+
+| Option | Was passiert |
+|---|---|
+| **Jedes Mal, wenn ich zum Computer zurückkehre** *(Standard)* | Ein neuer Hintergrund, wenn Sie den Computer einschalten, aufwecken oder entsperren |
+| **Einmal am Tag** | Ein neuer Hintergrund pro Tag |
+| **Alle paar Stunden** | Sie wählen die Anzahl der Stunden |
+| **Nur wenn ich den Computer starte** | Ein neuer Hintergrund nur nach der Anmeldung |
+| **Nie (ich wechsle selbst)** | Nutzen Sie **Hintergrund jetzt wechseln**, wann Sie möchten |
+
+## Hintergründe hinzufügen oder entfernen
+
+- **Eigene hinzufügen:** Klicken Sie in den Einstellungen auf **Meinen Hintergrund-Ordner öffnen** und legen Sie Videodateien (`.mp4`, `.webm`) hinein. Windowseat findet sie automatisch.
+- **Einen entfernen:** Löschen Sie ihn aus diesem Ordner.
+- **Alle Starter-Hintergründe entfernen:** Löschen Sie den Ordner **Starter pack**.
+- **Die Starter-Hintergründe später holen:** Klicken Sie in den Einstellungen auf **Starter-Hintergründe herunterladen**.
+
+## Weitere Hintergründe finden
+
+Klicken Sie in den Einstellungen auf **Weitere Hintergründe finden** oder öffnen Sie diese Seiten (auf Englisch):
+
+- [Beste Websites für Hintergründe](wallpaper-sites.md): gute Orte zum Herunterladen von Live-Hintergründen und wie Sie dabei sicher bleiben.
+- [Meine Empfehlungen](my-recommendations.md): meine liebsten Live-Hintergründe, jeweils mit Link zur Seite, auf der Sie sie herunterladen können.
+
+Laden Sie ein Video herunter und legen Sie es in Ihren Hintergrund-Ordner. Mehr ist nicht nötig.
+
+## Sofort wechseln
+
+- Klicken Sie im Startmenü auf **Hintergrund jetzt wechseln**, oder
+- drücken Sie **Strg + Alt + W**.
+
+## Deinstallieren
+
+Öffnen Sie in Windows **Einstellungen → Apps → Installierte Apps**, suchen Sie **Windowseat** und klicken Sie auf **Deinstallieren**. Windowseat entfernt alles, was es hinzugefügt hat. Lively Wallpaper bleibt installiert; Sie können es auf dieselbe Weise entfernen, wenn Sie möchten.
+
+## Ihre Privatsphäre
+
+- Windowseat **verbindet sich nie von selbst mit dem Internet**. Es gibt keine Konten, keine Werbung, keine Nachverfolgung und keine Update-Prüfung.
+- Es geht nur in zwei Fällen online, und nur wenn Sie zustimmen:
+  - um Lively zu installieren, falls Sie es nicht haben;
+  - um das Starter-Paket von der GitHub-Seite dieses Projekts herunterzuladen.
+- Das Starter-Paket wird vor dem Entpacken mit einem Fingerabdruck (SHA256) geprüft. Stimmt er nicht genau überein, wird das Paket gelöscht. So erhalten Sie nur die Dateien, die wir veröffentlicht haben.
+- Ihre Hintergründe und Einstellungen bleiben auf Ihrem Computer.
+- Es läuft nur mit Ihrem Benutzerkonto, nie als Administrator.
+- Lively Wallpaper ist eine eigene App mit eigener Update-Prüfung. Details finden Sie auf [der Seite von Lively](https://github.com/rocksdanister/lively).
+
+## Fragen
+
+**Macht es meinen Computer langsam oder verbraucht es Akku?**
+Lively pausiert das Video, wenn ein Spiel oder eine Vollbild-App geöffnet ist, und Sie können in den Einstellungen von Lively festlegen, dass es im Akkubetrieb pausiert. Windowseat selbst läuft nur etwa eine Sekunde, wenn es den Hintergrund wechselt.
+
+**Ich habe zwei Bildschirme. Was passiert?**
+Sie können auf jedem Bildschirm denselben Hintergrund zeigen oder auf jedem einen anderen (in den Einstellungen).
+
+**Kann ich meine eigenen Fotos verwenden?**
+Ja. Bilder und GIFs funktionieren auch, solange Lively sie abspielen kann.
+
+## Danksagung
+
+- Die Wiedergabe der Hintergründe übernimmt [Lively Wallpaper](https://github.com/rocksdanister/lively) von rocksdanister.
+- Jeder Hintergrund im Starter-Paket ist gemeinfrei. Autor und Quelle jedes Hintergrunds stehen in [`packs/starter/pack.csv`](../packs/starter/pack.csv) und in `credits.txt` in Ihrem Ordner Starter pack.
+- Die Hintergründe auf den Empfehlungsseiten gehören ihren Urhebern und sind nicht in Windowseat enthalten.
+
+## Lizenz
+
+Der Code von Windowseat steht unter der [MIT-Lizenz](../LICENSE).

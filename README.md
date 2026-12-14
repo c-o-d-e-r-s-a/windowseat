@@ -2,6 +2,8 @@
 
 **A new view every time you open your laptop.**
 
+English · [Español](docs/README.es.md) · [Português (Brasil)](docs/README.pt-BR.md) · [Français](docs/README.fr.md) · [Deutsch](docs/README.de.md) · [Русский](docs/README.ru.md) · [简体中文](docs/README.zh-Hans.md) · [日本語](docs/README.ja.md) · [한국어](docs/README.ko.md) · [हिन्दी](docs/README.hi.md) · [العربية](docs/README.ar.md) · [Bahasa Indonesia](docs/README.id.md) · [Türkçe](docs/README.tr.md)
+
 Windowseat gives your Windows desktop a moving wallpaper (a short, looping video, like a train passing at sunset or snow falling on a lake) and changes it for you automatically. Every wallpaper is shown once before any repeats.
 
 > **Status: in development.** Not ready to install yet. This page describes how Windowseat will work.
@@ -32,11 +34,11 @@ Open **Windowseat Settings** from the Start menu and pick one:
 
 | Option | What happens |
 |---|---|
-| **Every time I come back to my computer** *(default)* | A new wallpaper when you turn on, wake, or unlock your computer |
+| **Every time I return to my computer** *(default)* | A new wallpaper when you turn on, wake, or unlock your computer |
 | **Once a day** | One new wallpaper per day |
 | **Every few hours** | You choose how many hours |
 | **Only when I start my computer** | A new wallpaper only after you sign in |
-| **Never (I'll change it myself)** | Use **Change wallpaper now** whenever you like |
+| **Never (I change it myself)** | Use **Change wallpaper now** whenever you like |
 
 ## Add or remove wallpapers
 

@@ -79,6 +79,16 @@ function Get-State([string]$Path = $WsStatePath) {
 
 function Save-State($State, [string]$Path = $WsStatePath) { Save-Json $State $Path }
 
+# Locale files to try, best first: "es-MX" -> es, "zh-CN" -> zh-Hans, "pt-PT" -> pt-BR, then en.
+function Get-WsLocaleCodes([string]$Lang) {
+    $base = $Lang.Split('-')[0]
+    $codes = @($Lang)
+    if ($Lang -match '^zh-(CN|SG|Hans)') { $codes += 'zh-Hans' }
+    $codes += $base
+    if ($base -eq 'pt') { $codes += 'pt-BR' }
+    $codes + 'en'
+}
+
 # Locale files sit next to the scripts once installed, and one level up in the repo.
 function Get-Text([string]$Key, [Parameter(ValueFromRemainingArguments = $true)][object[]]$Values) {
     if ($null -eq $script:WsTexts) {
@@ -87,7 +97,7 @@ function Get-Text([string]$Key, [Parameter(ValueFromRemainingArguments = $true)]
         if ($dir) {
             $lang = (Get-Config).language
             if ($lang -eq 'auto') { $lang = (Get-UICulture).Name }
-            $script:WsTexts = @($lang, $lang.Split('-')[0], 'en' | ForEach-Object { Read-Json (Join-Path $dir "$_.json") } | Select-Object -First 1) +
+            $script:WsTexts = @(Get-WsLocaleCodes $lang | ForEach-Object { Read-Json (Join-Path $dir "$_.json") } | Select-Object -First 1) +
                               @(Read-Json (Join-Path $dir 'en.json'))
         }
     }
