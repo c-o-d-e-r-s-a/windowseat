@@ -21,7 +21,7 @@ The package layout mirrors the repo, so `Install.ps1` and `App.ps1` find their f
 ```
 <stage>\WindowSeat.exe
 <stage>\AppxManifest.xml          (set Version="x.y.z.0")
-<stage>\src\*.ps1
+<stage>\src\*.ps1, src\WsCaption.dll
 <stage>\locales\*.json
 <stage>\assets\windowseat.ico, assets\store\*.png
 <stage>\docs\wallpaper-sites.md, docs\my-recommendations.md

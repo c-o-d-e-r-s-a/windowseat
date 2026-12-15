@@ -102,6 +102,8 @@ try {
     if ([IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\') -ne $WsInstallDir) {
         [void][IO.Directory]::CreateDirectory("$WsInstallDir\locales")
         Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1' | Copy-Item -Destination $WsInstallDir -Force
+        $captionDll = Join-Path $PSScriptRoot 'WsCaption.dll'
+        if (Test-Path -LiteralPath $captionDll) { Copy-Item -LiteralPath $captionDll -Destination $WsInstallDir -Force }
         Get-ChildItem -LiteralPath "$PSScriptRoot\..\locales" -Filter '*.json' | Copy-Item -Destination "$WsInstallDir\locales" -Force
         foreach ($ship in 'assets\windowseat.ico', 'packs\starter\release.json', 'packs\starter\pack.csv',
                           'docs\wallpaper-sites.md', 'docs\my-recommendations.md', 'NOTICE', 'LICENSE') {

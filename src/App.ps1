@@ -430,7 +430,7 @@ $xaml = @'
 '@
 
 # Dark is the default; config.theme = light keeps the colours above. Applied once at start, so changing it reopens the app. Dark = the light hex colours above mapped to these.
-# ponytail: the title bar stays light (a dark one needs a Win32 call and Add-Type is not allowed); ComboBox and tab headers stay light, because their default templates hard-code light colours.
+# ponytail: ComboBox and tab headers stay light in dark mode, because their default templates hard-code light colours.
 $script:WsDark = $script:WsConfig.theme -ne 'light'
 $script:WsRuleColor = '#EEEEEE'
 if ($script:WsDark) {
@@ -480,6 +480,18 @@ if ($ico) {
 }
 
 # ---------- helpers ----------
+
+# Native title bar colours via src\WsCaption.dll (built at release time; no Add-Type at runtime).
+function Set-WsWindowCaptionTheme([IntPtr]$Handle, [bool]$Dark) {
+    $dll = Find-WsFile 'WsCaption.dll' (Join-Path $PSScriptRoot 'WsCaption.dll')
+    if (-not $dll) { return }
+    try {
+        $m = [Reflection.Assembly]::LoadFrom($dll).GetType('Windowseat.WsCaption').GetMethod('Apply')
+        [void]$m.Invoke($null, @($Handle, $Dark))
+    } catch {
+        Write-Log "App: caption theme: $($_.Exception.Message)"
+    }
+}
 
 # Runs one of our scripts in a separate process with no window, so this window stays responsive. Always -File, never
 # -EncodedCommand: antivirus programs (Bitdefender, verified) kill hidden PowerShell with encoded commands.
@@ -1174,6 +1186,11 @@ if ((Get-State).welcomeDone -eq $true -and (Test-Path -LiteralPath $WsConfigPath
     # ponytail: first-run only; later launches stay 1060x720 until we save bounds in state.json
     $window.WindowState = 'Maximized'
 }
+
+$window.Add_SourceInitialized({
+    $hwnd = (New-Object Windows.Interop.WindowInteropHelper $window).Handle
+    Set-WsWindowCaptionTheme -Handle $hwnd -Dark $script:WsDark
+})
 
 $window.Add_Closed({ Stop-WsPreview })
 [void]$window.ShowDialog()

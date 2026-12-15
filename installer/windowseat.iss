@@ -63,6 +63,7 @@ turkish.InstallFailed=WindowSeat kurulumu tamamlanamadı. Nedenini bu dosyada bu
 ; The files go flat into {app}, the layout Install.ps1 itself creates. No media, ever.
 [Files]
 Source: "..\src\*.ps1"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\src\WsCaption.dll"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\locales\*.json"; DestDir: "{app}\locales"; Flags: ignoreversion
 Source: "..\assets\windowseat.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\packs\starter\release.json"; DestDir: "{app}"; Flags: ignoreversion
