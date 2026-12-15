@@ -66,7 +66,7 @@ $xaml = @'
   <Window.Resources>
     <!--THEME-->
     <SolidColorBrush x:Key="Muted" Color="#5F5F5F"/>
-    <SolidColorBrush x:Key="Accent" Color="#C2570C"/>
+    <SolidColorBrush x:Key="Accent" Color="#E85D04"/>
     <Style TargetType="Button">
       <Setter Property="Padding" Value="16,7"/>
       <Setter Property="Margin" Value="0,0,8,8"/>
@@ -166,7 +166,7 @@ $xaml = @'
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#E8E8E8"/></Trigger>
               <Trigger Property="IsSelected" Value="True">
-                <Setter TargetName="Bd" Property="Background" Value="#FBE6D4"/>
+                <Setter TargetName="Bd" Property="Background" Value="#FFE8D4"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
               </Trigger>
             </ControlTemplate.Triggers>
@@ -192,7 +192,7 @@ $xaml = @'
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#F0F0F0"/></Trigger>
-              <Trigger Property="IsSelected" Value="True"><Setter TargetName="Bd" Property="Background" Value="#FBE6D4"/></Trigger>
+              <Trigger Property="IsSelected" Value="True"><Setter TargetName="Bd" Property="Background" Value="#FFE8D4"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -437,7 +437,7 @@ if ($script:WsDark) {
     $map = @{
         '#FFFFFF' = '#202020'; '#FDFDFD' = '#2B2B2B'; '#F3F3F3' = '#1B1B1B'; '#E5E5E5' = '#3A3A3A'
         '#FBFBFB' = '#2D2D2D'; '#1A1A1A' = '#F0F0F0'; '#CFCFCF' = '#505050'; '#E8E8E8' = '#2C2C2C'
-        '#F0F0F0' = '#2C2C2C'; '#FBE6D4' = '#4A2A14'; '#F7F7F7' = '#2A2A2A'; '#FFF4CE' = '#3D3515'
+        '#F0F0F0' = '#2C2C2C'; '#FFE8D4' = '#4A2A14'; '#FBE6D4' = '#4A2A14'; '#F7F7F7' = '#2A2A2A'; '#FFF4CE' = '#3D3515'
         '#F0D58C' = '#6B5B1E'; '#5F5F5F' = '#A8A8A8'; '#0B5CAD' = '#6CB6FF'
     }
     # Fixed light-control colours are kept for ComboBox and TabItem (see the ponytail note above).
@@ -957,11 +957,11 @@ if ($recsDoc) {
     $cardColor = if ($script:WsDark) { '#2B2B2B' } else { '#FDFDFD' }
     $hoverColor = if ($script:WsDark) { '#363636' } else { '#F0F0F0' }
     $chipColor = if ($script:WsDark) { '#3A3A3A' } else { '#E8E8E8' }
-    $accentColor = if ($script:WsDark) { '#4A2A14' } else { '#FBE6D4' }
+    $accentColor = if ($script:WsDark) { '#4A2A14' } else { '#FFE8D4' }
     $borderColor = if ($script:WsDark) { '#3A3A3A' } else { '#E5E5E5' }
     # Same site, same colour.
     function Get-WsSiteColor([string]$Site) {
-        $light = @(('#DCEBFA', '#0B4F8A'), ('#DFF3E3', '#1E6B34'), ('#FBE6D4', '#8A4310'), ('#EBDDF7', '#5B2A86'), ('#FADCE3', '#8A1F3D'), ('#D9F0F0', '#14606A'))
+        $light = @(('#DCEBFA', '#0B4F8A'), ('#DFF3E3', '#1E6B34'), ('#FFE8D4', '#8A4310'), ('#EBDDF7', '#5B2A86'), ('#FADCE3', '#8A1F3D'), ('#D9F0F0', '#14606A'))
         $dark = @(('#1F3A52', '#9CCBF5'), ('#1F3F2A', '#9BDDAE'), ('#4A2A14', '#F2B98A'), ('#38274D', '#CDB0EA'), ('#4D2230', '#F0A6BA'), ('#1B4044', '#8ED6DB'))
         # The current sites are pinned so they never share a colour; other names fall back to a name-based pick.
         $pinned = @{ 'motionbgs.com' = 0; 'pixabay.com' = 1; 'pexels.com' = 2; 'moewalls.com' = 3 }
