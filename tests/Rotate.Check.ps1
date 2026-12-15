@@ -61,6 +61,15 @@ try {
     Assert ($found -contains 'Ünïcode 张.mp4' -and $found -contains 'Sub földer\clip.WEBM') 'paths are relative to the folder'
     foreach ($f in $found) { Assert (Test-Path -LiteralPath (Join-Path $root $f)) "relative path resolves: $f" }
     Assert ((Get-WallpaperFiles (Join-Path $root 'Sub földer')).Count -eq 1) 'single result is still an array'
+
+    # -File: only an existing wallpaper inside the folder
+    Assert ((Get-WallpaperRelativePath $root (Join-Path $root 'Sub földer\clip.WEBM')) -eq 'Sub földer\clip.WEBM') '-File: file in a subfolder'
+    Assert ((Get-WallpaperRelativePath "$root\" (Join-Path $root 'Ünïcode 张.mp4')) -eq 'Ünïcode 张.mp4') '-File: folder with a trailing backslash'
+    Assert (-not (Get-WallpaperRelativePath $root (Join-Path $root 'notes.txt'))) '-File: wrong extension'
+    Assert (-not (Get-WallpaperRelativePath $root (Join-Path $root 'missing.mp4'))) '-File: missing file'
+    Assert (-not (Get-WallpaperRelativePath (Join-Path $root 'Sub földer') (Join-Path $root 'Sub földer\..\Ünïcode 张.mp4'))) '-File: .. climbs out'
+    Assert (-not (Get-WallpaperRelativePath (Join-Path $root 'Sub') (Join-Path $root 'Sub földer\clip.WEBM'))) '-File: sibling folder with the same prefix'
+    Assert (-not (Get-WallpaperRelativePath $root '')) '-File: empty path'
     Remove-Item -LiteralPath (Join-Path $root 'Sub földer\clip.WEBM'), (Join-Path $root 'Ünïcode 张.mp4')
     Assert ((Get-WallpaperFiles $root).Count -eq 0) 'empty folder gives no wallpapers'
 } finally {

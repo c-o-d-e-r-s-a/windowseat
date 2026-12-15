@@ -30,7 +30,7 @@ function Save-WsShortcut([string]$Path, [string]$Target, [string]$Arguments, [st
     $link.Save()
 }
 
-# ponytail: "My wallpapers" points at the folder chosen at install time; Settings must call this again when the folder changes.
+# ponytail: "My wallpapers" points at the folder chosen at install time; the app must call this again when the folder changes.
 function Set-WsShortcuts([string]$WallpaperFolder) {
     # Paths are case-insensitive, so an older folder spelled "Windowseat" is renamed through a temporary name.
     $parent = Split-Path -Parent $WsStartMenuDir
@@ -49,7 +49,7 @@ function Set-WsShortcuts([string]$WallpaperFolder) {
     $ico = Join-Path $WsInstallDir 'windowseat.ico'
     if (-not (Test-Path -LiteralPath $ico)) { $ico = $null }
     foreach ($s in @(
-        @{ Name = 'shortcutSettings';     Target = $conhost; Arguments = "$ps `"$WsInstallDir\Settings.ps1`""; Icon = $ico }
+        @{ Name = 'shortcutSettings';     Target = $conhost; Arguments = "$ps `"$WsInstallDir\App.ps1`""; Icon = $ico }
         @{ Name = 'shortcutChangeNow';    Target = $conhost; Arguments = "$ps `"$WsInstallDir\Rotate.ps1`""; Hotkey = $ctrlAltW; Icon = $ico }
         @{ Name = 'shortcutMyWallpapers'; Target = $WallpaperFolder }
     )) {
@@ -57,6 +57,30 @@ function Set-WsShortcuts([string]$WallpaperFolder) {
         $workDir = if ($s.Arguments) { $WsInstallDir }
         Save-WsShortcut (Join-Path $WsStartMenuDir "$name.lnk") $s.Target $s.Arguments $workDir $s.Hotkey $s.Icon
     }
+}
+
+# Installs Lively with winget, without a window. Returns Find-LivelyInstall's result: $null if it failed or winget is missing.
+function Install-WsLively {
+    $winget = Get-Command winget.exe -ErrorAction SilentlyContinue
+    if (-not $winget) { return $null }
+    Write-Log 'Installing Lively with winget'
+    $p = Start-Process -FilePath $winget.Source -Wait -PassThru -WindowStyle Hidden -ArgumentList `
+        'install --id rocksdanister.LivelyWallpaper -e --silent --accept-package-agreements --accept-source-agreements'
+    Write-Log "winget exited with code $($p.ExitCode)"
+    Find-LivelyInstall
+}
+
+# Starts Lively and waits for the Settings.json it writes on its first run (rotation needs it).
+function Initialize-WsLively($Lively) {
+    if (-not (Get-Process Lively -ErrorAction SilentlyContinue)) { Write-Log 'Starting Lively'; Start-Lively $Lively }
+    $livelySettings = Join-Path $Lively.DataDir 'Settings.json'
+    for ($i = 0; $i -lt 60 -and -not (Test-Path -LiteralPath $livelySettings); $i++) { Start-Sleep -Seconds 1 }
+    # Lively's own "Start with Windows" command (the per-user Run value "Lively"); respect it if the user turned it off in Lively.
+    if ((Read-Json $livelySettings).Startup -ne $false) {
+        $p = Start-Process -FilePath $Lively.Exe -ArgumentList 'app', '--startup', 'true' -PassThru -WindowStyle Hidden
+        if (-not $p.WaitForExit(15000)) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
+        Write-Log 'Asked Lively to start with Windows'
+    } else { Write-Log 'Lively is set not to start with Windows; leaving that choice alone' }
 }
 
 if ($MyInvocation.InvocationName -eq '.') { return }
@@ -70,12 +94,12 @@ try {
         [void][IO.Directory]::CreateDirectory("$WsInstallDir\locales")
         Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1' | Copy-Item -Destination $WsInstallDir -Force
         Get-ChildItem -LiteralPath "$PSScriptRoot\..\locales" -Filter '*.json' | Copy-Item -Destination "$WsInstallDir\locales" -Force
-        $logo = Join-Path $PSScriptRoot '..\assets\windowseat.ico'
-        if (Test-Path -LiteralPath $logo) { Copy-Item -LiteralPath $logo -Destination $WsInstallDir -Force }
-        foreach ($ship in @('release.json', 'pack.csv')) {
-            $src = Join-Path $PSScriptRoot "..\packs\starter\$ship"
+        foreach ($ship in 'assets\windowseat.ico', 'packs\starter\release.json', 'packs\starter\pack.csv',
+                          'docs\wallpaper-sites.md', 'docs\my-recommendations.md', 'NOTICE', 'LICENSE') {
+            $src = Join-Path $PSScriptRoot "..\$ship"
             if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination $WsInstallDir -Force }
         }
+        Remove-Item -LiteralPath "$WsInstallDir\Settings.ps1" -Force -ErrorAction SilentlyContinue   # replaced by App.ps1
         Write-Log "Copied program files to $WsInstallDir"
     }
 
@@ -94,31 +118,14 @@ try {
     $lively = Find-LivelyInstall
     if (-not $lively) {
         $winget = Get-Command winget.exe -ErrorAction SilentlyContinue
-        if ($winget -and ($Silent -or (Show-WsMessage (Get-Text 'livelyAskInstall') -YesNo))) {
-            Write-Log 'Installing Lively with winget'
-            $p = Start-Process -FilePath $winget.Source -Wait -PassThru -WindowStyle Hidden -ArgumentList `
-                'install --id rocksdanister.LivelyWallpaper -e --silent --accept-package-agreements --accept-source-agreements'
-            Write-Log "winget exited with code $($p.ExitCode)"
-            $lively = Find-LivelyInstall
-        }
+        if ($winget -and ($Silent -or (Show-WsMessage (Get-Text 'livelyAskInstall') -YesNo))) { $lively = Install-WsLively }
         if (-not $lively) {
             Write-Log "Lively is not installed; opening $WsLivelyDownloadPage"
             Start-Process $WsLivelyDownloadPage
             [void](Show-WsMessage (Get-Text 'livelyManual'))
         }
     }
-    if ($lively) {
-        if (-not (Get-Process Lively -ErrorAction SilentlyContinue)) { Write-Log 'Starting Lively'; Start-Lively $lively }
-        # Lively writes Settings.json on its first run; the rotation below needs it.
-        $livelySettings = Join-Path $lively.DataDir 'Settings.json'
-        for ($i = 0; $i -lt 60 -and -not (Test-Path -LiteralPath $livelySettings); $i++) { Start-Sleep -Seconds 1 }
-        # Lively's own "Start with Windows" command (the per-user Run value "Lively"); respect it if the user turned it off in Lively.
-        if ((Read-Json $livelySettings).Startup -ne $false) {
-            $p = Start-Process -FilePath $lively.Exe -ArgumentList 'app', '--startup', 'true' -PassThru -WindowStyle Hidden
-            if (-not $p.WaitForExit(15000)) { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue }
-            Write-Log 'Asked Lively to start with Windows'
-        } else { Write-Log 'Lively is set not to start with Windows; leaving that choice alone' }
-    }
+    if ($lively) { Initialize-WsLively $lively }
 
     Save-Config $config
     & "$WsInstallDir\Schedule.ps1" -Mode $config.mode -IntervalHours $config.intervalHours

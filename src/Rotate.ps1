@@ -1,5 +1,6 @@
 ﻿# Changes the wallpaper. -Auto is used by the scheduled task and obeys config.mode; without it, always rotate.
-param([switch]$Auto)
+# -File sets that exact wallpaper (the app's "Set as wallpaper now").
+param([switch]$Auto, [string]$File)
 
 . "$PSScriptRoot\Common.ps1"
 
@@ -28,6 +29,18 @@ function Get-WallpaperFiles([string]$Folder) {
     if (-not $files) { return ,@() }
     [Array]::Sort($files, [StringComparer]::OrdinalIgnoreCase)
     ,$files
+}
+
+# $Path relative to $Folder, or $null unless it is an existing wallpaper file inside $Folder.
+function Get-WallpaperRelativePath([string]$Folder, [string]$Path) {
+    try {
+        $root = [IO.Path]::GetFullPath($Folder).TrimEnd('\') + '\'
+        $full = [IO.Path]::GetFullPath($Path)
+    } catch { return $null }
+    if (-not $full.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) { return $null }
+    if ($WsExtensions -notcontains [IO.Path]::GetExtension($full)) { return $null }
+    if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { return $null }
+    $full.Substring($root.Length)
 }
 
 # Returns @{ Pick; Played; CycleReset }. Played is what state.played becomes once Pick is confirmed.
@@ -77,24 +90,31 @@ try {
     Write-Log "Found $($files.Count) wallpapers in $folder"
     if ($config.screens -eq 'different') { Write-Log 'screens=different is not supported yet; changing the primary screen only' }
 
-    $choice = Select-Wallpaper $files $state.played $config.order
-    if ($choice.CycleReset) { Write-Log 'Every wallpaper has been shown; starting a new cycle' }
-    $file = Get-Item -LiteralPath (Join-Path $folder $choice.Pick)
-    Write-Log "Selected ($($config.order)): $($choice.Pick)"
+    if ($File) {
+        $pick = Get-WallpaperRelativePath $folder $File
+        if (-not $pick) { Write-Log "ERROR: Not a wallpaper inside ${folder}: $File"; exit 1 }
+        $choice = [pscustomobject]@{ Pick = $pick; Played = @($state.played | Where-Object { $_ -ne $pick }) + $pick }
+        Write-Log "Selected (chosen in the app): $pick"
+    } else {
+        $choice = Select-Wallpaper $files $state.played $config.order
+        if ($choice.CycleReset) { Write-Log 'Every wallpaper has been shown; starting a new cycle' }
+        Write-Log "Selected ($($config.order)): $($choice.Pick)"
+    }
+    $wallpaper = Get-Item -LiteralPath (Join-Path $folder $choice.Pick)
 
-    $key = "$($choice.Pick)|$($file.Length)"
+    $key = "$($choice.Pick)|$($wallpaper.Length)"
     $import = $state.imports[$key]
-    if ($import -and -not (Test-Path -LiteralPath (Join-Path $import $file.Name))) { $import = $null }
-    if (-not $import) { $import = Find-LivelyImport $lively $file }
+    if ($import -and -not (Test-Path -LiteralPath (Join-Path $import $wallpaper.Name))) { $import = $null }
+    if (-not $import) { $import = Find-LivelyImport $lively $wallpaper }
     $created = -not $import
     if ($import) { Write-Log "Reusing Lively import: $import" } else { Write-Log 'No earlier Lively import; passing the file itself' }
 
-    if (-not (Invoke-LivelySetwp $lively $(if ($import) { $import } else { $file.FullName }))) { exit 1 }
+    if (-not (Invoke-LivelySetwp $lively $(if ($import) { $import } else { $wallpaper.FullName }))) { exit 1 }
 
     $deadline = (Get-Date).AddSeconds(15)
     $confirmed = $false
     do {
-        if (-not $import) { $import = Find-LivelyImport $lively $file }
+        if (-not $import) { $import = Find-LivelyImport $lively $wallpaper }
         $current = Get-LivelyWallpaper $lively
         if ($import -and $current -eq $import.TrimEnd('\')) { $confirmed = $true; break }
         Start-Sleep -Milliseconds 500

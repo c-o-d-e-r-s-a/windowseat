@@ -17,22 +17,40 @@ WindowSeat donne à votre bureau Windows un fond d'écran animé (une courte vid
 - Un ordinateur avec **Windows 10 ou Windows 11**
 - Une connexion internet **uniquement pendant l'installation**. Ensuite, tout fonctionne hors ligne.
 
-WindowSeat utilise l'application gratuite [Lively Wallpaper](https://github.com/rocksdanister/lively) pour lire les vidéos. Si vous ne l'avez pas, le programme d'installation la récupère pour vous depuis la source officielle.
+WindowSeat utilise l'application gratuite [Lively Wallpaper](https://github.com/rocksdanister/lively) pour lire les vidéos. Si vous ne l'avez pas, WindowSeat vous aide à l'obtenir depuis la source officielle.
 
 ## Installer
 
-1. Téléchargez **`Windowseat-Setup.exe`** depuis la [page des versions](../../../releases).
-2. Double-cliquez dessus.
-   - Si Windows affiche *« Windows a protégé votre ordinateur »*, cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**. Ce message apparaît pour les nouvelles applications qui ne sont pas encore très connues. Vous pouvez lire tout le code de WindowSeat sur cette page.
-3. Choisissez **quand votre fond doit changer**.
-4. Laissez cochée la case **« Télécharger le pack de fonds d'écran de départ »** si vous voulez une collection de fonds gratuits prête à l'emploi (la taille est indiquée à côté de la case). Décochez-la si vous ne voulez utiliser que vos propres vidéos.
-5. Cliquez sur **Installer**.
+Choisissez une méthode. Les trois sont gratuites et donnent la même application.
 
-C'est tout. Vous n'avez pas besoin de mot de passe administrateur.
+- **Microsoft Store** (le plus simple) : ouvrez WindowSeat dans le Microsoft Store et cliquez sur **Obtenir**. *(Lien disponible avec la première version.)*
+- **winget** : ouvrez le Terminal et tapez `winget install WindowSeat`. *(Commande exacte disponible avec la première version.)*
+- **Téléchargement** : téléchargez **`Windowseat-Setup.exe`** depuis la [page des versions](../../../releases) et double-cliquez dessus.
+  - Si Windows affiche *« Windows a protégé votre ordinateur »*, cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**. Ce message apparaît pour les nouvelles applications qui ne sont pas encore très connues. Vous pouvez lire tout le code de WindowSeat sur cette page.
+
+Vous n'avez pas besoin de mot de passe administrateur.
+
+La première fois que vous ouvrez WindowSeat, un écran d'accueil vous pose deux questions :
+
+1. **Quand votre fond doit-il changer ?**
+2. **Télécharger le pack de fonds d'écran de départ ?** C'est une collection gratuite de fonds dans le domaine public (la taille est indiquée à côté de la case). Décochez-la si vous ne voulez utiliser que vos propres vidéos.
+
+Cliquez sur **Commencer** : votre premier fond apparaît.
+
+## L'application WindowSeat
+
+Ouvrez **WindowSeat** depuis le menu Démarrer. Tout est au même endroit :
+
+- **Fonds d'écran** : voyez tous les fonds de votre dossier, prévisualisez-les et appliquez tout de suite celui qui vous plaît.
+- **Paramètres** : choisissez quand et comment les fonds changent.
+- **Trouver plus de fonds d'écran** : de bons sites et mes propres recommandations.
+- **À propos** : version, crédits et licence.
+
+Vous n'avez pas besoin de laisser l'application ouverte. Les fonds continuent de changer après sa fermeture.
 
 ## Choisir quand il change
 
-Ouvrez **Paramètres de WindowSeat** dans le menu Démarrer et choisissez une option :
+Dans l'application, allez dans **Paramètres** et choisissez une option :
 
 | Option | Ce qui se passe |
 |---|---|
@@ -42,16 +60,18 @@ Ouvrez **Paramètres de WindowSeat** dans le menu Démarrer et choisissez une op
 | **Seulement quand je démarre mon ordinateur** | Un nouveau fond uniquement après la connexion |
 | **Jamais (je le change moi-même)** | Utilisez **Changer le fond maintenant** quand vous voulez |
 
+Pour arrêter les changements automatiques pendant un moment, choisissez **Jamais (je le change moi-même)**. Pour les réactiver, choisissez votre option habituelle et cliquez sur **Enregistrer**.
+
 ## Ajouter ou supprimer des fonds
 
-- **Ajouter les vôtres :** cliquez sur **Ouvrir mon dossier de fonds d'écran** dans les paramètres et déposez-y des fichiers vidéo (`.mp4`, `.webm`). WindowSeat les détecte automatiquement.
+- **Ajouter les vôtres :** cliquez sur **Ouvrir mon dossier de fonds d'écran** dans l'application et déposez-y des fichiers vidéo (`.mp4`, `.webm`). WindowSeat les détecte automatiquement.
 - **En supprimer un :** supprimez-le de ce dossier.
 - **Supprimer tous les fonds de départ :** supprimez le dossier **Starter pack**.
-- **Obtenir les fonds de départ plus tard :** cliquez sur **Télécharger les fonds de départ** dans les paramètres.
+- **Obtenir les fonds de départ plus tard :** cliquez sur **Télécharger les fonds d'écran de départ** sur la page Fonds d'écran de l'application.
 
 ## Trouver d'autres fonds
 
-Cliquez sur **Trouver d'autres fonds** dans les paramètres, ou ouvrez ces pages (en anglais) :
+Ouvrez **Trouver plus de fonds d'écran** dans l'application, ou ouvrez ces pages (en anglais) :
 
 - [Meilleurs sites de fonds d'écran](wallpaper-sites.md) : de bons endroits pour télécharger des fonds animés, et comment rester prudent.
 - [Mes recommandations](my-recommendations.md) : mes fonds animés préférés, chacun avec un lien vers la page où le télécharger.
@@ -60,7 +80,7 @@ Téléchargez une vidéo, puis déposez-la dans votre dossier de fonds d'écran.
 
 ## Changer tout de suite
 
-- Cliquez sur **Changer le fond maintenant** dans le menu Démarrer, ou
+- Cliquez sur **Changer le fond maintenant** dans l'application ou dans le menu Démarrer, ou
 - appuyez sur **Ctrl + Alt + W**.
 
 ## Désinstaller
@@ -76,25 +96,27 @@ Ouvrez **Paramètres → Applications → Applications installées** de Windows,
 - Le pack de départ est vérifié avec une empreinte (SHA256) avant d'être décompressé. S'il ne correspond pas exactement, il est supprimé : vous ne recevez donc que les fichiers que nous avons publiés.
 - Vos fonds et vos paramètres restent sur votre ordinateur.
 - Il s'exécute uniquement avec votre compte utilisateur, jamais en tant qu'administrateur.
+- Si vous l'installez depuis le Microsoft Store ou winget, ceux-ci peuvent mettre WindowSeat à jour pour vous. C'est le Store ou winget qui le fait, pas WindowSeat.
 - Lively Wallpaper est une autre application, avec sa propre recherche de mises à jour. Voir [la page de Lively](https://github.com/rocksdanister/lively) pour les détails.
 
 ## Questions
 
 **Cela ralentit-il mon ordinateur ou vide-t-il ma batterie ?**
-Lively met la vidéo en pause quand un jeu ou une application en plein écran est ouvert, et vous pouvez la faire s'arrêter sur batterie dans les paramètres de Lively. WindowSeat lui-même ne s'exécute qu'environ une seconde quand il change le fond.
+Lively met la vidéo en pause quand un jeu ou une application en plein écran est ouvert, et vous pouvez la faire s'arrêter sur batterie dans les paramètres de Lively. WindowSeat lui-même ne s'exécute qu'environ une seconde quand il change le fond. L'application ne s'exécute que pendant qu'elle est ouverte.
 
 **J'ai deux écrans. Que se passe-t-il ?**
-Vous pouvez afficher le même fond sur chaque écran, ou un fond différent sur chacun (dans les paramètres).
+Vous pouvez afficher le même fond sur chaque écran, ou un fond différent sur chacun (dans Paramètres).
 
 **Puis-je utiliser mes propres photos ?**
 Oui. Les images et les GIF fonctionnent aussi, tant que Lively peut les lire.
 
 ## Crédits
 
+- Créé par **Saad Agaria**.
 - Lecture des fonds par [Lively Wallpaper](https://github.com/rocksdanister/lively) de rocksdanister.
 - Tous les fonds du pack de départ sont dans le domaine public. L'auteur et la source de chacun sont indiqués dans [`packs/starter/pack.csv`](../packs/starter/pack.csv) et dans `credits.txt` dans votre dossier Starter pack.
 - Les fonds des pages de recommandations appartiennent à leurs créateurs et ne sont pas inclus dans WindowSeat.
 
 ## Licence
 
-Le code de WindowSeat est publié sous la [licence Apache 2.0](../LICENSE).
+Le code de WindowSeat est publié sous la [licence Apache 2.0](../LICENSE). Voir [NOTICE](../NOTICE) pour les crédits.

@@ -17,22 +17,40 @@ WindowSeat da a tu escritorio de Windows un fondo en movimiento (un video corto 
 - Un equipo con **Windows 10 o Windows 11**
 - Conexión a internet **solo mientras lo instalas**. Después, todo funciona sin conexión.
 
-WindowSeat usa la aplicación gratuita [Lively Wallpaper](https://github.com/rocksdanister/lively) para reproducir los videos. Si no la tienes, el instalador la obtiene por ti desde la fuente oficial.
+WindowSeat usa la aplicación gratuita [Lively Wallpaper](https://github.com/rocksdanister/lively) para reproducir los videos. Si no la tienes, WindowSeat te ayuda a obtenerla desde la fuente oficial.
 
 ## Instalar
 
-1. Descarga **`Windowseat-Setup.exe`** desde la [página de versiones](../../../releases).
-2. Haz doble clic en el archivo.
-   - Si Windows dice *"Windows protegió su PC"*, haz clic en **Más información** y luego en **Ejecutar de todas formas**. Este aviso aparece con las aplicaciones nuevas que aún no son muy conocidas. Puedes leer todo el código de WindowSeat en esta página.
-3. Elige **cuándo debe cambiar tu fondo**.
-4. Deja marcada la casilla **"Descargar paquete de fondos inicial"** si quieres una colección de fondos gratuitos lista para usar (el tamaño aparece junto a la casilla). Desmárcala si solo quieres usar tus propios videos.
-5. Haz clic en **Instalar**.
+Elige una forma. Las tres son gratuitas y te dan la misma aplicación.
 
-Eso es todo. No necesitas contraseña de administrador.
+- **Microsoft Store** (la más fácil): abre WindowSeat en Microsoft Store y haz clic en **Obtener**. *(El enlace llegará con la primera versión.)*
+- **winget**: abre Terminal y escribe `winget install WindowSeat`. *(El comando exacto llegará con la primera versión.)*
+- **Descarga**: obtén **`Windowseat-Setup.exe`** desde la [página de versiones](../../../releases) y haz doble clic en él.
+  - Si Windows dice *"Windows protegió su PC"*, haz clic en **Más información** y luego en **Ejecutar de todas formas**. Este aviso aparece con las aplicaciones nuevas que aún no son muy conocidas. Puedes leer todo el código de WindowSeat en esta página.
+
+No necesitas contraseña de administrador.
+
+La primera vez que abres WindowSeat, una pantalla de bienvenida te pregunta dos cosas:
+
+1. **¿Cuándo debe cambiar tu fondo?**
+2. **¿Descargar el paquete de fondos inicial?** Es una colección gratuita de fondos de dominio público (el tamaño aparece junto a la casilla). Desmárcala si solo quieres usar tus propios videos.
+
+Haz clic en **Comenzar** y aparecerá tu primer fondo.
+
+## La aplicación WindowSeat
+
+Abre **WindowSeat** desde el menú Inicio. Todo está en un solo lugar:
+
+- **Fondos**: ve todos los fondos de tu carpeta, obtén una vista previa y pon ahora mismo el que te guste.
+- **Configuración**: elige cuándo y cómo cambian los fondos.
+- **Buscar más fondos**: buenos sitios web y mis propias recomendaciones.
+- **Acerca de**: versión, créditos y licencia.
+
+No necesitas dejar la aplicación abierta. Los fondos siguen cambiando después de cerrarla.
 
 ## Elige cuándo cambia
 
-Abre **Configuración de WindowSeat** en el menú Inicio y elige una opción:
+En la aplicación, ve a **Configuración** y elige una opción:
 
 | Opción | Qué pasa |
 |---|---|
@@ -42,16 +60,18 @@ Abre **Configuración de WindowSeat** en el menú Inicio y elige una opción:
 | **Solo cuando enciendo mi equipo** | Un fondo nuevo solo después de iniciar sesión |
 | **Nunca (lo cambio yo)** | Usa **Cambiar fondo ahora** cuando quieras |
 
+Para detener los cambios automáticos durante un tiempo, elige **Nunca (lo cambio yo)**. Cuando quieras volver a activarlos, elige tu opción habitual y haz clic en **Guardar**.
+
 ## Añadir o quitar fondos
 
-- **Añadir los tuyos:** haz clic en **Abrir mi carpeta de fondos** en la configuración y coloca allí archivos de video (`.mp4`, `.webm`). WindowSeat los detecta automáticamente.
+- **Añadir los tuyos:** haz clic en **Abrir mi carpeta de fondos** en la aplicación y coloca allí archivos de video (`.mp4`, `.webm`). WindowSeat los detecta automáticamente.
 - **Quitar uno:** bórralo de esa carpeta.
 - **Quitar todos los fondos iniciales:** borra la carpeta **Starter pack**.
-- **Obtener los fondos iniciales más tarde:** haz clic en **Descargar fondos iniciales** en la configuración.
+- **Obtener los fondos iniciales más tarde:** haz clic en **Descargar fondos iniciales** en la página Fondos de la aplicación.
 
 ## Encuentra más fondos
 
-Haz clic en **Buscar más fondos** en la configuración, o abre estas páginas (en inglés):
+Abre **Buscar más fondos** en la aplicación, o abre estas páginas (en inglés):
 
 - [Mejores sitios web de fondos](wallpaper-sites.md): buenos lugares para descargar fondos animados y cómo mantenerte seguro al hacerlo.
 - [Mis recomendaciones](my-recommendations.md): mis fondos animados favoritos, cada uno con un enlace a la página donde puedes descargarlo.
@@ -60,7 +80,7 @@ Descarga un video y colócalo en tu carpeta de fondos. Eso es todo.
 
 ## Cámbialo ahora mismo
 
-- Haz clic en **Cambiar fondo ahora** en el menú Inicio, o
+- Haz clic en **Cambiar fondo ahora** en la aplicación o en el menú Inicio, o
 - pulsa **Ctrl + Alt + W**.
 
 ## Desinstalar
@@ -76,25 +96,27 @@ Abre **Configuración → Aplicaciones → Aplicaciones instaladas** de Windows,
 - El paquete inicial se comprueba con una huella digital (SHA256) antes de descomprimirse. Si no coincide exactamente, se borra, así que solo recibes los archivos que publicamos.
 - Tus fondos y tu configuración se quedan en tu equipo.
 - Funciona solo con tu cuenta de usuario, nunca como administrador.
+- Si lo instalas desde Microsoft Store o winget, estos pueden actualizar WindowSeat por ti. Eso lo hace Microsoft Store o winget, no WindowSeat.
 - Lively Wallpaper es otra aplicación con su propia búsqueda de actualizaciones. Consulta [la página de Lively](https://github.com/rocksdanister/lively) para más detalles.
 
 ## Preguntas
 
 **¿Hace más lento mi equipo o gasta batería?**
-Lively pausa el video cuando hay un juego o una aplicación a pantalla completa abierta, y en los ajustes de Lively puedes hacer que se pause con batería. WindowSeat solo se ejecuta cerca de un segundo cuando cambia el fondo.
+Lively pausa el video cuando hay un juego o una aplicación a pantalla completa abierta, y en los ajustes de Lively puedes hacer que se pause con batería. WindowSeat solo se ejecuta cerca de un segundo cuando cambia el fondo. La aplicación solo se ejecuta mientras la tienes abierta.
 
 **Tengo dos pantallas. ¿Qué pasa?**
-Puedes mostrar el mismo fondo en todas las pantallas, o uno distinto en cada una (en la configuración).
+Puedes mostrar el mismo fondo en todas las pantallas, o uno distinto en cada una (en Configuración).
 
 **¿Puedo usar mis propias fotos?**
 Sí. También funcionan imágenes y GIF, siempre que Lively pueda reproducirlos.
 
 ## Créditos
 
+- Creado por **Saad Agaria**.
 - Reproducción de fondos con [Lively Wallpaper](https://github.com/rocksdanister/lively), de rocksdanister.
 - Todos los fondos del paquete inicial son de dominio público. El autor y la fuente de cada uno están en [`packs/starter/pack.csv`](../packs/starter/pack.csv) y en `credits.txt` dentro de tu carpeta Starter pack.
 - Los fondos de las páginas de recomendaciones pertenecen a sus creadores y no se incluyen en WindowSeat.
 
 ## Licencia
 
-El código de WindowSeat se publica bajo la [Licencia Apache 2.0](../LICENSE).
+El código de WindowSeat se publica bajo la [Licencia Apache 2.0](../LICENSE). Consulta [NOTICE](../NOTICE) para ver los créditos.

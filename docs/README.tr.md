@@ -17,22 +17,40 @@ WindowSeat, Windows masaüstünüze hareketli bir duvar kağıdı (gün batımı
 - **Windows 10 veya Windows 11** yüklü bir bilgisayar
 - İnternet bağlantısı **yalnızca yükleme sırasında**. Sonrasında her şey çevrimdışı çalışır.
 
-WindowSeat, videoları oynatmak için ücretsiz [Lively Wallpaper](https://github.com/rocksdanister/lively) uygulamasını kullanır. Sizde yoksa yükleyici onu sizin için resmi kaynağından alır.
+WindowSeat, videoları oynatmak için ücretsiz [Lively Wallpaper](https://github.com/rocksdanister/lively) uygulamasını kullanır. Sizde yoksa WindowSeat onu resmi kaynağından almanıza yardım eder.
 
 ## Yükleme
 
-1. **`Windowseat-Setup.exe`** dosyasını [Sürümler sayfasından](../../../releases) indirin.
-2. Üzerine çift tıklayın.
-   - Windows *"Windows bilgisayarınızı korudu"* derse **Ek bilgi**'ye, ardından **Yine de çalıştır**'a tıklayın. Bu ileti, henüz yaygın olarak tanınmayan yeni uygulamalar için çıkar. WindowSeat'in tüm kodunu bu sayfada okuyabilirsiniz.
-3. **Duvar kağıdının ne zaman değişeceğini** seçin.
-4. Hazır bir ücretsiz duvar kağıdı koleksiyonu istiyorsanız **"Başlangıç duvar kağıdı paketini indir"** kutusu işaretli kalsın (boyutu kutunun yanında yazar). Yalnızca kendi videolarınızı kullanacaksanız işareti kaldırın.
-5. **Yükle**'ye tıklayın.
+Bir yol seçin. Üçü de ücretsizdir ve aynı uygulamayı verir.
 
-Hepsi bu. Yönetici parolasına ihtiyacınız yok.
+- **Microsoft Store** (en kolayı): Microsoft Store'da WindowSeat'i açın ve **Al**'a tıklayın. *(Bağlantı ilk sürümle birlikte gelecek.)*
+- **winget**: Terminal'i açın ve `winget install WindowSeat` yazın. *(Tam komut ilk sürümle birlikte gelecek.)*
+- **İndirme**: **`Windowseat-Setup.exe`** dosyasını [Sürümler sayfasından](../../../releases) indirin ve üzerine çift tıklayın.
+  - Windows *"Windows bilgisayarınızı korudu"* derse **Ek bilgi**'ye, ardından **Yine de çalıştır**'a tıklayın. Bu ileti, henüz yaygın olarak tanınmayan yeni uygulamalar için çıkar. WindowSeat'in tüm kodunu bu sayfada okuyabilirsiniz.
+
+Yönetici parolasına ihtiyacınız yok.
+
+WindowSeat'i ilk kez açtığınızda bir karşılama ekranı iki şey sorar:
+
+1. **Duvar kağıdı ne zaman değişsin?**
+2. **Başlangıç duvar kağıdı paketi indirilsin mi?** Kamu malı duvar kağıtlarından oluşan ücretsiz bir koleksiyondur (boyutu kutunun yanında yazar). Yalnızca kendi videolarınızı kullanacaksanız işareti kaldırın.
+
+**Başla**'ya tıklayın; ilk duvar kağıdınız görünür.
+
+## WindowSeat uygulaması
+
+Başlat menüsünden **WindowSeat**'i açın. Her şey tek bir yerde:
+
+- **Duvar kağıtları**: Klasörünüzdeki tüm duvar kağıtlarını görün, önizleyin ve beğendiğinizi hemen ayarlayın.
+- **Ayarlar**: Duvar kağıtlarının ne zaman ve nasıl değişeceğini seçin.
+- **Daha fazla duvar kağıdı bul**: iyi web siteleri ve benim kendi önerilerim.
+- **Hakkında**: sürüm, katkı verenler ve lisans.
+
+Uygulamayı açık tutmanız gerekmez. Kapattıktan sonra da duvar kağıtları değişmeye devam eder.
 
 ## Ne zaman değişeceğini seçin
 
-Başlat menüsünden **WindowSeat Ayarları**'nı açın ve birini seçin:
+Uygulamada **Ayarlar**'a gidin ve birini seçin:
 
 | Seçenek | Ne olur |
 |---|---|
@@ -42,16 +60,18 @@ Başlat menüsünden **WindowSeat Ayarları**'nı açın ve birini seçin:
 | **Yalnızca bilgisayarı açtığımda** | Yalnızca oturum açtıktan sonra yeni bir duvar kağıdı |
 | **Hiçbir zaman (kendim değiştiririm)** | İstediğiniz zaman **Duvar kağıdını şimdi değiştir**'i kullanın |
 
+Otomatik değişiklikleri bir süreliğine durdurmak için **Hiçbir zaman (kendim değiştiririm)** seçeneğini seçin. Yeniden açmak istediğinizde her zamanki seçeneğinizi seçin ve **Kaydet**'e tıklayın.
+
 ## Duvar kağıdı ekleme veya kaldırma
 
-- **Kendinizinkini ekleyin:** Ayarlar'da **Duvar kağıdı klasörümü aç**'a tıklayın ve içine video dosyaları (`.mp4`, `.webm`) bırakın. WindowSeat bunları otomatik olarak bulur.
+- **Kendinizinkini ekleyin:** Uygulamada **Duvar kağıdı klasörümü aç**'a tıklayın ve içine video dosyaları (`.mp4`, `.webm`) bırakın. WindowSeat bunları otomatik olarak bulur.
 - **Birini kaldırın:** O klasörden silin.
 - **Tüm başlangıç duvar kağıtlarını kaldırın:** **Starter pack** klasörünü silin.
-- **Başlangıç duvar kağıtlarını sonra alın:** Ayarlar'da **Başlangıç duvar kağıtlarını indir**'e tıklayın.
+- **Başlangıç duvar kağıtlarını sonra alın:** Uygulamanın Duvar kağıtları sayfasında **Başlangıç duvar kağıtlarını indir**'e tıklayın.
 
 ## Daha fazla duvar kağıdı bulun
 
-Ayarlar'da **Daha fazla duvar kağıdı bul**'a tıklayın veya şu sayfaları açın (İngilizce):
+Uygulamada **Daha fazla duvar kağıdı bul**'u açın veya şu sayfaları açın (İngilizce):
 
 - [Duvar kağıdı için en iyi web siteleri](wallpaper-sites.md): canlı duvar kağıdı indirmek için iyi yerler ve bunu yaparken güvende kalma yolları.
 - [Önerilerim](my-recommendations.md): en sevdiğim canlı duvar kağıtları; her birinin indirilebileceği sayfaya bağlantısı var.
@@ -60,7 +80,7 @@ Bir video indirin ve duvar kağıdı klasörünüze bırakın. Bu kadar.
 
 ## Hemen değiştirin
 
-- Başlat menüsünde **Duvar kağıdını şimdi değiştir**'e tıklayın veya
+- Uygulamada veya Başlat menüsünde **Duvar kağıdını şimdi değiştir**'e tıklayın veya
 - **Ctrl + Alt + W** tuşlarına basın.
 
 ## Kaldırma
@@ -76,12 +96,13 @@ Windows'ta **Ayarlar → Uygulamalar → Yüklü uygulamalar**'ı açın, **Wind
 - Başlangıç paketi, açılmadan önce bir parmak izi (SHA256) ile denetlenir. Tam olarak eşleşmezse silinir; böylece yalnızca bizim yayımladığımız dosyaları alırsınız.
 - Duvar kağıtlarınız ve ayarlarınız bilgisayarınızda kalır.
 - Yalnızca kullanıcı hesabınızla çalışır, hiçbir zaman yönetici olarak çalışmaz.
+- Microsoft Store veya winget'ten yüklerseniz, bunlar WindowSeat'i sizin için güncelleyebilir. Bunu WindowSeat değil, Store veya winget yapar.
 - Lively Wallpaper, kendi güncelleme denetimi olan ayrı bir uygulamadır. Ayrıntılar için [Lively'nin sayfasına](https://github.com/rocksdanister/lively) bakın.
 
 ## Sorular
 
 **Bilgisayarımı yavaşlatır veya pili tüketir mi?**
-Bir oyun ya da tam ekran uygulama açıkken Lively videoyu duraklatır; Lively'nin ayarlarından pilde de duraklatmasını sağlayabilirsiniz. WindowSeat'in kendisi, duvar kağıdını değiştirirken yalnızca yaklaşık bir saniye çalışır.
+Bir oyun ya da tam ekran uygulama açıkken Lively videoyu duraklatır; Lively'nin ayarlarından pilde de duraklatmasını sağlayabilirsiniz. WindowSeat'in kendisi, duvar kağıdını değiştirirken yalnızca yaklaşık bir saniye çalışır. Uygulama yalnızca siz açık tuttuğunuz sürece çalışır.
 
 **İki ekranım var. Ne olur?**
 Tüm ekranlarda aynı duvar kağıdını ya da her ekranda farklı bir tane gösterebilirsiniz (Ayarlar'da).
@@ -91,10 +112,11 @@ Evet. Lively oynatabildiği sürece resimler ve GIF'ler de çalışır.
 
 ## Katkı verenler
 
+- **Saad Agaria** tarafından yapıldı.
 - Duvar kağıdı oynatma, rocksdanister'ın [Lively Wallpaper](https://github.com/rocksdanister/lively) uygulamasıyla yapılır.
 - Başlangıç paketindeki her duvar kağıdı kamu malıdır. Her birinin yazarı ve kaynağı [`packs/starter/pack.csv`](../packs/starter/pack.csv) dosyasında ve Starter pack klasörünüzdeki `credits.txt` içinde yazar.
 - Öneri sayfalarındaki duvar kağıtları yaratıcılarına aittir ve WindowSeat'e dahil değildir.
 
 ## Lisans
 
-WindowSeat'in kodu [Apache 2.0 Lisansı](../LICENSE) ile yayımlanmıştır.
+WindowSeat'in kodu [Apache 2.0 Lisansı](../LICENSE) ile yayımlanmıştır. Katkı verenler için [NOTICE](../NOTICE) dosyasına bakın.

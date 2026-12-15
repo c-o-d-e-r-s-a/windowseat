@@ -8,7 +8,7 @@ if (-not $Silent -and -not (Show-WsMessage (Get-Text 'uninstallAsk') -YesNo)) { 
 
 Write-Log '----- Uninstall started -----'
 Remove-WindowseatSchedule
-Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Programs')) 'Windowseat') -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('Programs')) 'WindowSeat') -Recurse -Force -ErrorAction SilentlyContinue
 
 $config = Get-Config
 $state = Get-State

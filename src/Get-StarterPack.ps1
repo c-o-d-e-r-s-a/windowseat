@@ -1,5 +1,5 @@
 ﻿# Downloads the starter pack zip from this project's GitHub Release, checks it, and unpacks it. Only runs when the user asked for it
-# (installer checkbox or the Settings button). This is the only code in Windowseat, besides the winget call in Install.ps1, that uses the network.
+# (the app's welcome checkbox or its Wallpapers page button, or Install.ps1 -StarterPack). This is the only code in Windowseat, besides the winget call in Install.ps1, that uses the network.
 # Exit code 0 = done, 1 = failed (a message box says why, and nothing the user owns was changed).
 param(
     [string]$Destination,

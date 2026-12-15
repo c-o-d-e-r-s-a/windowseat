@@ -1,4 +1,4 @@
-# Every locale has exactly the keys of en.json, keeps its {0} placeholders, and is valid UTF-8 JSON.
+﻿# Every locale has exactly the keys of en.json, keeps its {0} placeholders, and is valid UTF-8 JSON.
 . "$PSScriptRoot\..\src\Common.ps1"
 
 $dir = Join-Path $PSScriptRoot '..\locales'
@@ -32,7 +32,7 @@ foreach ($f in $files) {
     # The text in installDone and livelyManual must name the real shortcuts.
     Assert ($loc.installDone.Contains($loc.shortcutSettings)) "$name installDone does not contain shortcutSettings"
     Assert ($loc.livelyManual.Contains($loc.shortcutChangeNow)) "$name livelyManual does not contain shortcutChangeNow"
-    Assert ($loc.shortcutSettings -eq $loc.settingsTitle) "$name shortcutSettings differs from settingsTitle"
+    Assert ($loc.shortcutSettings -ceq 'WindowSeat' -and $loc.appName -ceq 'WindowSeat') "$name must keep the app and shortcut name WindowSeat"
     Assert ($loc.shortcutChangeNow -eq $loc.changeNowButton) "$name shortcutChangeNow differs from changeNowButton"
     Assert ($loc.shortcutSettings -notmatch '[\\/:*?"<>|]' -and $loc.shortcutChangeNow -notmatch '[\\/:*?"<>|]' -and $loc.shortcutMyWallpapers -notmatch '[\\/:*?"<>|]') "$name has a shortcut name with characters not allowed in file names"
 }
