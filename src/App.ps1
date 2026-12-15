@@ -1128,7 +1128,11 @@ if ((Get-State).welcomeDone -eq $true -and (Test-Path -LiteralPath $WsConfigPath
     $ui.MainView.Visibility = 'Visible'
     Update-WsLivelyBanner
     $ui.Nav.SelectedIndex = 0
-} else { $ui.WelcomeView.Visibility = 'Visible' }
+} else {
+    $ui.WelcomeView.Visibility = 'Visible'
+    # ponytail: first-run only; later launches stay 1060x720 until we save bounds in state.json
+    $window.WindowState = 'Maximized'
+}
 
 $window.Add_Closed({ Stop-WsPreview })
 [void]$window.ShowDialog()
