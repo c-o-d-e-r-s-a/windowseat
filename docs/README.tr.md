@@ -54,7 +54,7 @@ Uygulamada **Ayarlar**'a gidin ve birini seçin:
 
 | Seçenek | Ne olur |
 |---|---|
-| **Bilgisayarıma her döndüğümde** *(varsayılan)* | Bilgisayarı açtığınızda, uyandırdığınızda veya kilidini açtığınızda yeni bir duvar kağıdı |
+| **Bilgisayarımı uyandırdığımda veya kilidini açtığımda** *(varsayılan)* | Bilgisayarı açtığınızda, uyandırdığınızda veya kilidini açtığınızda yeni bir duvar kağıdı |
 | **Günde bir kez** | Günde bir yeni duvar kağıdı |
 | **Birkaç saatte bir** | Kaç saat olacağını siz seçersiniz |
 | **Yalnızca bilgisayarı açtığımda** | Yalnızca oturum açtıktan sonra yeni bir duvar kağıdı |

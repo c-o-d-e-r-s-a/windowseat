@@ -62,9 +62,11 @@ $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="@@appName@@" Width="1060" Height="720" MinWidth="780" MinHeight="560"
-        WindowStartupLocation="CenterScreen" FontSize="14" Background="White" UseLayoutRounding="True">
+        WindowStartupLocation="CenterScreen" FontSize="14" Background="#FFFFFF" UseLayoutRounding="True">
   <Window.Resources>
+    <!--THEME-->
     <SolidColorBrush x:Key="Muted" Color="#5F5F5F"/>
+    <SolidColorBrush x:Key="Accent" Color="#C2570C"/>
     <Style TargetType="Button">
       <Setter Property="Padding" Value="16,7"/>
       <Setter Property="Margin" Value="0,0,8,8"/>
@@ -77,12 +79,12 @@ $xaml = @'
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
-                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.85"/></Trigger>
-              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="#1A1A1A"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.45"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -90,9 +92,9 @@ $xaml = @'
       </Setter>
     </Style>
     <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-      <Setter Property="Background" Value="#0067C0"/>
+      <Setter Property="Background" Value="{StaticResource Accent}"/>
       <Setter Property="Foreground" Value="White"/>
-      <Setter Property="BorderBrush" Value="#0067C0"/>
+      <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
     </Style>
     <Style x:Key="Heading" TargetType="TextBlock">
       <Setter Property="FontSize" Value="26"/>
@@ -114,6 +116,11 @@ $xaml = @'
       <Setter Property="Margin" Value="0,5"/>
       <Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
+    <Style TargetType="ListBox"><Setter Property="Background" Value="#FFFFFF"/></Style>
+    <Style TargetType="TextBox"><Setter Property="Background" Value="#FFFFFF"/><Setter Property="Foreground" Value="#1A1A1A"/><Setter Property="BorderBrush" Value="#CFCFCF"/></Style>
+    <Style TargetType="ComboBox"><Setter Property="Foreground" Value="#1A1A1A"/></Style>
+    <Style TargetType="TabItem"><Setter Property="Foreground" Value="#1A1A1A"/></Style>
+    <Style TargetType="Hyperlink"><Setter Property="Foreground" Value="#0B5CAD"/></Style>
     <Style TargetType="CheckBox">
       <Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
@@ -130,9 +137,33 @@ $xaml = @'
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#E8E8E8"/></Trigger>
               <Trigger Property="IsSelected" Value="True">
-                <Setter TargetName="Bd" Property="Background" Value="#DCE6F2"/>
+                <Setter TargetName="Bd" Property="Background" Value="#FBE6D4"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
               </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="#FDFDFD"/>
+      <Setter Property="BorderBrush" Value="#E5E5E5"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="16,12"/>
+      <Setter Property="Margin" Value="0,0,0,12"/>
+    </Style>
+    <Style x:Key="RowItem" TargetType="ListBoxItem">
+      <Setter Property="Padding" Value="12,9"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ListBoxItem">
+            <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Margin="4,2" Padding="{TemplateBinding Padding}">
+              <ContentPresenter/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#F0F0F0"/></Trigger>
+              <Trigger Property="IsSelected" Value="True"><Setter TargetName="Bd" Property="Background" Value="#FBE6D4"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -203,7 +234,7 @@ $xaml = @'
               <ColumnDefinition Width="20"/>
               <ColumnDefinition Width="3*"/>
             </Grid.ColumnDefinitions>
-            <ListBox x:Name="WallList" BorderBrush="#E5E5E5" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+            <ListBox x:Name="WallList" BorderBrush="#E5E5E5" ItemContainerStyle="{StaticResource RowItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
             <Border x:Name="PreviewBox" Grid.Column="2" Background="#1F1F1F" CornerRadius="6" ClipToBounds="True">
               <Grid>
                 <MediaElement x:Name="Player" LoadedBehavior="Manual" UnloadedBehavior="Close" IsMuted="True" Stretch="Uniform" FlowDirection="LeftToRight"/>
@@ -232,6 +263,7 @@ $xaml = @'
         <ScrollViewer x:Name="PageSettings" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
           <StackPanel MaxWidth="680" HorizontalAlignment="Left">
             <TextBlock Style="{StaticResource Heading}" Text="@@navSettings@@"/>
+            <Border Style="{StaticResource Card}"><StackPanel>
             <TextBlock Style="{StaticResource SubHeading}" Text="@@modeGroupTitle@@" Margin="0,0,0,8"/>
             <StackPanel x:Name="ModeList">
               <StackPanel x:Name="DailyTimeRow" Orientation="Horizontal" Margin="26,2,0,4">
@@ -245,17 +277,27 @@ $xaml = @'
                 <TextBlock Text="@@modeHoursUnit@@" VerticalAlignment="Center" Margin="8,0,0,0"/>
               </StackPanel>
             </StackPanel>
-            <TextBlock Style="{StaticResource SubHeading}" Text="@@orderGroupTitle@@"/>
+            </StackPanel></Border>
+            <Border Style="{StaticResource Card}"><StackPanel>
+            <TextBlock Style="{StaticResource SubHeading}" Text="@@orderGroupTitle@@" Margin="0,0,0,8"/>
             <RadioButton x:Name="OrderShuffle"><TextBlock Text="@@orderShuffle@@" TextWrapping="Wrap"/></RadioButton>
             <RadioButton x:Name="OrderSequential"><TextBlock Text="@@orderSequential@@" TextWrapping="Wrap"/></RadioButton>
-            <StackPanel x:Name="ScreensSection" Visibility="Collapsed">
-              <TextBlock Style="{StaticResource SubHeading}" Text="@@screensGroupTitle@@"/>
+            </StackPanel></Border>
+            <Border x:Name="ScreensSection" Style="{StaticResource Card}" Visibility="Collapsed"><StackPanel>
+              <TextBlock Style="{StaticResource SubHeading}" Text="@@screensGroupTitle@@" Margin="0,0,0,8"/>
               <RadioButton x:Name="ScreensSame"><TextBlock Text="@@screensSame@@" TextWrapping="Wrap"/></RadioButton>
               <RadioButton x:Name="ScreensDifferent"><TextBlock Text="@@screensDifferent@@" TextWrapping="Wrap"/></RadioButton>
-            </StackPanel>
-            <TextBlock Style="{StaticResource SubHeading}" Text="@@languageGroupTitle@@"/>
+            </StackPanel></Border>
+            <Border Style="{StaticResource Card}"><StackPanel>
+            <TextBlock Style="{StaticResource SubHeading}" Text="@@themeGroupTitle@@" Margin="0,0,0,8"/>
+            <RadioButton x:Name="ThemeDark"><TextBlock Text="@@themeDark@@" TextWrapping="Wrap"/></RadioButton>
+            <RadioButton x:Name="ThemeLight"><TextBlock Text="@@themeLight@@" TextWrapping="Wrap"/></RadioButton>
+            </StackPanel></Border>
+            <Border Style="{StaticResource Card}"><StackPanel>
+            <TextBlock Style="{StaticResource SubHeading}" Text="@@languageGroupTitle@@" Margin="0,0,0,8"/>
             <ComboBox x:Name="Language" MinWidth="280" HorizontalAlignment="Left"/>
-            <DockPanel Margin="0,32,0,0">
+            </StackPanel></Border>
+            <DockPanel Margin="0,8,0,0">
               <Button x:Name="Save" Style="{StaticResource Primary}" Content="@@saveButton@@" Padding="28,7"/>
               <TextBlock x:Name="SavedText" Style="{StaticResource Note}" VerticalAlignment="Center" Margin="8,0,0,8"/>
             </DockPanel>
@@ -269,15 +311,15 @@ $xaml = @'
             <RowDefinition Height="*"/>
           </Grid.RowDefinitions>
           <TextBlock Style="{StaticResource Heading}" Text="@@findMoreButton@@"/>
-          <TabControl Grid.Row="1" BorderThickness="0,1,0,0" Padding="0,16,0,0" Background="White">
+          <TabControl Grid.Row="1" BorderThickness="0,1,0,0" Padding="0,16,0,0" Background="#FFFFFF">
             <TabItem Header="@@findMoreSites@@" Padding="12,6">
-              <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel x:Name="SitesPanel" MaxWidth="760" HorizontalAlignment="Left" Margin="0,0,12,0"/>
+              <ScrollViewer Foreground="#1A1A1A" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel x:Name="SitesPanel" MaxWidth="820" Margin="0,0,12,0"/>
               </ScrollViewer>
             </TabItem>
             <TabItem Header="@@findMoreRecs@@" Padding="12,6">
-              <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel x:Name="RecsPanel" MaxWidth="760" HorizontalAlignment="Left" Margin="0,0,12,0"/>
+              <ScrollViewer Foreground="#1A1A1A" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel x:Name="RecsPanel" MaxWidth="820" Margin="0,0,12,0"/>
               </ScrollViewer>
             </TabItem>
           </TabControl>
@@ -306,9 +348,10 @@ $xaml = @'
               <TextBox x:Name="StarterCreditsBox" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="180"
                        VerticalScrollBarVisibility="Auto" FlowDirection="LeftToRight" Padding="6"/>
             </StackPanel>
-            <TextBlock Style="{StaticResource SubHeading}" Text="@@aboutLicense@@"/>
-            <TextBox x:Name="LicenseBox" IsReadOnly="True" Height="280" FontFamily="Consolas" FontSize="12" Padding="6"
+            <Expander Header="@@aboutLicense@@" FontSize="17" FontWeight="SemiBold" Margin="0,24,0,0">
+            <TextBox x:Name="LicenseBox" FontWeight="Normal" Margin="0,8,0,0" IsReadOnly="True" Height="280" FontFamily="Consolas" FontSize="12" Padding="6"
                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FlowDirection="LeftToRight"/>
+            </Expander>
           </StackPanel>
         </ScrollViewer>
       </Grid>
@@ -330,6 +373,11 @@ $xaml = @'
             <TextBlock x:Name="WelcomeLivelyStatus" TextWrapping="Wrap"/>
           </StackPanel>
         </Border>
+        <TextBlock Style="{StaticResource SubHeading}" Text="@@themeGroupTitle@@"/>
+        <StackPanel Orientation="Horizontal">
+          <RadioButton x:Name="WelcomeThemeDark" Margin="0,5,24,5"><TextBlock Text="@@themeDark@@"/></RadioButton>
+          <RadioButton x:Name="WelcomeThemeLight" Margin="0,5"><TextBlock Text="@@themeLight@@"/></RadioButton>
+        </StackPanel>
         <TextBlock Style="{StaticResource SubHeading}" Text="@@modeGroupTitle@@"/>
         <StackPanel x:Name="WelcomeModes"/>
         <StackPanel x:Name="WelcomeStarterBox" Margin="0,24,0,0">
@@ -347,6 +395,28 @@ $xaml = @'
   </Grid>
 </Window>
 '@
+
+# Dark is the default; config.theme = light keeps the colours above. Applied once at start, so changing it reopens the app. Dark = the light hex colours above mapped to these.
+# ponytail: the title bar stays light (a dark one needs a Win32 call and Add-Type is not allowed); ComboBox and tab headers stay light, because their default templates hard-code light colours.
+$script:WsDark = $script:WsConfig.theme -ne 'light'
+$script:WsRuleColor = '#EEEEEE'
+if ($script:WsDark) {
+    $map = @{
+        '#FFFFFF' = '#202020'; '#FDFDFD' = '#2B2B2B'; '#F3F3F3' = '#1B1B1B'; '#E5E5E5' = '#3A3A3A'
+        '#FBFBFB' = '#2D2D2D'; '#1A1A1A' = '#F0F0F0'; '#CFCFCF' = '#505050'; '#E8E8E8' = '#2C2C2C'
+        '#F0F0F0' = '#2C2C2C'; '#FBE6D4' = '#4A2A14'; '#F7F7F7' = '#2A2A2A'; '#FFF4CE' = '#3D3515'
+        '#F0D58C' = '#6B5B1E'; '#5F5F5F' = '#A8A8A8'; '#0B5CAD' = '#6CB6FF'
+    }
+    # Fixed light-control colours are kept for ComboBox and TabItem (see the ponytail note above).
+    $xaml = $xaml.Replace('<Style TargetType="ComboBox"><Setter Property="Foreground" Value="#1A1A1A"/>', '<Style TargetType="ComboBox"><Setter Property="Foreground" Value="@@KEEP1@@"/>').Replace('<Style TargetType="TabItem"><Setter Property="Foreground" Value="#1A1A1A"/>', '<Style TargetType="TabItem"><Setter Property="Foreground" Value="@@KEEP1@@"/>')
+    foreach ($k in $map.Keys) { $xaml = $xaml.Replace($k, $map[$k]) }
+    $xaml = $xaml.Replace('@@KEEP1@@', '#1A1A1A')
+    $xaml = $xaml.Replace('UseLayoutRounding="True">', 'UseLayoutRounding="True" Foreground="#F0F0F0">')
+    $xaml = $xaml.Replace('<!--THEME-->', '<SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#202020"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="#F0F0F0"/>
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#F0F0F0"/>')
+    $script:WsRuleColor = '#333333'
+}
 
 $xaml = [regex]::Replace($xaml, '@@(\w+)@@', { param($m) [Security.SecurityElement]::Escape((Get-Text $m.Groups[1].Value)) })
 $window = [Windows.Markup.XamlReader]::Parse($xaml)
@@ -500,6 +570,99 @@ function Get-WsListKey {
     "$folder|$(@($found) -join '|')"
 }
 
+# ---------- Thumbnails ----------
+# Images decode small. A video frame is grabbed once with MediaPlayer, one video at a time, and cached as a PNG.
+# ponytail: files are keyed by path+size+date, so old cache files are never pruned (a few KB each); Uninstall removes the folder.
+$WsThumbDir = Join-Path $WsDataDir 'Thumbnails'
+$script:WsThumbQueue = New-Object Collections.Queue
+$script:WsThumbBusy = $false
+
+function Set-WsThumbFile($image, [string]$file) {
+    $bitmap = New-Object Windows.Media.Imaging.BitmapImage
+    $bitmap.BeginInit()
+    $bitmap.UriSource = New-Object Uri $file
+    $bitmap.CacheOption = 'OnLoad'
+    $bitmap.EndInit()
+    $image.Source = $bitmap
+}
+
+function Add-WsThumbnail($image, [string]$path) {
+    try {
+        if ($WsVideoExtensions -notcontains [IO.Path]::GetExtension($path)) {
+            $bitmap = New-Object Windows.Media.Imaging.BitmapImage
+            $bitmap.BeginInit()
+            $bitmap.UriSource = New-Object Uri $path
+            $bitmap.CacheOption = 'OnLoad'
+            $bitmap.DecodePixelWidth = 160
+            $bitmap.EndInit()
+            $image.Source = $bitmap
+            return
+        }
+        $info = Get-Item -LiteralPath $path
+        $bytes = [Text.Encoding]::UTF8.GetBytes("$path|$($info.Length)|$($info.LastWriteTimeUtc.Ticks)")
+        $hash = -join ([Security.Cryptography.SHA1]::Create().ComputeHash($bytes) | ForEach-Object { $_.ToString('x2') })
+        $cache = Join-Path $WsThumbDir "$hash.png"
+        if (Test-Path -LiteralPath $cache) { Set-WsThumbFile $image $cache; return }
+        $script:WsThumbQueue.Enqueue(@($image, $path, $cache))
+        Start-WsNextThumb
+    } catch { Write-Log "App: no thumbnail: $($_.Exception.Message)" }
+}
+
+function Complete-WsThumb {
+    if ($script:WsThumbPlayer) { $script:WsThumbPlayer.Close(); $script:WsThumbPlayer = $null }
+    $script:WsThumbBusy = $false
+    Start-WsNextThumb
+}
+
+function Start-WsNextThumb {
+    if ($script:WsThumbBusy -or $script:WsThumbQueue.Count -eq 0) { return }
+    $script:WsThumbBusy = $true
+    $script:WsThumbJob = $script:WsThumbQueue.Dequeue()
+    try {
+        $player = New-Object Windows.Media.MediaPlayer
+        $player.IsMuted = $true
+        $player.ScrubbingEnabled = $true
+        $script:WsThumbPlayer = $player
+        $player.Add_MediaFailed({ Complete-WsThumb })
+        $player.Add_MediaOpened({
+            # Wait for the first frame to be decoded at the seek position, then draw it.
+            $p = $script:WsThumbPlayer
+            if ($p.NaturalDuration.HasTimeSpan) { $p.Position = [TimeSpan]::FromSeconds([Math]::Min(1, $p.NaturalDuration.TimeSpan.TotalSeconds / 2)) }
+            $p.Play()
+            $timer = New-Object Windows.Threading.DispatcherTimer
+            $timer.Interval = [TimeSpan]::FromMilliseconds(600)
+            $timer.Add_Tick({
+                param($s, $e)
+                $s.Stop()
+                try {
+                    $p = $script:WsThumbPlayer
+                    $w = 160; $h = 90
+                    $scale = [Math]::Max($w / $p.NaturalVideoWidth, $h / $p.NaturalVideoHeight)
+                    $vw = $p.NaturalVideoWidth * $scale; $vh = $p.NaturalVideoHeight * $scale
+                    $visual = New-Object Windows.Media.DrawingVisual
+                    $dc = $visual.RenderOpen()
+                    $dc.DrawVideo($p, (New-Object Windows.Rect (($w - $vw) / 2), (($h - $vh) / 2), $vw, $vh))
+                    $dc.Close()
+                    $target = New-Object Windows.Media.Imaging.RenderTargetBitmap $w, $h, 96, 96, ([Windows.Media.PixelFormats]::Pbgra32)
+                    $target.Render($visual)
+                    $encoder = New-Object Windows.Media.Imaging.PngBitmapEncoder
+                    $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($target))
+                    [void](New-Item -ItemType Directory -Force -Path $WsThumbDir)
+                    $stream = [IO.File]::Create($script:WsThumbJob[2])
+                    try { $encoder.Save($stream) } finally { $stream.Dispose() }
+                    Set-WsThumbFile $script:WsThumbJob[0] $script:WsThumbJob[2]
+                } catch { Write-Log "App: no thumbnail: $($_.Exception.Message)" }
+                Complete-WsThumb
+            })
+            $timer.Start()
+        })
+        $player.Open((New-Object Uri $script:WsThumbJob[1]))
+    } catch {
+        Write-Log "App: no thumbnail: $($_.Exception.Message)"
+        Complete-WsThumb
+    }
+}
+
 function Update-WsWallpaperList {
     $folder = $script:WsConfig.wallpaperFolder
     $selected = if ($ui.WallList.SelectedItem) { $ui.WallList.SelectedItem.Tag }
@@ -513,10 +676,17 @@ function Update-WsWallpaperList {
     $script:WsListKey = "$folder|$($found -join '|')"
 
     $ui.WallList.Items.Clear()
+    $script:WsThumbQueue.Clear()
     foreach ($relative in $found) {
         $item = New-Object Windows.Controls.ListBoxItem
         $item.Tag = Join-Path $folder $relative
         $item.Padding = '10,7'
+        $thumb = New-Object Windows.Controls.Image
+        $thumb.Width = 80; $thumb.Height = 45
+        $thumb.Stretch = 'UniformToFill'
+        $thumb.Margin = '0,0,10,0'
+        $thumb.VerticalAlignment = 'Center'
+        Add-WsThumbnail $thumb $item.Tag
         $lines = New-Object Windows.Controls.StackPanel
         $name = New-WsText ([IO.Path]::GetFileName($relative))
         $name.TextWrapping = 'NoWrap'
@@ -528,7 +698,12 @@ function Update-WsWallpaperList {
             $sub.FontSize = 12
             [void]$lines.Children.Add($sub)
         }
-        $item.Content = $lines
+        $lines.VerticalAlignment = 'Center'
+        $row = New-Object Windows.Controls.DockPanel
+        [Windows.Controls.DockPanel]::SetDock($thumb, 'Left')
+        [void]$row.Children.Add($thumb)
+        [void]$row.Children.Add($lines)
+        $item.Content = $row
         [void]$ui.WallList.Items.Add($item)
         if ($item.Tag -eq $selected) { $ui.WallList.SelectedItem = $item }
     }
@@ -634,6 +809,9 @@ if ([Windows.Forms.Screen]::AllScreens.Length -gt 1) {
     $ui.ScreensDifferent.IsChecked = $script:WsConfig.screens -eq 'different'
 }
 
+$ui.ThemeDark.IsChecked = $script:WsConfig.theme -ne 'light'
+$ui.ThemeLight.IsChecked = $script:WsConfig.theme -eq 'light'
+
 $languages = @([pscustomobject]@{ Code = 'auto'; Name = Get-Text 'languageAuto' })
 $localeDir = "$PSScriptRoot\locales", "$PSScriptRoot\..\locales" | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
 if ($localeDir) {
@@ -660,7 +838,9 @@ $ui.Save.Add_Click({
     $config.order = if ($ui.OrderSequential.IsChecked) { 'sequential' } else { 'shuffle' }
     if ($ui.ScreensSection.Visibility -eq 'Visible') { $config.screens = if ($ui.ScreensDifferent.IsChecked) { 'different' } else { 'same' } }
     $config.paused = $false
-    $languageChanged = $config.language -ne $ui.Language.SelectedItem.Tag
+    $newTheme = if ($ui.ThemeLight.IsChecked) { 'light' } else { 'dark' }
+    $languageChanged = $config.language -ne $ui.Language.SelectedItem.Tag -or $config.theme -ne $newTheme
+    $config.theme = $newTheme
     $config.language = $ui.Language.SelectedItem.Tag
     Save-Config $config
     $script:WsConfig = $config
@@ -709,7 +889,7 @@ if ($sitesDoc) {
         $link = Get-WsMarkdownLink $row[0]
         if (-not $link) { continue }
         $card = New-Object Windows.Controls.Border
-        $card.BorderBrush = '#E5E5E5'
+        $card.BorderBrush = if ($script:WsDark) { '#3A3A3A' } else { '#E5E5E5' }
         $card.BorderThickness = '1'
         $card.CornerRadius = '6'
         $card.Padding = '16,12'
@@ -732,25 +912,108 @@ if ($recsDoc) {
     $intro = New-WsText (Get-Text 'findMoreRecsIntro')
     $intro.Margin = '0,0,0,16'
     [void]$ui.RecsPanel.Children.Add($intro)
+    $cardColor = if ($script:WsDark) { '#2B2B2B' } else { '#FDFDFD' }
+    $hoverColor = if ($script:WsDark) { '#363636' } else { '#F0F0F0' }
+    $chipColor = if ($script:WsDark) { '#3A3A3A' } else { '#E8E8E8' }
+    $accentColor = if ($script:WsDark) { '#4A2A14' } else { '#FBE6D4' }
+    $borderColor = if ($script:WsDark) { '#3A3A3A' } else { '#E5E5E5' }
+    # Same site, same colour.
+    function Get-WsSiteColor([string]$Site) {
+        $light = @(('#DCEBFA', '#0B4F8A'), ('#DFF3E3', '#1E6B34'), ('#FBE6D4', '#8A4310'), ('#EBDDF7', '#5B2A86'), ('#FADCE3', '#8A1F3D'), ('#D9F0F0', '#14606A'))
+        $dark = @(('#1F3A52', '#9CCBF5'), ('#1F3F2A', '#9BDDAE'), ('#4A2A14', '#F2B98A'), ('#38274D', '#CDB0EA'), ('#4D2230', '#F0A6BA'), ('#1B4044', '#8ED6DB'))
+        # The current sites are pinned so they never share a colour; other names fall back to a name-based pick.
+        $pinned = @{ 'motionbgs.com' = 0; 'pixabay.com' = 1; 'pexels.com' = 2; 'moewalls.com' = 3 }
+        $index = $pinned[$Site]
+        if ($null -eq $index) {
+            $sum = 0
+            foreach ($c in $Site.ToCharArray()) { $sum += [int]$c }
+            $index = $sum % 6
+        }
+        $pair = if ($script:WsDark) { $dark[$index] } else { $light[$index] }
+        @{ Bg = $pair[0]; Fg = $pair[1] }
+    }
+    $script:RecRows = @()
+    $script:RecFilters = @()
+    $filterBar = New-Object Windows.Controls.WrapPanel
+    $filterBar.Margin = '0,0,0,12'
+    [void]$ui.RecsPanel.Children.Add($filterBar)
+    $listPanel = New-Object Windows.Controls.StackPanel
+    [void]$ui.RecsPanel.Children.Add($listPanel)
+
     foreach ($row in @(Get-WsMarkdownRows (Get-Content -LiteralPath $recsDoc -Raw -Encoding UTF8))) {
         $link = if ($row.Count -gt 1) { Get-WsMarkdownLink $row[1] }
         if (-not $link) { continue }
+        $card = New-Object Windows.Controls.Border
+        $card.Background = $cardColor
+        $card.BorderBrush = $borderColor
+        $card.BorderThickness = '1'
+        $card.CornerRadius = '6'
+        $card.Padding = '14,10'
+        $card.Margin = '0,0,0,6'
+        $card.Cursor = 'Hand'
+        $card.ToolTip = $link.Url
+        $card.Tag = @{ Url = $link.Url; Site = $link.Text; Hover = $hoverColor; Normal = $cardColor }
+        $card.Add_MouseEnter({ param($s) $s.Background = $s.Tag.Hover })
+        $card.Add_MouseLeave({ param($s) $s.Background = $s.Tag.Normal })
+        $card.Add_MouseLeftButtonUp({ param($s) Start-Process $s.Tag.Url })
         $line = New-Object Windows.Controls.DockPanel
-        $line.Margin = '0,0,0,2'
-        $site = New-Object Windows.Controls.TextBlock
-        $site.Margin = '16,6,0,6'
-        [void]$site.Inlines.Add((New-WsLink $link.Text $link.Url))
-        [Windows.Controls.DockPanel]::SetDock($site, 'Right')
-        [void]$line.Children.Add($site)
+        $open = New-Object Windows.Controls.Button
+        $open.Content = (Get-Text 'findMoreOpen') + ' ↗'
+        $open.Padding = '12,4'
+        $open.IsHitTestVisible = $false
+        [Windows.Controls.DockPanel]::SetDock($open, 'Right')
+        [void]$line.Children.Add($open)
+        $chip = New-Object Windows.Controls.Border
+        $siteColor = Get-WsSiteColor $link.Text
+        $chip.Background = $siteColor.Bg
+        $chip.CornerRadius = '10'
+        $chip.Padding = '8,2'
+        $chip.Margin = '12,0'
+        $chip.VerticalAlignment = 'Center'
+        $chipText = New-WsText $link.Text
+        $chipText.Foreground = $siteColor.Fg
+        $chipText.FontSize = 12
+        $chip.Child = $chipText
+        [Windows.Controls.DockPanel]::SetDock($chip, 'Right')
+        [void]$line.Children.Add($chip)
         $title = New-WsText $row[0]
-        $title.Margin = '0,6,0,6'
+        $title.VerticalAlignment = 'Center'
         [void]$line.Children.Add($title)
-        $rule = New-Object Windows.Controls.Border
-        $rule.BorderBrush = '#EEEEEE'
-        $rule.BorderThickness = '0,0,0,1'
-        $rule.Child = $line
-        [void]$ui.RecsPanel.Children.Add($rule)
+        $card.Child = $line
+        [void]$listPanel.Children.Add($card)
+        $script:RecRows += $card
     }
+
+    function Update-WsRecFilter([string]$Site) {
+        foreach ($card in $script:RecRows) {
+            $card.Visibility = if (-not $Site -or $card.Tag.Site -eq $Site) { 'Visible' } else { 'Collapsed' }
+        }
+        foreach ($b in $script:RecFilters) {
+            $on = $b.Tag.Site -eq $Site
+            $b.BorderBrush = if ($on) { $b.Tag.Fg } else { 'Transparent' }
+            $b.Child.FontWeight = if ($on) { 'SemiBold' } else { 'Normal' }
+        }
+    }
+
+    $sites = @('') + @($script:RecRows | ForEach-Object { $_.Tag.Site } | Sort-Object -Unique)
+    foreach ($site in $sites) {
+        $siteColor = if ($site) { Get-WsSiteColor $site } else { @{ Bg = $chipColor; Fg = if ($script:WsDark) { '#F0F0F0' } else { '#1A1A1A' } } }
+        $b = New-Object Windows.Controls.Border
+        $b.Background = $siteColor.Bg
+        $b.BorderThickness = '2'
+        $b.CornerRadius = '14'
+        $b.Padding = '12,3'
+        $b.Margin = '0,0,8,6'
+        $b.Cursor = 'Hand'
+        $label = New-WsText $(if ($site) { $site } else { Get-Text 'findMoreAll' })
+        $label.Foreground = $siteColor.Fg
+        $b.Child = $label
+        $b.Tag = @{ Site = $site; Fg = $siteColor.Fg }
+        $b.Add_MouseLeftButtonUp({ param($s) Update-WsRecFilter $s.Tag.Site })
+        [void]$filterBar.Children.Add($b)
+        $script:RecFilters += $b
+    }
+    Update-WsRecFilter ''
 } else { Add-WsOnlineButton $ui.RecsPanel 'my-recommendations.md' }
 
 # ---------- About page ----------
@@ -785,6 +1048,21 @@ $ui.BannerGetLively.Add_Click({ Start-Process $WsLivelyPage })
 # ---------- first-run welcome ----------
 
 $script:WelcomeRadios = New-WsModeRadios $ui.WelcomeModes
+$ui.WelcomeThemeDark.IsChecked = $script:WsDark
+$ui.WelcomeThemeLight.IsChecked = -not $script:WsDark
+# The theme is applied once at start, so a different choice reopens the welcome in that theme.
+$changeTheme = {
+    $newTheme = if ($ui.WelcomeThemeLight.IsChecked) { 'light' } else { 'dark' }
+    $config = Get-Config
+    if ($config.theme -eq $newTheme) { return }
+    $config.theme = $newTheme
+    Save-Config $config
+    Write-Log "App: welcome: theme=$newTheme"
+    $script:WsRestart = $true
+    $window.Close()
+}
+$ui.WelcomeThemeDark.Add_Click($changeTheme)
+$ui.WelcomeThemeLight.Add_Click($changeTheme)
 if ($script:WsReleaseMb -and -not (Test-StarterPackComplete $script:WsConfig.wallpaperFolder)) {
     $ui.WelcomeStarterText.Text = Get-Text 'welcomeStarter' $script:WsReleaseMb
 } else {

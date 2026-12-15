@@ -40,6 +40,7 @@ Write-Log "Wallpapers folder kept: $keep. Uninstall finished; removing the log n
 
 # Nothing may log below this line: Write-Log would create the data folder again.
 if (-not $keep) { Remove-Item -LiteralPath $WsDefaultWallpaperFolder -Recurse -Force -ErrorAction SilentlyContinue }
+Remove-Item -LiteralPath (Join-Path $WsDataDir 'Thumbnails') -Recurse -Force -ErrorAction SilentlyContinue
 foreach ($f in $WsConfigPath, $WsStatePath, $WsLogPath, $WsOldLogPath, "$WsConfigPath.tmp", "$WsStatePath.tmp") {
     Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue
 }

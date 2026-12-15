@@ -54,7 +54,7 @@ Di aplikasi, buka **Pengaturan** dan pilih salah satu:
 
 | Pilihan | Yang terjadi |
 |---|---|
-| **Setiap kali saya kembali ke komputer** *(bawaan)* | Wallpaper baru saat Anda menyalakan, membangunkan, atau membuka kunci komputer |
+| **Saat saya membangunkan atau membuka kunci komputer** *(bawaan)* | Wallpaper baru saat Anda menyalakan, membangunkan, atau membuka kunci komputer |
 | **Sekali sehari** | Satu wallpaper baru per hari |
 | **Setiap beberapa jam** | Anda memilih berapa jam |
 | **Hanya saat saya menyalakan komputer** | Wallpaper baru hanya setelah Anda masuk (sign in) |

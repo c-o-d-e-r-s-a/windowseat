@@ -54,7 +54,7 @@ Gehen Sie in der App zu **Einstellungen** und wählen Sie eine Option:
 
 | Option | Was passiert |
 |---|---|
-| **Jedes Mal, wenn ich zum Computer zurückkehre** *(Standard)* | Ein neuer Hintergrund, wenn Sie den Computer einschalten, aufwecken oder entsperren |
+| **Wenn ich meinen Computer aufwecke oder entsperre** *(Standard)* | Ein neuer Hintergrund, wenn Sie den Computer einschalten, aufwecken oder entsperren |
 | **Einmal am Tag** | Ein neuer Hintergrund pro Tag |
 | **Alle paar Stunden** | Sie wählen die Anzahl der Stunden |
 | **Nur wenn ich den Computer starte** | Ein neuer Hintergrund nur nach der Anmeldung |

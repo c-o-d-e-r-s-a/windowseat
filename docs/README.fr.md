@@ -54,7 +54,7 @@ Dans l'application, allez dans **Paramètres** et choisissez une option :
 
 | Option | Ce qui se passe |
 |---|---|
-| **À chaque fois que je reviens sur mon ordinateur** *(par défaut)* | Un nouveau fond quand vous allumez, réveillez ou déverrouillez l'ordinateur |
+| **Quand je réveille ou déverrouille mon ordinateur** *(par défaut)* | Un nouveau fond quand vous allumez, réveillez ou déverrouillez l'ordinateur |
 | **Une fois par jour** | Un nouveau fond par jour |
 | **Toutes les quelques heures** | Vous choisissez le nombre d'heures |
 | **Seulement quand je démarre mon ordinateur** | Un nouveau fond uniquement après la connexion |

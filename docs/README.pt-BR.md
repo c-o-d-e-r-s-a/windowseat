@@ -54,7 +54,7 @@ No aplicativo, vá em **Configurações** e escolha uma opção:
 
 | Opção | O que acontece |
 |---|---|
-| **Toda vez que eu voltar ao computador** *(padrão)* | Um papel de parede novo quando você liga, reativa ou desbloqueia o computador |
+| **Quando eu acordo ou desbloqueio o computador** *(padrão)* | Um papel de parede novo quando você liga, reativa ou desbloqueia o computador |
 | **Uma vez por dia** | Um papel de parede novo por dia |
 | **A cada poucas horas** | Você escolhe quantas horas |
 | **Somente quando eu ligar o computador** | Um papel de parede novo só depois de entrar no Windows |

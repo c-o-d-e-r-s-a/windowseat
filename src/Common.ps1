@@ -42,7 +42,7 @@ function Test-WsDailyTime([string]$Value) {
 
 function Get-Config([string]$Path = $WsConfigPath) {
     $config = [ordered]@{ version = 1; mode = 'unlock'; intervalHours = 6; dailyTime = '09:00'; order = 'shuffle'; screens = 'same'
-                          wallpaperFolder = $WsDefaultWallpaperFolder; paused = $false; language = 'auto' }
+                          wallpaperFolder = $WsDefaultWallpaperFolder; paused = $false; language = 'auto'; theme = 'dark' }
     $file = Read-Json $Path
     if ($file) {
         foreach ($p in $file.PSObject.Properties) {
@@ -56,6 +56,7 @@ function Get-Config([string]$Path = $WsConfigPath) {
                 'wallpaperFolder' { $v -is [string] -and $v -and [IO.Path]::IsPathRooted($v) }
                 'paused'          { $v -is [bool] }
                 'language'        { $v -is [string] -and $v }
+                'theme'           { 'dark', 'light' -contains $v }
                 default           { $true }
             }
             if ($valid) { $config[$p.Name] = $v }

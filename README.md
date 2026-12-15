@@ -63,7 +63,7 @@ In the app, go to **Settings** and pick one:
 
 | Option | What happens |
 |---|---|
-| **Every time I return to my computer** *(default)* | A new wallpaper when you turn on, wake, or unlock your computer |
+| **When I wake or unlock my computer** *(default)* | A new wallpaper when you turn on, wake, or unlock your computer |
 | **Once a day** | One new wallpaper per day |
 | **Every few hours** | You choose how many hours |
 | **Only when I start my computer** | A new wallpaper only after you sign in |

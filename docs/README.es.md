@@ -54,7 +54,7 @@ En la aplicación, ve a **Configuración** y elige una opción:
 
 | Opción | Qué pasa |
 |---|---|
-| **Cada vez que vuelvo a mi equipo** *(predeterminada)* | Un fondo nuevo cuando enciendes, reactivas o desbloqueas el equipo |
+| **Cuando despierto o desbloqueo mi equipo** *(predeterminada)* | Un fondo nuevo cuando enciendes, reactivas o desbloqueas el equipo |
 | **Una vez al día** | Un fondo nuevo por día |
 | **Cada pocas horas** | Tú eliges cuántas horas |
 | **Solo cuando enciendo mi equipo** | Un fondo nuevo solo después de iniciar sesión |
