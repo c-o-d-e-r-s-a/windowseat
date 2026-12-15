@@ -18,14 +18,14 @@ That is all. WindowSeat finds new files by itself the next time it changes your 
 
 ## The sites
 
-| Site | Good for | Terms (short) |
-|---|---|---|
-| [Free Nature Stock](https://freenaturestock.com/) | Calm nature videos: sunsets, forests, the sea | CC0 (public domain). Free for any use. |
-| [MotionBGs](https://motionbgs.com/) | Anime, games, cars and scenery in 4K | For personal use. The art belongs to its creators. |
-| [Pixabay Videos](https://pixabay.com/videos/) | Many abstract, nature and space videos | Free to use. Do not share the files as they are. |
-| [Pexels Videos](https://www.pexels.com/videos/) | Many nature, city and space videos | Free to use. Do not put them on other wallpaper sites. |
-| [MoeWalls](https://moewalls.com/) | Anime, games and sci-fi | For personal, non-commercial use. |
-| [Wikimedia Commons](https://commons.wikimedia.org/) | Nature, science and history videos | Every file has its own license. Look at the license on the file's page. |
-| [NASA Image and Video Library](https://images.nasa.gov/) | Space, Earth and the Moon | NASA content is generally not under copyright in the United States. Some items belong to other people and are marked. Check each one. |
+| Site | Good for |
+|---|---|
+| [Free Nature Stock](https://freenaturestock.com/) | Calm nature videos: sunsets, forests, the sea |
+| [MotionBGs](https://motionbgs.com/) | Anime, games, cars and scenery in 4K |
+| [Pixabay Videos](https://pixabay.com/videos/) | Many abstract, nature and space videos |
+| [Pexels Videos](https://www.pexels.com/videos/) | Many nature, city and space videos |
+| [MoeWalls](https://moewalls.com/) | Anime, games and sci-fi |
+| [Wikimedia Commons](https://commons.wikimedia.org/) | Nature, science and history videos |
+| [NASA Image and Video Library](https://images.nasa.gov/) | Space, Earth and the Moon |
 
 Most videos are made for a 16:9 screen. If your screen is smaller than 4K, a 1080p file is enough and uses less power.
