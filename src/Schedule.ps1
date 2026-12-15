@@ -3,7 +3,8 @@ param(
     [ValidateSet('unlock', 'daily', 'hours', 'signin', 'manual')]
     [string]$Mode,
     [ValidateRange(1, 24)]
-    [int]$IntervalHours = 6
+    [int]$IntervalHours = 6,
+    [string]$DailyTime = '09:00'
 )
 
 . "$PSScriptRoot\Common.ps1"
@@ -23,6 +24,7 @@ function Get-WsScheduleXml {
         [string]$Mode,
         [ValidateRange(1, 24)]
         [int]$IntervalHours = 6,
+        [string]$DailyTime = '09:00',
         [string]$InstallDir = $WsInstallDir
     )
 
@@ -37,7 +39,11 @@ function Get-WsScheduleXml {
         $triggers.Add("<SessionStateChangeTrigger><UserId>$userId</UserId><StateChange>SessionUnlock</StateChange></SessionStateChangeTrigger>")
     }
     if ($Mode -eq 'daily') {
-        $triggers.Add('<CalendarTrigger><StartBoundary>2024-01-01T09:00:00</StartBoundary><ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay></CalendarTrigger>')
+        if (-not (Test-WsDailyTime $DailyTime)) { $DailyTime = '09:00' }
+        $parts = $DailyTime.Split(':')
+        $hh = '{0:D2}' -f [int]$parts[0]
+        $mm = '{0:D2}' -f [int]$parts[1]
+        $triggers.Add("<CalendarTrigger><StartBoundary>2024-01-01T${hh}:${mm}:00</StartBoundary><ScheduleByDay><DaysInterval>1</DaysInterval></ScheduleByDay></CalendarTrigger>")
     }
     if ($Mode -eq 'hours') {
         $triggers.Add("<TimeTrigger><StartBoundary>2024-01-01T00:00:00</StartBoundary><Repetition><Interval>PT${IntervalHours}H</Interval><StopAtDurationEnd>false</StopAtDurationEnd></Repetition></TimeTrigger>")
@@ -81,11 +87,13 @@ function Set-WindowseatSchedule {
         [ValidateSet('unlock', 'daily', 'hours', 'signin', 'manual')]
         [string]$Mode,
         [ValidateRange(1, 24)]
-        [int]$IntervalHours = 6
+        [int]$IntervalHours = 6,
+        [string]$DailyTime = '09:00'
     )
-    $xml = Get-WsScheduleXml -Mode $Mode -IntervalHours $IntervalHours
+    $xml = Get-WsScheduleXml -Mode $Mode -IntervalHours $IntervalHours -DailyTime $DailyTime
     Register-ScheduledTask -TaskName $WsTaskName -Xml $xml -Force | Out-Null
-    Write-Log "Schedule set: mode=$Mode intervalHours=$IntervalHours"
+    $dailyNote = if ($Mode -eq 'daily') { " dailyTime=$DailyTime" } else { '' }
+    Write-Log "Schedule set: mode=$Mode intervalHours=$IntervalHours$dailyNote"
 }
 
 function Remove-WindowseatSchedule {
@@ -94,4 +102,4 @@ function Remove-WindowseatSchedule {
 }
 
 if ($MyInvocation.InvocationName -eq '.') { return }
-if ($Mode) { Set-WindowseatSchedule -Mode $Mode -IntervalHours $IntervalHours }
+if ($Mode) { Set-WindowseatSchedule -Mode $Mode -IntervalHours $IntervalHours -DailyTime $DailyTime }

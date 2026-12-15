@@ -16,6 +16,7 @@
   "modeGroupTitle": "Wann soll Ihr Hintergrund wechseln?",
   "modeUnlock": "Jedes Mal, wenn ich zum Computer zurückkehre",
   "modeDaily": "Einmal am Tag",
+  "modeDailyAt": "Um",
   "modeHours": "Alle paar Stunden",
   "modeHoursUnit": "Stunden",
   "modeSignin": "Nur wenn ich den Computer starte",

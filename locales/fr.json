@@ -16,6 +16,7 @@
   "modeGroupTitle": "Quand votre fond doit-il changer ?",
   "modeUnlock": "À chaque fois que je reviens sur mon ordinateur",
   "modeDaily": "Une fois par jour",
+  "modeDailyAt": "À",
   "modeHours": "Toutes les quelques heures",
   "modeHoursUnit": "heures",
   "modeSignin": "Seulement quand je démarre mon ordinateur",

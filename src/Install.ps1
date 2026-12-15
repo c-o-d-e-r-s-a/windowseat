@@ -132,7 +132,7 @@ try {
     if ($lively) { Initialize-WsLively $lively }
 
     Save-Config $config
-    & "$WsInstallDir\Schedule.ps1" -Mode $config.mode -IntervalHours $config.intervalHours
+    & "$WsInstallDir\Schedule.ps1" -Mode $config.mode -IntervalHours $config.intervalHours -DailyTime $config.dailyTime
     Set-WsShortcuts $config.wallpaperFolder
     Write-Log "Start menu shortcuts created in $WsStartMenuDir"
 

@@ -16,6 +16,7 @@
   "modeGroupTitle": "متى يجب أن تتغير الخلفية؟",
   "modeUnlock": "في كل مرة أعود فيها إلى الكمبيوتر",
   "modeDaily": "مرة واحدة في اليوم",
+  "modeDailyAt": "عند",
   "modeHours": "كل بضع ساعات",
   "modeHoursUnit": "ساعات",
   "modeSignin": "فقط عندما أشغّل الكمبيوتر",

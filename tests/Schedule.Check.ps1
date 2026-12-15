@@ -26,7 +26,7 @@ foreach ($mode in 'unlock', 'daily', 'hours', 'signin', 'manual') {
         }
         'daily' {
             Assert ($t.LogonTrigger -and $t.SessionStateChangeTrigger) 'daily: sign-in and unlock triggers also present'
-            Assert ($t.CalendarTrigger.StartBoundary -match 'T09:00:00$') 'daily: fires at 09:00'
+            Assert ($t.CalendarTrigger.StartBoundary -match 'T09:00:00$') 'daily: default fires at 09:00'
             Assert ($t.CalendarTrigger.ScheduleByDay.DaysInterval -eq '1') 'daily: every day'
             Assert (-not $t.TimeTrigger) 'daily: no hours trigger'
             Assert ($xml.Task.Settings.Enabled -eq 'true') 'daily: enabled'
@@ -46,6 +46,10 @@ foreach ($mode in 'unlock', 'daily', 'hours', 'signin', 'manual') {
         }
     }
 }
+
+[xml]$dailyCustom = Get-WsScheduleXml -Mode 'daily' -DailyTime '17:45' -InstallDir $installDir
+Assert ($dailyCustom.Task.Triggers.CalendarTrigger.StartBoundary -match 'T17:45:00$') 'daily: custom dailyTime in calendar trigger'
+Assert ((Get-WsScheduleXml -Mode 'daily' -DailyTime 'bad' -InstallDir $installDir) -match 'T09:00:00</StartBoundary>') 'daily: invalid dailyTime falls back to 09:00'
 
 Assert ((Get-WsScheduleXml -Mode 'hours' -IntervalHours 1 -InstallDir $installDir) -match '<Interval>PT1H</Interval>') 'hours: interval 1'
 Assert ((Get-WsScheduleXml -Mode 'hours' -IntervalHours 24 -InstallDir $installDir) -match '<Interval>PT24H</Interval>') 'hours: interval 24'

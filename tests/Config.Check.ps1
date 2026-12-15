@@ -6,7 +6,7 @@ try {
     $path = Join-Path $dir 'config.json'
 
     $c = Get-Config $path
-    Assert ($c.mode -eq 'unlock' -and $c.intervalHours -eq 6 -and $c.order -eq 'shuffle' -and $c.screens -eq 'same') 'missing file gives defaults'
+    Assert ($c.mode -eq 'unlock' -and $c.intervalHours -eq 6 -and $c.dailyTime -eq '09:00' -and $c.order -eq 'shuffle' -and $c.screens -eq 'same') 'missing file gives defaults'
     Assert ($c.paused -eq $false -and $c.language -eq 'auto' -and $c.version -eq 1) 'missing file gives defaults (2)'
     Assert ($c.wallpaperFolder -eq $WsDefaultWallpaperFolder) 'default wallpaper folder'
 
@@ -20,7 +20,12 @@ try {
     Set-Content -LiteralPath $path -Value '{ "mode": "daily", "intervalHours": 99, "order": "bogus", "paused": "yes", "wallpaperFolder": "relative\\path", "myKey": 7 }' -Encoding UTF8
     $c = Get-Config $path
     Assert ($c.mode -eq 'daily') 'valid value is read'
-    Assert ($c.intervalHours -eq 6 -and $c.order -eq 'shuffle' -and $c.paused -eq $false -and $c.wallpaperFolder -eq $WsDefaultWallpaperFolder) 'invalid values fall back to defaults'
+    Assert ($c.intervalHours -eq 6 -and $c.dailyTime -eq '09:00' -and $c.order -eq 'shuffle' -and $c.paused -eq $false -and $c.wallpaperFolder -eq $WsDefaultWallpaperFolder) 'invalid values fall back to defaults'
+
+    Set-Content -LiteralPath $path -Value '{ "dailyTime": "21:30" }' -Encoding UTF8
+    Assert ((Get-Config $path).dailyTime -eq '21:30') 'dailyTime is read'
+    Set-Content -LiteralPath $path -Value '{ "dailyTime": "25:99" }' -Encoding UTF8
+    Assert ((Get-Config $path).dailyTime -eq '09:00') 'invalid dailyTime falls back'
 
     $c.mode = 'hours'
     $c.wallpaperFolder = 'D:\Fotos de José'

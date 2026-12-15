@@ -16,6 +16,7 @@
   "modeGroupTitle": "Quando o papel de parede deve mudar?",
   "modeUnlock": "Toda vez que eu voltar ao computador",
   "modeDaily": "Uma vez por dia",
+  "modeDailyAt": "Às",
   "modeHours": "A cada poucas horas",
   "modeHoursUnit": "horas",
   "modeSignin": "Somente quando eu ligar o computador",

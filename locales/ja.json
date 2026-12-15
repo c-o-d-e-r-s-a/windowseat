@@ -16,6 +16,7 @@
   "modeGroupTitle": "壁紙をいつ変更しますか？",
   "modeUnlock": "コンピューターに戻るたび",
   "modeDaily": "1日に1回",
+  "modeDailyAt": "時刻",
   "modeHours": "数時間ごと",
   "modeHoursUnit": "時間",
   "modeSignin": "コンピューターを起動したときだけ",

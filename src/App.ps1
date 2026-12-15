@@ -234,6 +234,12 @@ $xaml = @'
             <TextBlock Style="{StaticResource Heading}" Text="@@navSettings@@"/>
             <TextBlock Style="{StaticResource SubHeading}" Text="@@modeGroupTitle@@" Margin="0,0,0,8"/>
             <StackPanel x:Name="ModeList">
+              <StackPanel x:Name="DailyTimeRow" Orientation="Horizontal" Margin="26,2,0,4">
+                <TextBlock Text="@@modeDailyAt@@" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <ComboBox x:Name="DailyHour" MinWidth="56"/>
+                <TextBlock Text=":" VerticalAlignment="Center" Margin="4,0"/>
+                <ComboBox x:Name="DailyMinute" MinWidth="56"/>
+              </StackPanel>
               <StackPanel x:Name="HoursRow" Orientation="Horizontal" Margin="26,2,0,4">
                 <ComboBox x:Name="Hours" MinWidth="70"/>
                 <TextBlock Text="@@modeHoursUnit@@" VerticalAlignment="Center" Margin="8,0,0,0"/>
@@ -600,13 +606,25 @@ $ui.Starter.Add_Click({
 # ---------- Settings page ----------
 
 $script:ModeRadios = New-WsModeRadios $ui.ModeList
+[void]$ui.ModeList.Children.Remove($ui.DailyTimeRow)
 [void]$ui.ModeList.Children.Remove($ui.HoursRow)
-$ui.ModeList.Children.Insert(3, $ui.HoursRow)   # right under "Every few hours"
+$ui.ModeList.Children.Insert(2, $ui.DailyTimeRow)   # right under "Once a day"
+$ui.ModeList.Children.Insert(4, $ui.HoursRow)       # right under "Every few hours"
+$ui.DailyHour.ItemsSource = 0..23
+$ui.DailyMinute.ItemsSource = 0, 15, 30, 45
+if (-not (Test-WsDailyTime $script:WsConfig.dailyTime)) { $script:WsConfig.dailyTime = '09:00' }
+$dailyParts = $script:WsConfig.dailyTime.Split(':')
+$ui.DailyHour.SelectedItem = [int]$dailyParts[0]
+$nearestMinute = 0, 15, 30, 45 | Sort-Object { [math]::Abs($_ - [int]$dailyParts[1]) } | Select-Object -First 1
+$ui.DailyMinute.SelectedItem = $nearestMinute
 $ui.Hours.ItemsSource = 1..24
 $ui.Hours.SelectedItem = [int]$script:WsConfig.intervalHours
-$syncHours = { $ui.HoursRow.Visibility = if ($script:ModeRadios['hours'].IsChecked) { 'Visible' } else { 'Collapsed' } }
-foreach ($radio in $script:ModeRadios.Values) { $radio.Add_Checked($syncHours) }
-& $syncHours
+$syncModeRows = {
+    $ui.DailyTimeRow.Visibility = if ($script:ModeRadios['daily'].IsChecked) { 'Visible' } else { 'Collapsed' }
+    $ui.HoursRow.Visibility = if ($script:ModeRadios['hours'].IsChecked) { 'Visible' } else { 'Collapsed' }
+}
+foreach ($radio in $script:ModeRadios.Values) { $radio.Add_Checked($syncModeRows) }
+& $syncModeRows
 
 $ui.OrderShuffle.IsChecked = $script:WsConfig.order -eq 'shuffle'
 $ui.OrderSequential.IsChecked = $script:WsConfig.order -eq 'sequential'
@@ -638,6 +656,7 @@ $ui.Save.Add_Click({
     $config = Get-Config
     $config.mode = Get-WsCheckedMode $script:ModeRadios
     $config.intervalHours = [int]$ui.Hours.SelectedItem
+    $config.dailyTime = '{0:D2}:{1:D2}' -f [int]$ui.DailyHour.SelectedItem, [int]$ui.DailyMinute.SelectedItem
     $config.order = if ($ui.OrderSequential.IsChecked) { 'sequential' } else { 'shuffle' }
     if ($ui.ScreensSection.Visibility -eq 'Visible') { $config.screens = if ($ui.ScreensDifferent.IsChecked) { 'different' } else { 'same' } }
     $config.paused = $false
@@ -645,8 +664,8 @@ $ui.Save.Add_Click({
     $config.language = $ui.Language.SelectedItem.Tag
     Save-Config $config
     $script:WsConfig = $config
-    Set-WindowseatSchedule -Mode $config.mode -IntervalHours $config.intervalHours
-    Write-Log "App: settings saved: mode=$($config.mode) intervalHours=$($config.intervalHours) order=$($config.order) screens=$($config.screens) language=$($config.language)"
+    Set-WindowseatSchedule -Mode $config.mode -IntervalHours $config.intervalHours -DailyTime $config.dailyTime
+    Write-Log "App: settings saved: mode=$($config.mode) intervalHours=$($config.intervalHours) dailyTime=$($config.dailyTime) order=$($config.order) screens=$($config.screens) language=$($config.language)"
     if ($languageChanged) {
         # Every text was filled in once at startup, so reopen in the new language; the shortcut names follow it too.
         $script:WsTexts = $null
@@ -819,8 +838,8 @@ $ui.WelcomeStart.Add_Click({
     Save-Config $config
     $script:WsConfig = $config
     foreach ($m in $script:ModeRadios.Keys) { $script:ModeRadios[$m].IsChecked = $m -eq $config.mode }
-    Set-WindowseatSchedule -Mode $config.mode -IntervalHours $config.intervalHours
-    Write-Log "App: welcome: mode=$($config.mode) starterPack=$($ui.WelcomeStarter.IsChecked)"
+    Set-WindowseatSchedule -Mode $config.mode -IntervalHours $config.intervalHours -DailyTime $config.dailyTime
+    Write-Log "App: welcome: mode=$($config.mode) dailyTime=$($config.dailyTime) starterPack=$($ui.WelcomeStarter.IsChecked)"
     if ($ui.WelcomeStarter.IsChecked) { Wait-WsProcess (Start-WsStarterPack) { Complete-WsWelcome } } else { Complete-WsWelcome }
 })
 

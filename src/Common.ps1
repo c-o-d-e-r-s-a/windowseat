@@ -31,8 +31,17 @@ function Save-Json($Object, [string]$Path) {
     Move-Item -LiteralPath "$Path.tmp" -Destination $Path -Force
 }
 
+function Test-WsDailyTime([string]$Value) {
+    if ($Value -match '^(\d{1,2}):(\d{2})$') {
+        $h = [int]$Matches[1]
+        $m = [int]$Matches[2]
+        return $h -ge 0 -and $h -le 23 -and $m -ge 0 -and $m -le 59
+    }
+    $false
+}
+
 function Get-Config([string]$Path = $WsConfigPath) {
-    $config = [ordered]@{ version = 1; mode = 'unlock'; intervalHours = 6; order = 'shuffle'; screens = 'same'
+    $config = [ordered]@{ version = 1; mode = 'unlock'; intervalHours = 6; dailyTime = '09:00'; order = 'shuffle'; screens = 'same'
                           wallpaperFolder = $WsDefaultWallpaperFolder; paused = $false; language = 'auto' }
     $file = Read-Json $Path
     if ($file) {
@@ -41,6 +50,7 @@ function Get-Config([string]$Path = $WsConfigPath) {
             $valid = switch ($p.Name) {
                 'mode'            { 'unlock', 'daily', 'hours', 'signin', 'manual' -contains $v }
                 'intervalHours'   { $v -is [int] -and $v -ge 1 -and $v -le 24 }
+                'dailyTime'       { Test-WsDailyTime $v }
                 'order'           { 'shuffle', 'sequential' -contains $v }
                 'screens'         { 'same', 'different' -contains $v }
                 'wallpaperFolder' { $v -is [string] -and $v -and [IO.Path]::IsPathRooted($v) }

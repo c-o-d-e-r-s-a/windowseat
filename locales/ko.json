@@ -16,6 +16,7 @@
   "modeGroupTitle": "배경화면을 언제 바꿀까요?",
   "modeUnlock": "컴퓨터로 돌아올 때마다",
   "modeDaily": "하루에 한 번",
+  "modeDailyAt": "시간",
   "modeHours": "몇 시간마다",
   "modeHoursUnit": "시간",
   "modeSignin": "컴퓨터를 켤 때만",

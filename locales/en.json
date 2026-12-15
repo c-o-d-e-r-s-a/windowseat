@@ -25,6 +25,8 @@
   "modeUnlock": "Every time I return to my computer",
   "_comment_modeUnlock": "The wallpaper changes when the user turns on, wakes, or unlocks the computer.",
   "modeDaily": "Once a day",
+  "modeDailyAt": "At",
+  "_comment_modeDailyAt": "Shown before the time pickers when Once a day is selected, for example: At [9] : [00]. Use 24-hour numbers in the pickers.",
   "modeHours": "Every few hours",
   "_comment_modeHours": "Followed by a number box and the word from modeHoursUnit, for example: Every few hours [6] hours.",
   "modeHoursUnit": "hours",
