@@ -14,7 +14,12 @@ try {
     Assert ($link.Arguments -eq $arguments) 'non-ANSI arguments survive'
     Assert ($link.WorkingDirectory -eq $dir) 'non-ANSI working directory survives'
     Assert ($link.Hotkey -eq 0x0657) 'Ctrl+Alt+W hotkey'
-    Assert ($folder.ParseName('folder.lnk').GetLink.Path -eq $dir) 'shortcut to a non-ANSI folder'
+    # GetLink.Path is the legacy ANSI path, which a PC whose code page lacks these characters (a CI runner) returns with "?".
+    # Target.Path comes from the Unicode item list; the file bytes are the last resort.
+    $folderLink = $folder.ParseName('folder.lnk').GetLink
+    $leaf = [Text.Encoding]::Unicode.GetBytes((Split-Path -Leaf $dir)) -join ','
+    $fileBytes = [IO.File]::ReadAllBytes((Join-Path $dir 'folder.lnk')) -join ','
+    Assert (($folderLink.Target.Path -eq $dir) -or $fileBytes.Contains($leaf)) 'shortcut to a non-ANSI folder'
 } finally {
     Remove-Item -LiteralPath $dir -Recurse -Force
 }
