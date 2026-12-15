@@ -70,9 +70,9 @@ $xaml = @'
     <Style TargetType="Button">
       <Setter Property="Padding" Value="16,7"/>
       <Setter Property="Margin" Value="0,0,8,8"/>
-      <Setter Property="Background" Value="#FBFBFB"/>
+      <Setter Property="Background" Value="#F9FAFC"/>
       <Setter Property="Foreground" Value="#1A1A1A"/>
-      <Setter Property="BorderBrush" Value="#CFCFCF"/>
+      <Setter Property="BorderBrush" Value="#CDD1D8"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
@@ -117,7 +117,7 @@ $xaml = @'
       <Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
     <Style TargetType="ListBox"><Setter Property="Background" Value="#FFFFFF"/></Style>
-    <Style TargetType="TextBox"><Setter Property="Background" Value="#FFFFFF"/><Setter Property="Foreground" Value="#1A1A1A"/><Setter Property="BorderBrush" Value="#CFCFCF"/></Style>
+    <Style TargetType="TextBox"><Setter Property="Background" Value="#FFFFFF"/><Setter Property="Foreground" Value="#1A1A1A"/><Setter Property="BorderBrush" Value="#CDD1D8"/></Style>
     <Style TargetType="ComboBox"><Setter Property="Foreground" Value="#1A1A1A"/></Style>
     <Style TargetType="TabItem"><Setter Property="Foreground" Value="#1A1A1A"/></Style>
     <Style x:Key="FindMoreTabItem" TargetType="TabItem">
@@ -137,7 +137,7 @@ $xaml = @'
                   <Condition Property="IsSelected" Value="False"/>
                   <Condition Property="IsMouseOver" Value="True"/>
                 </MultiTrigger.Conditions>
-                <Setter TargetName="Bd" Property="Background" Value="#E8E8E8"/>
+                <Setter TargetName="Bd" Property="Background" Value="#E6E9EE"/>
               </MultiTrigger>
               <Trigger Property="IsSelected" Value="True">
                 <Setter TargetName="Bd" Property="Background" Value="{StaticResource Accent}"/>
@@ -164,7 +164,7 @@ $xaml = @'
               <ContentPresenter/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#E8E8E8"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#E6E9EE"/></Trigger>
               <Trigger Property="IsSelected" Value="True">
                 <Setter TargetName="Bd" Property="Background" Value="#FFE8D4"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
@@ -175,8 +175,8 @@ $xaml = @'
       </Setter>
     </Style>
     <Style x:Key="Card" TargetType="Border">
-      <Setter Property="Background" Value="#FDFDFD"/>
-      <Setter Property="BorderBrush" Value="#E5E5E5"/>
+      <Setter Property="Background" Value="#FBFCFD"/>
+      <Setter Property="BorderBrush" Value="#E3E6EB"/>
       <Setter Property="BorderThickness" Value="1"/>
       <Setter Property="CornerRadius" Value="6"/>
       <Setter Property="Padding" Value="16,12"/>
@@ -191,7 +191,7 @@ $xaml = @'
               <ContentPresenter/>
             </Border>
             <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#F0F0F0"/></Trigger>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#EEF0F4"/></Trigger>
               <Trigger Property="IsSelected" Value="True"><Setter TargetName="Bd" Property="Background" Value="#FFE8D4"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -214,7 +214,7 @@ $xaml = @'
         <ColumnDefinition Width="*"/>
       </Grid.ColumnDefinitions>
 
-      <Border Background="#F3F3F3" BorderBrush="#E5E5E5" BorderThickness="0,0,1,0">
+      <Border Background="#F1F3F6" BorderBrush="#E3E6EB" BorderThickness="0,0,1,0">
         <DockPanel Margin="12,20,12,16">
           <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,8,24">
             <Image x:Name="NavLogo" Width="32" Height="32" FlowDirection="LeftToRight"/>
@@ -263,7 +263,7 @@ $xaml = @'
               <ColumnDefinition Width="20"/>
               <ColumnDefinition Width="3*"/>
             </Grid.ColumnDefinitions>
-            <ListBox x:Name="WallList" BorderBrush="#E5E5E5" ItemContainerStyle="{StaticResource RowItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+            <ListBox x:Name="WallList" BorderBrush="#E3E6EB" ItemContainerStyle="{StaticResource RowItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
             <Border x:Name="PreviewBox" Grid.Column="2" Background="#1F1F1F" CornerRadius="6" ClipToBounds="True">
               <Grid>
                 <MediaElement x:Name="Player" LoadedBehavior="Manual" UnloadedBehavior="Close" IsMuted="True" Stretch="Uniform" FlowDirection="LeftToRight"/>
@@ -272,7 +272,7 @@ $xaml = @'
               </Grid>
             </Border>
           </Grid>
-          <Border x:Name="EmptyPanel" Grid.Row="2" Visibility="Collapsed" Background="#F7F7F7" CornerRadius="6" Padding="32">
+          <Border x:Name="EmptyPanel" Grid.Row="2" Visibility="Collapsed" Background="#F5F6F9" CornerRadius="6" Padding="32">
             <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="480">
               <TextBlock Text="@@wallpapersEmpty@@" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,16"/>
               <Button x:Name="EmptyFindMore" Content="@@findMoreButton@@" HorizontalAlignment="Center" Margin="0"/>
@@ -343,7 +343,7 @@ $xaml = @'
             <RowDefinition Height="*"/>
           </Grid.RowDefinitions>
           <TextBlock Style="{StaticResource Heading}" Text="@@findMoreButton@@"/>
-          <TabControl Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="#E5E5E5" Padding="0,16,0,0" Background="#FFFFFF"
+          <TabControl Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="#E3E6EB" Padding="0,16,0,0" Background="#FFFFFF"
                       ItemContainerStyle="{StaticResource FindMoreTabItem}">
             <TabItem Header="@@findMoreSites@@">
               <ScrollViewer Foreground="#1A1A1A" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
@@ -435,9 +435,9 @@ $script:WsDark = $script:WsConfig.theme -ne 'light'
 $script:WsRuleColor = '#EEEEEE'
 if ($script:WsDark) {
     $map = @{
-        '#FFFFFF' = '#202020'; '#FDFDFD' = '#2B2B2B'; '#F3F3F3' = '#1B1B1B'; '#E5E5E5' = '#3A3A3A'
-        '#FBFBFB' = '#2D2D2D'; '#1A1A1A' = '#F0F0F0'; '#CFCFCF' = '#505050'; '#E8E8E8' = '#2C2C2C'
-        '#F0F0F0' = '#2C2C2C'; '#FFE8D4' = '#4A2A14'; '#FBE6D4' = '#4A2A14'; '#F7F7F7' = '#2A2A2A'; '#FFF4CE' = '#3D3515'
+        '#FFFFFF' = '#202228'; '#FBFCFD' = '#2A2D34'; '#F1F3F6' = '#1A1C21'; '#E3E6EB' = '#3A3E47'
+        '#F9FAFC' = '#2D3037'; '#1A1A1A' = '#F0F0F0'; '#CDD1D8' = '#50555F'; '#E6E9EE' = '#2C2F36'
+        '#EEF0F4' = '#2C2F36'; '#FFE8D4' = '#4A2E21'; '#FBE6D4' = '#4A2E21'; '#F5F6F9' = '#2A2D34'; '#FFF4CE' = '#3D3515'
         '#F0D58C' = '#6B5B1E'; '#5F5F5F' = '#A8A8A8'; '#0B5CAD' = '#6CB6FF'
     }
     # Fixed light-control colours are kept for ComboBox and TabItem (see the ponytail note above).
@@ -445,11 +445,11 @@ if ($script:WsDark) {
     foreach ($k in $map.Keys) { $xaml = $xaml.Replace($k, $map[$k]) }
     $xaml = $xaml.Replace('@@KEEP1@@', '#1A1A1A')
     $xaml = $xaml.Replace('UseLayoutRounding="True">', 'UseLayoutRounding="True" Foreground="#F0F0F0">')
-    $xaml = $xaml.Replace('<!--THEME-->', '<SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#202020"/>
+    $xaml = $xaml.Replace('<!--THEME-->', '<SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#202228"/>
     <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="#F0F0F0"/>
     <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#F0F0F0"/>
     <Style TargetType="ComboBoxItem"><Setter Property="Foreground" Value="#F0F0F0"/></Style>')
-    $script:WsRuleColor = '#333333'
+    $script:WsRuleColor = '#33363D'
 }
 
 $xaml = [regex]::Replace($xaml, '@@(\w+)@@', { param($m) [Security.SecurityElement]::Escape((Get-Text $m.Groups[1].Value)) })
@@ -931,7 +931,7 @@ if ($sitesDoc) {
         $link = Get-WsMarkdownLink $row[0]
         if (-not $link) { continue }
         $card = New-Object Windows.Controls.Border
-        $card.BorderBrush = if ($script:WsDark) { '#3A3A3A' } else { '#E5E5E5' }
+        $card.BorderBrush = if ($script:WsDark) { '#3A3E47' } else { '#E3E6EB' }
         $card.BorderThickness = '1'
         $card.CornerRadius = '6'
         $card.Padding = '16,12'
@@ -954,11 +954,11 @@ if ($recsDoc) {
     $intro = New-WsText (Get-Text 'findMoreRecsIntro')
     $intro.Margin = '0,0,0,16'
     [void]$ui.RecsPanel.Children.Add($intro)
-    $cardColor = if ($script:WsDark) { '#2B2B2B' } else { '#FDFDFD' }
-    $hoverColor = if ($script:WsDark) { '#363636' } else { '#F0F0F0' }
-    $chipColor = if ($script:WsDark) { '#3A3A3A' } else { '#E8E8E8' }
-    $accentColor = if ($script:WsDark) { '#4A2A14' } else { '#FFE8D4' }
-    $borderColor = if ($script:WsDark) { '#3A3A3A' } else { '#E5E5E5' }
+    $cardColor = if ($script:WsDark) { '#2A2D34' } else { '#FBFCFD' }
+    $hoverColor = if ($script:WsDark) { '#363A42' } else { '#EEF0F4' }
+    $chipColor = if ($script:WsDark) { '#3A3E47' } else { '#E6E9EE' }
+    $accentColor = if ($script:WsDark) { '#4A2E21' } else { '#FFE8D4' }
+    $borderColor = if ($script:WsDark) { '#3A3E47' } else { '#E3E6EB' }
     # Same site, same colour.
     function Get-WsSiteColor([string]$Site) {
         $light = @(('#DCEBFA', '#0B4F8A'), ('#DFF3E3', '#1E6B34'), ('#FFE8D4', '#8A4310'), ('#EBDDF7', '#5B2A86'), ('#FADCE3', '#8A1F3D'), ('#D9F0F0', '#14606A'))
