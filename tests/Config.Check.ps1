@@ -46,6 +46,17 @@ try {
     Assert ($s.played.Count -eq 1 -and $s.played[0] -eq 'a\b.mp4') 'single played entry stays an array'
     Assert ($s.lastRotation -eq '2026-12-13T10:00:00' -and $s.imports['a\b.mp4|123'] -eq 'C:\x\wptmp\abc') 'state round-trips'
 
+    Assert ($s.playedByMonitor.Count -eq 0) 'playedByMonitor defaults to empty'
+    $s.playedByMonitor['2'] = @('x.mp4')
+    $s.playedByMonitor['1'] = @('a.mp4', 'b.mp4')
+    Save-State $s $statePath
+    $s = Get-State $statePath
+    Assert ($s.playedByMonitor['2'].Count -eq 1 -and $s.playedByMonitor['2'][0] -eq 'x.mp4') 'playedByMonitor single entry stays an array'
+    Assert ($s.playedByMonitor['1'].Count -eq 2) 'playedByMonitor round-trips'
+    Set-Content -LiteralPath $statePath -Value '{ "playedByMonitor": 5, "myKey": 1 }' -Encoding UTF8
+    $s = Get-State $statePath
+    Assert ($s.playedByMonitor.Count -eq 0 -and $s.myKey -eq 1) 'corrupt playedByMonitor is ignored, unknown keys kept'
+
     Assert ((Get-Text 'appName') -ceq 'WindowSeat') 'Get-Text reads en.json'
     Assert ((Get-Text 'noSuchKey') -eq 'noSuchKey') 'Get-Text falls back to the key'
 } finally {

@@ -49,6 +49,43 @@ $r = Select-Wallpaper @('b.mp4', 'A.mp4', 'c.mp4') @('A.mp4', 'b.mp4', 'c.mp4') 
 Assert ($r.Pick -eq 'A.mp4' -and $r.CycleReset -and $r.Played.Count -eq 1) 'sequential wraps around'
 Assert ((Select-Wallpaper @('a.mp4', 'c.mp4') @('b.mp4') 'sequential').Pick -eq 'c.mp4') 'sequential continues after a deleted file'
 
+# Monitor numbers: primary first, number from the device name
+function Fake-Screen($Name, $Primary) { [pscustomobject]@{ DeviceName = $Name; Primary = $Primary } }
+Assert ((Get-WsMonitorNumbers @(Fake-Screen '\\.\DISPLAY2' $false; Fake-Screen '\\.\DISPLAY1' $true)) -join ',' -eq '1,2') 'monitors: primary first'
+Assert ((Get-WsMonitorNumbers @(Fake-Screen '\\.\DISPLAY1' $false; Fake-Screen '\\.\DISPLAY3' $true; Fake-Screen '\\.\DISPLAY2' $false)) -join ',' -eq '3,1,2') 'monitors: a non-1 primary leads'
+Assert (@(Get-WsMonitorNumbers @(Fake-Screen '\\.\DISPLAY1' $true)).Count -eq 1) 'monitors: one screen is an array'
+Assert (@(Get-WsMonitorNumbers @(Fake-Screen 'weird' $true)).Count -eq 0) 'monitors: unknown device name is skipped'
+
+# Several monitors: "same" shares one pick and one played list; "different" picks and tracks per monitor
+$files = 'a.mp4', 'b.mp4', 'c.mp4'
+$jobs = Select-MonitorWallpapers $files @(1, 2) $false 'shuffle' @() @{}
+Assert ($jobs.Count -eq 2 -and $jobs[0].Pick -eq $jobs[1].Pick -and $jobs[0].Monitor -eq 1 -and $jobs[1].Monitor -eq 2) 'same: one pick on every monitor'
+Assert (@(Select-MonitorWallpapers $files @(0) $false 'shuffle' @() @{}).Count -eq 1) 'one monitor: one job'
+$byMonitor = @{ '1' = @('a.mp4'); '2' = @('b.mp4', 'c.mp4') }
+$jobs = Select-MonitorWallpapers $files @(1, 2) $true 'sequential' @('c.mp4') $byMonitor
+Assert ($jobs[0].Pick -eq 'b.mp4' -and $jobs[1].Pick -eq 'a.mp4' -and $jobs[1].CycleReset) 'different sequential: each monitor follows its own list, ignoring played'
+Assert ($jobs[0].Played -join ',' -eq 'a.mp4,b.mp4' -and $jobs[1].Played -join ',' -eq 'a.mp4') 'different: played lists stay separate'
+$jobs = Select-MonitorWallpapers $files @(1, 2) $true 'shuffle' @() @{ '1' = @('a.mp4', 'b.mp4'); '2' = @('b.mp4', 'c.mp4') }
+Assert ($jobs[0].Pick -eq 'c.mp4' -and $jobs[1].Pick -eq 'a.mp4') 'different shuffle: remaining files are per monitor'
+$jobs = Select-MonitorWallpapers $files @(1, 2) $true 'shuffle' @() @{}
+Assert ($jobs.Count -eq 2 -and $jobs[0].Played.Count -eq 1) 'different: no history yet is fine'
+foreach ($order in 'shuffle', 'sequential') {
+    $by = @{}
+    for ($i = 0; $i -lt 200; $i++) {
+        $jobs = @(Select-MonitorWallpapers @('a.mp4', 'b.mp4', 'c.mp4') @(1, 2, 3) $true $order @() $by)
+        Assert (@($jobs.Pick | Sort-Object -Unique).Count -eq 3) "different ${order}: three monitors, three files ($i)"
+        foreach ($j in $jobs) { $by["$($j.Monitor)"] = $j.Played }
+    }
+    $by = @{}
+    for ($i = 0; $i -lt 200; $i++) {
+        $jobs = @(Select-MonitorWallpapers @('a.mp4', 'b.mp4') @(1, 2) $true $order @() $by)
+        Assert ($jobs[0].Pick -ne $jobs[1].Pick) "different ${order}: two monitors never match ($i)"
+        foreach ($j in $jobs) { $by["$($j.Monitor)"] = $j.Played }
+    }
+}
+$jobs = @(Select-MonitorWallpapers @('only.mp4') @(1, 2) $true 'shuffle' @() @{})
+Assert ($jobs.Count -eq 2 -and $jobs[0].Pick -eq 'only.mp4' -and $jobs[1].Pick -eq 'only.mp4') 'different: fewer files than monitors may repeat'
+
 # Relative paths under a folder with spaces and non-ASCII characters
 $root = Join-Path $env:TEMP "Tëst Földer 张 $([guid]::NewGuid())"
 [void][IO.Directory]::CreateDirectory((Join-Path $root 'Sub földer'))

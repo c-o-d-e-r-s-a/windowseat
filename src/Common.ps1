@@ -67,7 +67,7 @@ function Get-Config([string]$Path = $WsConfigPath) {
 function Save-Config($Config, [string]$Path = $WsConfigPath) { Save-Json $Config $Path }
 
 function Get-State([string]$Path = $WsStatePath) {
-    $state = [ordered]@{ played = @(); lastRotation = $null; imports = @{}; createdImports = @() }
+    $state = [ordered]@{ played = @(); lastRotation = $null; imports = @{}; createdImports = @(); playedByMonitor = @{} }
     $file = Read-Json $Path
     if ($file) {
         foreach ($p in $file.PSObject.Properties) {
@@ -78,6 +78,11 @@ function Get-State([string]$Path = $WsStatePath) {
                 'imports'      {
                     if ($p.Value -is [System.Management.Automation.PSCustomObject]) {
                         foreach ($i in $p.Value.PSObject.Properties) { if ($i.Value -is [string]) { $state.imports[$i.Name] = $i.Value } }
+                    }
+                }
+                'playedByMonitor' {
+                    if ($p.Value -is [System.Management.Automation.PSCustomObject]) {
+                        foreach ($i in $p.Value.PSObject.Properties) { $state.playedByMonitor[$i.Name] = @($i.Value | Where-Object { $_ -is [string] }) }
                     }
                 }
                 default        { $state[$p.Name] = $p.Value }
@@ -205,18 +210,39 @@ function Find-LivelyImport($Lively, [IO.FileInfo]$File) {
     } | Select-Object -First 1 -ExpandProperty FullName
 }
 
-# The real folder of the wallpaper on the primary screen, or $null.
-function Get-LivelyWallpaper($Lively) {
-    try { $layout = Get-Content -LiteralPath (Join-Path $Lively.DataDir 'WallpaperLayout.json') -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json } catch { return $null }
-    $entries = @($layout | Where-Object { $_.LivelyInfoPath })
-    $primary = @($entries | Where-Object { $_.LivelyScreen.IsPrimary }) + $entries | Select-Object -First 1
-    if ($primary) { ConvertFrom-LivelyPath $Lively $primary.LivelyInfoPath.TrimEnd('\') }
+# Lively monitor numbers for Windows displays, primary first. Lively's number is the one in the display's device name
+# (\\.\DISPLAY2 is monitor 2), checked on a two-screen laptop. Pure, so it can be tested; $Screens are Screen objects.
+function Get-WsMonitorNumbers($Screens) {
+    $numbers = foreach ($s in @($Screens | Sort-Object @{ Expression = { -not $_.Primary } }, DeviceName)) {
+        if ($s.DeviceName -match 'DISPLAY(\d+)$') { [int]$Matches[1] }
+    }
+    @($numbers)
 }
 
-# Returns $true if setwp exited in time. Lively.exe always exits 0, so callers confirm with Get-LivelyWallpaper.
-# ponytail: no --monitor, so this sets the primary screen only; multi-monitor numbering is unverified.
-function Invoke-LivelySetwp($Lively, [string]$Target) {
-    # Lively restores its last wallpaper while starting and would overwrite ours.
+# The monitors WindowSeat sets, as Lively numbers, primary first. @(0) means "the primary screen, no --monitor": one screen,
+# or Lively set to span or duplicate (then it has no per-screen wallpapers to number).
+# ponytail: span/duplicate is read from Settings.json but not tested; a gap in the DISPLAY numbers is also untested.
+function Get-LivelyMonitors($Lively) {
+    $settings = Read-Json (Join-Path $Lively.DataDir 'Settings.json')
+    if ($settings -and $settings.WallpaperArrangement -gt 0) { return @(0) }
+    Add-Type -AssemblyName System.Windows.Forms
+    $numbers = Get-WsMonitorNumbers ([System.Windows.Forms.Screen]::AllScreens)
+    if ($numbers.Count -lt 2) { return @(0) }
+    $numbers
+}
+
+# The real folder of the wallpaper on one monitor (0 = the primary screen), or $null. -All returns every folder on screen.
+function Get-LivelyWallpaper($Lively, [int]$Monitor = 0, [switch]$All) {
+    try { $layout = Get-Content -LiteralPath (Join-Path $Lively.DataDir 'WallpaperLayout.json') -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json } catch { return $null }
+    $entries = @($layout | Where-Object { $_.LivelyInfoPath })
+    if ($All) { return @($entries | ForEach-Object { ConvertFrom-LivelyPath $Lively $_.LivelyInfoPath.TrimEnd('\') }) }
+    $entry = if ($Monitor -gt 0) { $entries | Where-Object { $_.LivelyScreen.Index -eq $Monitor } | Select-Object -First 1 }
+             else { @($entries | Where-Object { $_.LivelyScreen.IsPrimary }) + $entries | Select-Object -First 1 }
+    if ($entry) { ConvertFrom-LivelyPath $Lively $entry.LivelyInfoPath.TrimEnd('\') }
+}
+
+# Lively restores its last wallpaper while starting and would overwrite ours. Call once per rotation, before the first setwp.
+function Wait-LivelyStartup {
     $proc = Get-Process Lively -ErrorAction SilentlyContinue | Select-Object -First 1
     $started = $null
     if ($proc) { try { $started = $proc.StartTime } catch {} }
@@ -224,7 +250,14 @@ function Invoke-LivelySetwp($Lively, [string]$Target) {
         Write-Log 'Lively is not running or started less than 60 s ago; waiting 20 s'
         Start-Sleep -Seconds 20
     }
-    $setwp = Start-Process -FilePath $Lively.Exe -ArgumentList @('setwp', '--file', "`"$(ConvertTo-LivelyPath $Lively $Target)`"") -PassThru -WindowStyle Hidden
+}
+
+# Returns $true if setwp exited in time. Lively.exe always exits 0, so callers confirm with Get-LivelyWallpaper.
+# -Monitor is a Lively monitor number; 0 passes no --monitor, which targets the primary screen.
+function Invoke-LivelySetwp($Lively, [string]$Target, [int]$Monitor = 0) {
+    $arguments = @('setwp', '--file', "`"$(ConvertTo-LivelyPath $Lively $Target)`"")
+    if ($Monitor -gt 0) { $arguments += '--monitor', "$Monitor" }
+    $setwp = Start-Process -FilePath $Lively.Exe -ArgumentList $arguments -PassThru -WindowStyle Hidden
     if ($setwp.WaitForExit(15000)) { return $true }
     Write-Log 'Lively setwp did not exit within 15 s; killing it'
     Stop-Process -Id $setwp.Id -Force -ErrorAction SilentlyContinue

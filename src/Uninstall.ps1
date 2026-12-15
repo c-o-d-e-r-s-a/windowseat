@@ -14,12 +14,12 @@ $config = Get-Config
 $state = Get-State
 
 $lively = Find-Lively
-$showing = if ($lively) { Get-LivelyWallpaper $lively }
+$showing = if ($lively) { @(Get-LivelyWallpaper $lively -All) } else { @() }
 foreach ($import in $state.createdImports) {
     # A corrupt state must never point the delete anywhere else.
     if ((Split-Path $import -Parent) -notlike '*\SaveData\wptmp') { Write-Log "Not a Lively import, skipped: $import"; continue }
     # Deleting the wallpaper on screen would leave the desktop blank.
-    if ($import.TrimEnd('\') -eq $showing) { Write-Log "Kept the Lively import on screen: $import"; continue }
+    if ($showing -contains $import.TrimEnd('\')) { Write-Log "Kept the Lively import on screen: $import"; continue }
     Remove-Item -LiteralPath $import -Recurse -Force -ErrorAction SilentlyContinue
     Write-Log "Removed Lively import: $import"
 }
