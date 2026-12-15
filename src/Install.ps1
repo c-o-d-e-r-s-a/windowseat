@@ -54,8 +54,9 @@ function Set-WsShortcuts([string]$WallpaperFolder) {
         @{ Name = 'shortcutMyWallpapers'; Target = $WallpaperFolder }
     )) {
         $name = (Get-Text $s.Name).Split([IO.Path]::GetInvalidFileNameChars()) -join ''
-        $workDir = if ($s.Arguments) { $WsInstallDir }
-        Save-WsShortcut (Join-Path $WsStartMenuDir "$name.lnk") $s.Target $s.Arguments $workDir $s.Hotkey $s.Icon
+        # No working directory on purpose: every program the app starts (Notepad, a browser, Lively) inherits it, and
+        # one left running in the install folder would stop Uninstall from removing that folder.
+        Save-WsShortcut (Join-Path $WsStartMenuDir "$name.lnk") $s.Target $s.Arguments '' $s.Hotkey $s.Icon
     }
 }
 
@@ -118,8 +119,11 @@ try {
     $lively = Find-LivelyInstall
     if (-not $lively) {
         $winget = Get-Command winget.exe -ErrorAction SilentlyContinue
-        if ($winget -and ($Silent -or (Show-WsMessage (Get-Text 'livelyAskInstall') -YesNo))) { $lively = Install-WsLively }
-        if (-not $lively) {
+        if ($Silent) {
+            # A silent install (setup .exe, winget, Store) can't ask and must show nothing; the app's welcome screen asks.
+            Write-Log 'Lively is not installed; the app will ask the user'
+        } elseif ($winget -and (Show-WsMessage (Get-Text 'livelyAskInstall') -YesNo)) { $lively = Install-WsLively }
+        if (-not $lively -and -not $Silent) {
             Write-Log "Lively is not installed; opening $WsLivelyDownloadPage"
             Start-Process $WsLivelyDownloadPage
             [void](Show-WsMessage (Get-Text 'livelyManual'))

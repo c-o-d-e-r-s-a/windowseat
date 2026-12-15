@@ -1,0 +1,54 @@
+# Builds Windowseat-Setup.exe and publishes a GitHub Release when a tag like v1.2.3 is pushed.
+# Zero cost: public repo, GitHub-hosted runner, free Inno Setup. No signing step (see docs/SIGNING.md).
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      # actions/checkout v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Run tests
+        shell: powershell
+        run: .\tests\run.ps1
+
+      # Inno Setup 6.7.3 from its own GitHub release, checked against a pinned SHA256.
+      - name: Install Inno Setup
+        shell: powershell
+        run: |
+          $exe = Join-Path $env:RUNNER_TEMP 'innosetup.exe'
+          Invoke-WebRequest -UseBasicParsing -Uri 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe' -OutFile $exe
+          if ((Get-FileHash -Algorithm SHA256 $exe).Hash -ne '9C73C3BAE7ED48D44112A0F48E66742C00090BDB5BEF71D9D3C056C66E97B732') { throw 'Inno Setup hash mismatch' }
+          Start-Process $exe -Wait -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER'
+
+      - name: Build installer
+        shell: powershell
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          $version = $env:TAG.TrimStart('v')
+          if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw "Tag '$env:TAG' is not like v1.2.3" }
+          & "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" installer\windowseat.iss
+          if ($LASTEXITCODE -ne 0) { throw 'ISCC failed' }
+          # "hash *name" is the format sha256sum reads; Get-FileHash prints upper case, so lower it.
+          $hash = (Get-FileHash -Algorithm SHA256 dist\Windowseat-Setup.exe).Hash.ToLower()
+          [IO.File]::WriteAllText("$PWD\dist\SHA256SUMS.txt", "$hash *Windowseat-Setup.exe`n")
+
+      - name: Create release
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          $extra = @()
+          if ($env:TAG.Contains('-')) { $extra += '--prerelease' }
+          gh release create $env:TAG dist\Windowseat-Setup.exe dist\SHA256SUMS.txt --title "WindowSeat $env:TAG" --generate-notes @extra
+          if ($LASTEXITCODE -ne 0) { throw 'gh release create failed' }

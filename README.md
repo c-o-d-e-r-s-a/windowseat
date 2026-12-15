@@ -25,6 +25,7 @@ Pick one way. All three are free and give you the same app.
 - **winget**: open Terminal and type `winget install WindowSeat`. *(Exact command coming with the first release.)*
 - **Download**: get **`Windowseat-Setup.exe`** from the [Releases page](../../releases) and double-click it.
   - If Windows says *"Windows protected your PC"*, click **More info**, then **Run anyway**. This message appears for new apps that are not yet widely known. You can read every line of WindowSeat's code on this page.
+  - If Windows says *"An Application Control policy has blocked this file"* (Smart App Control is on), there is no **Run anyway** button. Install WindowSeat from the Microsoft Store instead.
 
 You do not need an administrator password.
 
@@ -34,6 +35,16 @@ The first time you open WindowSeat, a welcome screen asks two things:
 2. **Download the starter wallpaper pack?** It's a free collection of public-domain wallpapers (the size is shown next to the box). Untick it if you only want to use your own videos.
 
 Click **Start**, and your first wallpaper appears.
+
+### Verify your download
+
+Each release also has a file called `SHA256SUMS.txt`. It holds the fingerprint of the real `Windowseat-Setup.exe`. To check your download, open **PowerShell** in the folder with the file and run:
+
+```powershell
+(Get-FileHash .\Windowseat-Setup.exe -Algorithm SHA256).Hash
+```
+
+The result must match the fingerprint in `SHA256SUMS.txt` (capital or small letters do not matter). If it does not match, delete the file and download it again from the [Releases page](../../releases).
 
 ## The WindowSeat app
 

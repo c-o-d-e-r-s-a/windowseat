@@ -10,3 +10,5 @@ free wallpapers/
 *.zip
 
 TASKS.md
+# Setup build output
+dist/
