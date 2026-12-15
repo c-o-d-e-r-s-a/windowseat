@@ -120,6 +120,33 @@ $xaml = @'
     <Style TargetType="TextBox"><Setter Property="Background" Value="#FFFFFF"/><Setter Property="Foreground" Value="#1A1A1A"/><Setter Property="BorderBrush" Value="#CFCFCF"/></Style>
     <Style TargetType="ComboBox"><Setter Property="Foreground" Value="#1A1A1A"/></Style>
     <Style TargetType="TabItem"><Setter Property="Foreground" Value="#1A1A1A"/></Style>
+    <Style x:Key="FindMoreTabItem" TargetType="TabItem">
+      <Setter Property="Padding" Value="12,8"/>
+      <Setter Property="Margin" Value="0,0,6,0"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="TabItem">
+            <Border x:Name="Bd" Background="Transparent" CornerRadius="4" Padding="{TemplateBinding Padding}">
+              <ContentPresenter ContentSource="Header" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <MultiTrigger>
+                <MultiTrigger.Conditions>
+                  <Condition Property="IsSelected" Value="False"/>
+                  <Condition Property="IsMouseOver" Value="True"/>
+                </MultiTrigger.Conditions>
+                <Setter TargetName="Bd" Property="Background" Value="#E8E8E8"/>
+              </MultiTrigger>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter TargetName="Bd" Property="Background" Value="#FBE6D4"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <Style TargetType="Hyperlink"><Setter Property="Foreground" Value="#0B5CAD"/></Style>
     <Style TargetType="CheckBox">
       <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -311,13 +338,14 @@ $xaml = @'
             <RowDefinition Height="*"/>
           </Grid.RowDefinitions>
           <TextBlock Style="{StaticResource Heading}" Text="@@findMoreButton@@"/>
-          <TabControl Grid.Row="1" BorderThickness="0,1,0,0" Padding="0,16,0,0" Background="#FFFFFF">
-            <TabItem Header="@@findMoreSites@@" Padding="12,6">
+          <TabControl Grid.Row="1" BorderThickness="0,1,0,0" BorderBrush="#E5E5E5" Padding="0,16,0,0" Background="#FFFFFF"
+                      ItemContainerStyle="{StaticResource FindMoreTabItem}">
+            <TabItem Header="@@findMoreSites@@">
               <ScrollViewer Foreground="#1A1A1A" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel x:Name="SitesPanel" MaxWidth="820" Margin="0,0,12,0"/>
               </ScrollViewer>
             </TabItem>
-            <TabItem Header="@@findMoreRecs@@" Padding="12,6">
+            <TabItem Header="@@findMoreRecs@@">
               <ScrollViewer Foreground="#1A1A1A" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel x:Name="RecsPanel" MaxWidth="820" Margin="0,0,12,0"/>
               </ScrollViewer>
