@@ -6,7 +6,7 @@
 . "$PSScriptRoot\Schedule.ps1"   # Set-WindowseatSchedule
 . "$PSScriptRoot\Rotate.ps1"     # Get-WallpaperFiles
 . "$PSScriptRoot\Install.ps1"    # Set-WsShortcuts, Install-WsLively, Initialize-WsLively
-# Dot-sourcing those rebinds their parameter names in this scope, so never use $Auto, $File, $Mode, $IntervalHours, $Silent or $StarterPack here.
+# Dot-sourcing those rebinds their parameter names in this scope, so never use $Auto, $File, $Mode, $IntervalHours, $Silent, $StarterPack or $LivelyOnly here.
 
 $WsGithubPage = 'https://github.com/c-o-d-e-r-s-a/windowseat'
 $WsLivelyPage = 'https://www.rocksdanister.com/lively/'
@@ -481,12 +481,13 @@ if ($ico) {
 
 # ---------- helpers ----------
 
-function ConvertTo-WsQuoted([string]$Text) { "'" + $Text.Replace("'", "''") + "'" }
-
-# Runs PowerShell code in a separate process with no window, so this window stays responsive.
-function Start-WsPowerShell([string]$Command) {
-    $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($Command))
-    $psi = New-Object Diagnostics.ProcessStartInfo 'powershell.exe', "-NoProfile -ExecutionPolicy Bypass -EncodedCommand $encoded"
+# Runs one of our scripts in a separate process with no window, so this window stays responsive. Always -File, never
+# -EncodedCommand: antivirus programs (Bitdefender, verified) kill hidden PowerShell with encoded commands.
+# Arguments named like -Name pass as they are; every other one is quoted. Paths can't contain '"', so quoting is safe.
+function Start-WsPowerShell([string]$Script, [string[]]$Arguments) {
+    $line = "-NoProfile -ExecutionPolicy Bypass -File `"$Script`""
+    foreach ($a in $Arguments) { $line += if ($a -match '^-\w+$') { " $a" } else { " `"$a`"" } }
+    $psi = New-Object Diagnostics.ProcessStartInfo 'powershell.exe', $line
     $psi.UseShellExecute = $false
     $psi.CreateNoWindow = $true
     [Diagnostics.Process]::Start($psi)
@@ -507,10 +508,9 @@ function Wait-WsProcess([Diagnostics.Process]$Process, [scriptblock]$OnExit) {
 }
 
 function Start-WsStarterPack([switch]$ShowDone) {
-    $command = '& ' + (ConvertTo-WsQuoted "$PSScriptRoot\Get-StarterPack.ps1") +
-               ' -Destination ' + (ConvertTo-WsQuoted (Join-Path $script:WsConfig.wallpaperFolder 'Starter pack'))
-    if ($ShowDone) { $command += ' -ShowDone' }
-    Start-WsPowerShell "$command; exit `$LASTEXITCODE"
+    $arguments = @('-Destination', (Join-Path $script:WsConfig.wallpaperFolder 'Starter pack'))
+    if ($ShowDone) { $arguments += '-ShowDone' }
+    Start-WsPowerShell "$PSScriptRoot\Get-StarterPack.ps1" $arguments
 }
 
 function New-WsText([string]$Text, [string]$Style) {
@@ -763,9 +763,8 @@ function Invoke-WsRotation([string]$Path) {
     $script:WsBusy = $true
     Update-WsButtons
     $ui.WallStatus.Text = Get-Text 'changing'
-    $command = '& ' + (ConvertTo-WsQuoted "$PSScriptRoot\Rotate.ps1")
-    if ($Path) { $command += ' -File ' + (ConvertTo-WsQuoted $Path) }
-    Wait-WsProcess (Start-WsPowerShell "$command; exit `$LASTEXITCODE") {
+    $arguments = if ($Path) { @('-File', $Path) } else { @() }
+    Wait-WsProcess (Start-WsPowerShell "$PSScriptRoot\Rotate.ps1" $arguments) {
         param($code)
         $script:WsBusy = $false
         Update-WsButtons
@@ -1121,8 +1120,7 @@ $ui.WelcomeInstallLively.Add_Click({
     $ui.WelcomeInstallLively.IsEnabled = $false
     $ui.WelcomeStart.IsEnabled = $false
     $ui.WelcomeLivelyStatus.Text = Get-Text 'welcomeLivelyInstalling'
-    $command = '. ' + (ConvertTo-WsQuoted "$PSScriptRoot\Install.ps1") + '; $lively = Install-WsLively; if (-not $lively) { exit 1 }; Initialize-WsLively $lively; exit 0'
-    Wait-WsProcess (Start-WsPowerShell $command) {
+    Wait-WsProcess (Start-WsPowerShell "$PSScriptRoot\Install.ps1" @('-LivelyOnly')) {
         param($code)
         $ui.WelcomeStart.IsEnabled = $true
         if ($code -eq 0) {

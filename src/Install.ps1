@@ -3,7 +3,8 @@ param(
     [ValidateSet('unlock', 'daily', 'hours', 'signin', 'manual')]
     [string]$Mode,
     [switch]$Silent,
-    [switch]$StarterPack
+    [switch]$StarterPack,
+    [switch]$LivelyOnly   # the app's welcome screen: only install and start Lively; exit 1 if that failed
 )
 
 . "$PSScriptRoot\Common.ps1"
@@ -85,6 +86,13 @@ function Initialize-WsLively($Lively) {
 }
 
 if ($MyInvocation.InvocationName -eq '.') { return }
+
+if ($LivelyOnly) {
+    $lively = Install-WsLively
+    if (-not $lively) { exit 1 }
+    Initialize-WsLively $lively
+    exit 0
+}
 
 $ErrorActionPreference = 'Stop'
 try {
