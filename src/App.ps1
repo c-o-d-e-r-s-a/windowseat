@@ -121,6 +121,7 @@ $xaml = @'
     <Style TargetType="ComboBox"><Setter Property="Foreground" Value="#1A1A1A"/></Style>
     <Style TargetType="TabItem"><Setter Property="Foreground" Value="#1A1A1A"/></Style>
     <Style x:Key="FindMoreTabItem" TargetType="TabItem">
+      <Setter Property="Foreground" Value="#1A1A1A"/>
       <Setter Property="Padding" Value="12,8"/>
       <Setter Property="Margin" Value="0,0,6,0"/>
       <Setter Property="Cursor" Value="Hand"/>
@@ -139,7 +140,8 @@ $xaml = @'
                 <Setter TargetName="Bd" Property="Background" Value="#E8E8E8"/>
               </MultiTrigger>
               <Trigger Property="IsSelected" Value="True">
-                <Setter TargetName="Bd" Property="Background" Value="#FBE6D4"/>
+                <Setter TargetName="Bd" Property="Background" Value="{StaticResource Accent}"/>
+                <Setter Property="Foreground" Value="White"/>
                 <Setter Property="FontWeight" Value="SemiBold"/>
               </Trigger>
             </ControlTemplate.Triggers>
@@ -288,7 +290,7 @@ $xaml = @'
 
         <!-- Settings -->
         <ScrollViewer x:Name="PageSettings" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-          <StackPanel MaxWidth="680" HorizontalAlignment="Left">
+          <StackPanel Margin="0,0,16,0">
             <TextBlock Style="{StaticResource Heading}" Text="@@navSettings@@"/>
             <Border Style="{StaticResource Card}"><StackPanel>
             <TextBlock Style="{StaticResource SubHeading}" Text="@@modeGroupTitle@@" Margin="0,0,0,8"/>
@@ -305,24 +307,27 @@ $xaml = @'
               </StackPanel>
             </StackPanel>
             </StackPanel></Border>
-            <Border Style="{StaticResource Card}"><StackPanel>
+            <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}" Grid.Column="0" Margin="0,0,6,12"><StackPanel>
             <TextBlock Style="{StaticResource SubHeading}" Text="@@orderGroupTitle@@" Margin="0,0,0,8"/>
-            <RadioButton x:Name="OrderShuffle"><TextBlock Text="@@orderShuffle@@" TextWrapping="Wrap"/></RadioButton>
-            <RadioButton x:Name="OrderSequential"><TextBlock Text="@@orderSequential@@" TextWrapping="Wrap"/></RadioButton>
+            <RadioButton x:Name="OrderShuffle"><StackPanel><TextBlock Text="@@orderShuffle@@" TextWrapping="Wrap"/><TextBlock Style="{StaticResource Note}" Text="@@orderShuffleHint@@"/></StackPanel></RadioButton>
+            <RadioButton x:Name="OrderSequential"><StackPanel><TextBlock Text="@@orderSequential@@" TextWrapping="Wrap"/><TextBlock Style="{StaticResource Note}" Text="@@orderSequentialHint@@"/></StackPanel></RadioButton>
             </StackPanel></Border>
-            <Border x:Name="ScreensSection" Style="{StaticResource Card}" Visibility="Collapsed"><StackPanel>
-              <TextBlock Style="{StaticResource SubHeading}" Text="@@screensGroupTitle@@" Margin="0,0,0,8"/>
-              <RadioButton x:Name="ScreensSame"><TextBlock Text="@@screensSame@@" TextWrapping="Wrap"/></RadioButton>
-              <RadioButton x:Name="ScreensDifferent"><TextBlock Text="@@screensDifferent@@" TextWrapping="Wrap"/></RadioButton>
-            </StackPanel></Border>
-            <Border Style="{StaticResource Card}"><StackPanel>
+            <Border Style="{StaticResource Card}" Grid.Column="1" Margin="6,0,6,12"><StackPanel>
             <TextBlock Style="{StaticResource SubHeading}" Text="@@themeGroupTitle@@" Margin="0,0,0,8"/>
             <RadioButton x:Name="ThemeDark"><TextBlock Text="@@themeDark@@" TextWrapping="Wrap"/></RadioButton>
             <RadioButton x:Name="ThemeLight"><TextBlock Text="@@themeLight@@" TextWrapping="Wrap"/></RadioButton>
             </StackPanel></Border>
-            <Border Style="{StaticResource Card}"><StackPanel>
+            <Border Style="{StaticResource Card}" Grid.Column="2" Margin="6,0,0,12"><StackPanel>
             <TextBlock Style="{StaticResource SubHeading}" Text="@@languageGroupTitle@@" Margin="0,0,0,8"/>
-            <ComboBox x:Name="Language" MinWidth="280" HorizontalAlignment="Left"/>
+            <ComboBox x:Name="Language"/>
+            </StackPanel></Border>
+            </Grid>
+            <Border x:Name="ScreensSection" Style="{StaticResource Card}" Visibility="Collapsed"><StackPanel>
+              <TextBlock Style="{StaticResource SubHeading}" Text="@@screensGroupTitle@@" Margin="0,0,0,8"/>
+              <RadioButton x:Name="ScreensSame"><TextBlock Text="@@screensSame@@" TextWrapping="Wrap"/></RadioButton>
+              <RadioButton x:Name="ScreensDifferent"><TextBlock Text="@@screensDifferent@@" TextWrapping="Wrap"/></RadioButton>
             </StackPanel></Border>
             <DockPanel Margin="0,8,0,0">
               <Button x:Name="Save" Style="{StaticResource Primary}" Content="@@saveButton@@" Padding="28,7"/>
@@ -442,7 +447,8 @@ if ($script:WsDark) {
     $xaml = $xaml.Replace('UseLayoutRounding="True">', 'UseLayoutRounding="True" Foreground="#F0F0F0">')
     $xaml = $xaml.Replace('<!--THEME-->', '<SolidColorBrush x:Key="{x:Static SystemColors.WindowBrushKey}" Color="#202020"/>
     <SolidColorBrush x:Key="{x:Static SystemColors.WindowTextBrushKey}" Color="#F0F0F0"/>
-    <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#F0F0F0"/>')
+    <SolidColorBrush x:Key="{x:Static SystemColors.ControlTextBrushKey}" Color="#F0F0F0"/>
+    <Style TargetType="ComboBoxItem"><Setter Property="Foreground" Value="#F0F0F0"/></Style>')
     $script:WsRuleColor = '#333333'
 }
 
@@ -527,7 +533,16 @@ function New-WsModeRadios($Panel) {
     $radios = [ordered]@{}
     foreach ($m in 'unlock', 'daily', 'hours', 'signin', 'manual') {
         $radio = New-Object Windows.Controls.RadioButton
-        $radio.Content = New-WsText (Get-Text "mode$([char]::ToUpper($m[0]) + $m.Substring(1))")
+        $key = "mode$([char]::ToUpper($m[0]) + $m.Substring(1))"
+        $title = New-WsText (Get-Text $key)
+        if ($m -in 'unlock', 'signin', 'manual') {
+            $stack = New-Object Windows.Controls.StackPanel
+            [void]$stack.Children.Add($title)
+            [void]$stack.Children.Add((New-WsText (Get-Text "${key}Hint") 'Note'))
+            $radio.Content = $stack
+        } else {
+            $radio.Content = $title
+        }
         $radio.IsChecked = $script:WsConfig.mode -eq $m
         [void]$Panel.Children.Add($radio)
         $radios[$m] = $radio
