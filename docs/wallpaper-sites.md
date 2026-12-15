@@ -1,19 +1,19 @@
 # Best websites for wallpapers
 
-Windowseat changes your wallpaper for you. These websites offer live (video) wallpapers that work with Lively Wallpaper. Windowseat never connects to them. You open them yourself in your browser.
+WindowSeat changes your wallpaper for you. These websites offer live (video) wallpapers that work with Lively Wallpaper. WindowSeat never connects to them. You open them yourself in your browser.
 
 ## How to add a wallpaper
 
 1. Find a wallpaper you like and download it.
-2. Open **My wallpapers** from the Windowseat folder in the Start menu.
+2. Open **My wallpapers** from the WindowSeat folder in the Start menu.
 3. Drop the file into that folder.
 
-That is all. Windowseat finds new files by itself the next time it changes your wallpaper.
+That is all. WindowSeat finds new files by itself the next time it changes your wallpaper.
 
 ## Stay safe
 
 - Download only video or picture files: `.mp4`, `.webm`, `.gif`, `.jpg`, `.png`.
-- **Never** run `.exe`, `.scr`, `.bat` or `.msi` files from a wallpaper website. Windowseat never needs them.
+- **Never** run `.exe`, `.scr`, `.bat` or `.msi` files from a wallpaper website. WindowSeat never needs them.
 - If a site says you must install a program to get a wallpaper, leave the site.
 
 ## The sites

@@ -1,8 +1,8 @@
 # My recommendations
 
-Live wallpapers I use myself. Each link opens the wallpaper's page on the site that publishes it; download it there, then drop the file into your Windowseat wallpapers folder.
+Live wallpapers I use myself. Each link opens the wallpaper's page on the site that publishes it; download it there, then drop the file into your WindowSeat wallpapers folder.
 
-These wallpapers belong to their creators and are **not** included in Windowseat.
+These wallpapers belong to their creators and are **not** included in WindowSeat.
 
 | Wallpaper | Where to get it |
 |---|---|

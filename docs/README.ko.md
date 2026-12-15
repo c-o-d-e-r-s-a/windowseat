@@ -1,4 +1,4 @@
-# Windowseat
+# WindowSeat
 
 [English](../README.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [日本語](README.ja.md) · **한국어** · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · [Bahasa Indonesia](README.id.md) · [Türkçe](README.tr.md)
 
@@ -6,9 +6,9 @@
 
 **노트북을 열 때마다 새로운 풍경을.**
 
-Windowseat은 Windows 바탕 화면에 움직이는 배경화면(해 질 녘에 지나가는 기차나 호수 위로 내리는 눈처럼 짧게 반복되는 동영상)을 설정하고 자동으로 바꿔 줍니다. 모든 배경화면이 한 번씩 표시된 뒤에야 반복됩니다.
+WindowSeat은 Windows 바탕 화면에 움직이는 배경화면(해 질 녘에 지나가는 기차나 호수 위로 내리는 눈처럼 짧게 반복되는 동영상)을 설정하고 자동으로 바꿔 줍니다. 모든 배경화면이 한 번씩 표시된 뒤에야 반복됩니다.
 
-> **상태: 개발 중.** 아직 설치할 수 없습니다. 이 페이지는 Windowseat이 어떻게 작동할지 설명합니다.
+> **상태: 개발 중.** 아직 설치할 수 없습니다. 이 페이지는 WindowSeat이 어떻게 작동할지 설명합니다.
 
 ---
 
@@ -17,13 +17,13 @@ Windowseat은 Windows 바탕 화면에 움직이는 배경화면(해 질 녘에 
 - **Windows 10 또는 Windows 11**이 설치된 컴퓨터
 - 인터넷 연결은 **설치하는 동안에만** 필요합니다. 그 후에는 모든 것이 오프라인으로 작동합니다.
 
-Windowseat은 동영상을 재생하기 위해 무료 앱 [Lively Wallpaper](https://github.com/rocksdanister/lively)를 사용합니다. 설치되어 있지 않으면 설치 프로그램이 공식 사이트에서 받아 줍니다.
+WindowSeat은 동영상을 재생하기 위해 무료 앱 [Lively Wallpaper](https://github.com/rocksdanister/lively)를 사용합니다. 설치되어 있지 않으면 설치 프로그램이 공식 사이트에서 받아 줍니다.
 
 ## 설치
 
 1. [릴리스 페이지](../../../releases)에서 **`Windowseat-Setup.exe`**를 내려받습니다.
 2. 두 번 클릭합니다.
-   - Windows에 *"Windows의 PC 보호"*라고 나오면 **추가 정보**를 클릭한 다음 **실행**을 클릭합니다. 아직 널리 알려지지 않은 새 앱에는 이 메시지가 표시됩니다. Windowseat의 모든 코드는 이 페이지에서 읽을 수 있습니다.
+   - Windows에 *"Windows의 PC 보호"*라고 나오면 **추가 정보**를 클릭한 다음 **실행**을 클릭합니다. 아직 널리 알려지지 않은 새 앱에는 이 메시지가 표시됩니다. WindowSeat의 모든 코드는 이 페이지에서 읽을 수 있습니다.
 3. **배경화면을 언제 바꿀지** 선택합니다.
 4. 바로 쓸 수 있는 무료 배경화면 모음을 원하면 **"기본 배경화면 팩 내려받기"**를 선택한 채로 두세요(크기는 확인란 옆에 표시됩니다). 내 동영상만 쓰려면 선택을 해제하세요.
 5. **설치**를 클릭합니다.
@@ -32,7 +32,7 @@ Windowseat은 동영상을 재생하기 위해 무료 앱 [Lively Wallpaper](htt
 
 ## 바뀌는 시점 선택
 
-시작 메뉴에서 **Windowseat 설정**을 열고 하나를 고릅니다.
+시작 메뉴에서 **WindowSeat 설정**을 열고 하나를 고릅니다.
 
 | 옵션 | 동작 |
 |---|---|
@@ -44,7 +44,7 @@ Windowseat은 동영상을 재생하기 위해 무료 앱 [Lively Wallpaper](htt
 
 ## 배경화면 추가 또는 삭제
 
-- **내 배경화면 추가:** 설정에서 **내 배경화면 폴더 열기**를 클릭하고 동영상 파일(`.mp4`, `.webm`)을 넣으세요. Windowseat이 자동으로 찾습니다.
+- **내 배경화면 추가:** 설정에서 **내 배경화면 폴더 열기**를 클릭하고 동영상 파일(`.mp4`, `.webm`)을 넣으세요. WindowSeat이 자동으로 찾습니다.
 - **하나 삭제:** 그 폴더에서 파일을 지우세요.
 - **기본 배경화면 모두 삭제:** **Starter pack** 폴더를 지우세요.
 - **나중에 기본 배경화면 받기:** 설정에서 **기본 배경화면 내려받기**를 클릭하세요.
@@ -65,11 +65,11 @@ Windowseat은 동영상을 재생하기 위해 무료 앱 [Lively Wallpaper](htt
 
 ## 제거
 
-Windows **설정 → 앱 → 설치된 앱**을 열고 **Windowseat**을 찾아 **제거**를 클릭하세요. Windowseat은 추가한 모든 것을 지웁니다. Lively Wallpaper는 그대로 남습니다. 원하면 같은 방법으로 제거할 수 있습니다.
+Windows **설정 → 앱 → 설치된 앱**을 열고 **WindowSeat**을 찾아 **제거**를 클릭하세요. WindowSeat은 추가한 모든 것을 지웁니다. Lively Wallpaper는 그대로 남습니다. 원하면 같은 방법으로 제거할 수 있습니다.
 
 ## 개인정보
 
-- Windowseat은 **스스로 인터넷에 연결하지 않습니다.** 계정, 광고, 추적, 업데이트 확인이 없습니다.
+- WindowSeat은 **스스로 인터넷에 연결하지 않습니다.** 계정, 광고, 추적, 업데이트 확인이 없습니다.
 - 인터넷에 연결하는 경우는 두 가지뿐이며, 동의한 경우에만 연결합니다.
   - Lively가 없을 때 Lively를 설치하기 위해
   - 이 프로젝트의 GitHub 페이지에서 기본 배경화면 팩을 내려받기 위해
@@ -81,7 +81,7 @@ Windows **설정 → 앱 → 설치된 앱**을 열고 **Windowseat**을 찾아 
 ## 질문
 
 **컴퓨터가 느려지거나 배터리가 빨리 닳나요?**
-게임이나 전체 화면 앱이 열려 있으면 Lively가 동영상을 일시 중지하며, Lively 설정에서 배터리 사용 중에도 일시 중지하게 할 수 있습니다. Windowseat 자체는 배경화면을 바꿀 때 약 1초만 실행됩니다.
+게임이나 전체 화면 앱이 열려 있으면 Lively가 동영상을 일시 중지하며, Lively 설정에서 배터리 사용 중에도 일시 중지하게 할 수 있습니다. WindowSeat 자체는 배경화면을 바꿀 때 약 1초만 실행됩니다.
 
 **화면이 두 개입니다. 어떻게 되나요?**
 모든 화면에 같은 배경화면을 표시하거나, 화면마다 다른 배경화면을 표시할 수 있습니다(설정에서 선택).
@@ -93,8 +93,8 @@ Windows **설정 → 앱 → 설치된 앱**을 열고 **Windowseat**을 찾아 
 
 - 배경화면 재생은 rocksdanister의 [Lively Wallpaper](https://github.com/rocksdanister/lively)가 맡습니다.
 - 기본 팩의 모든 배경화면은 퍼블릭 도메인입니다. 각 배경화면의 제작자와 출처는 [`packs/starter/pack.csv`](../packs/starter/pack.csv)와 Starter pack 폴더의 `credits.txt`에 있습니다.
-- 추천 페이지의 배경화면은 제작자의 소유이며 Windowseat에 포함되어 있지 않습니다.
+- 추천 페이지의 배경화면은 제작자의 소유이며 WindowSeat에 포함되어 있지 않습니다.
 
 ## 라이선스
 
-Windowseat의 코드는 [MIT 라이선스](../LICENSE)로 공개됩니다.
+WindowSeat의 코드는 [Apache 2.0 라이선스](../LICENSE)로 공개됩니다.

@@ -1,4 +1,4 @@
-# Windowseat
+# WindowSeat
 
 [English](../README.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · **Français** · [Deutsch](README.de.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · [Bahasa Indonesia](README.id.md) · [Türkçe](README.tr.md)
 
@@ -6,9 +6,9 @@
 
 **Une nouvelle vue chaque fois que vous ouvrez votre ordinateur portable.**
 
-Windowseat donne à votre bureau Windows un fond d'écran animé (une courte vidéo en boucle, comme un train au coucher du soleil ou de la neige sur un lac) et le change automatiquement pour vous. Chaque fond est affiché une fois avant qu'un seul ne se répète.
+WindowSeat donne à votre bureau Windows un fond d'écran animé (une courte vidéo en boucle, comme un train au coucher du soleil ou de la neige sur un lac) et le change automatiquement pour vous. Chaque fond est affiché une fois avant qu'un seul ne se répète.
 
-> **État : en développement.** Pas encore prêt à être installé. Cette page décrit le fonctionnement prévu de Windowseat.
+> **État : en développement.** Pas encore prêt à être installé. Cette page décrit le fonctionnement prévu de WindowSeat.
 
 ---
 
@@ -17,13 +17,13 @@ Windowseat donne à votre bureau Windows un fond d'écran animé (une courte vid
 - Un ordinateur avec **Windows 10 ou Windows 11**
 - Une connexion internet **uniquement pendant l'installation**. Ensuite, tout fonctionne hors ligne.
 
-Windowseat utilise l'application gratuite [Lively Wallpaper](https://github.com/rocksdanister/lively) pour lire les vidéos. Si vous ne l'avez pas, le programme d'installation la récupère pour vous depuis la source officielle.
+WindowSeat utilise l'application gratuite [Lively Wallpaper](https://github.com/rocksdanister/lively) pour lire les vidéos. Si vous ne l'avez pas, le programme d'installation la récupère pour vous depuis la source officielle.
 
 ## Installer
 
 1. Téléchargez **`Windowseat-Setup.exe`** depuis la [page des versions](../../../releases).
 2. Double-cliquez dessus.
-   - Si Windows affiche *« Windows a protégé votre ordinateur »*, cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**. Ce message apparaît pour les nouvelles applications qui ne sont pas encore très connues. Vous pouvez lire tout le code de Windowseat sur cette page.
+   - Si Windows affiche *« Windows a protégé votre ordinateur »*, cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**. Ce message apparaît pour les nouvelles applications qui ne sont pas encore très connues. Vous pouvez lire tout le code de WindowSeat sur cette page.
 3. Choisissez **quand votre fond doit changer**.
 4. Laissez cochée la case **« Télécharger le pack de fonds d'écran de départ »** si vous voulez une collection de fonds gratuits prête à l'emploi (la taille est indiquée à côté de la case). Décochez-la si vous ne voulez utiliser que vos propres vidéos.
 5. Cliquez sur **Installer**.
@@ -32,7 +32,7 @@ C'est tout. Vous n'avez pas besoin de mot de passe administrateur.
 
 ## Choisir quand il change
 
-Ouvrez **Paramètres de Windowseat** dans le menu Démarrer et choisissez une option :
+Ouvrez **Paramètres de WindowSeat** dans le menu Démarrer et choisissez une option :
 
 | Option | Ce qui se passe |
 |---|---|
@@ -44,7 +44,7 @@ Ouvrez **Paramètres de Windowseat** dans le menu Démarrer et choisissez une op
 
 ## Ajouter ou supprimer des fonds
 
-- **Ajouter les vôtres :** cliquez sur **Ouvrir mon dossier de fonds d'écran** dans les paramètres et déposez-y des fichiers vidéo (`.mp4`, `.webm`). Windowseat les détecte automatiquement.
+- **Ajouter les vôtres :** cliquez sur **Ouvrir mon dossier de fonds d'écran** dans les paramètres et déposez-y des fichiers vidéo (`.mp4`, `.webm`). WindowSeat les détecte automatiquement.
 - **En supprimer un :** supprimez-le de ce dossier.
 - **Supprimer tous les fonds de départ :** supprimez le dossier **Starter pack**.
 - **Obtenir les fonds de départ plus tard :** cliquez sur **Télécharger les fonds de départ** dans les paramètres.
@@ -65,11 +65,11 @@ Téléchargez une vidéo, puis déposez-la dans votre dossier de fonds d'écran.
 
 ## Désinstaller
 
-Ouvrez **Paramètres → Applications → Applications installées** de Windows, trouvez **Windowseat** et cliquez sur **Désinstaller**. Windowseat supprime tout ce qu'il a ajouté. Lively Wallpaper reste installé ; vous pouvez le supprimer de la même façon si vous le souhaitez.
+Ouvrez **Paramètres → Applications → Applications installées** de Windows, trouvez **WindowSeat** et cliquez sur **Désinstaller**. WindowSeat supprime tout ce qu'il a ajouté. Lively Wallpaper reste installé ; vous pouvez le supprimer de la même façon si vous le souhaitez.
 
 ## Votre vie privée
 
-- Windowseat **ne se connecte jamais à internet de lui-même**. Il n'a pas de compte, pas de publicité, pas de suivi et pas de recherche de mises à jour.
+- WindowSeat **ne se connecte jamais à internet de lui-même**. Il n'a pas de compte, pas de publicité, pas de suivi et pas de recherche de mises à jour.
 - Il se connecte dans deux cas seulement, et uniquement si vous êtes d'accord :
   - pour installer Lively si vous ne l'avez pas ;
   - pour télécharger le pack de fonds de départ depuis la page GitHub de ce projet.
@@ -81,7 +81,7 @@ Ouvrez **Paramètres → Applications → Applications installées** de Windows,
 ## Questions
 
 **Cela ralentit-il mon ordinateur ou vide-t-il ma batterie ?**
-Lively met la vidéo en pause quand un jeu ou une application en plein écran est ouvert, et vous pouvez la faire s'arrêter sur batterie dans les paramètres de Lively. Windowseat lui-même ne s'exécute qu'environ une seconde quand il change le fond.
+Lively met la vidéo en pause quand un jeu ou une application en plein écran est ouvert, et vous pouvez la faire s'arrêter sur batterie dans les paramètres de Lively. WindowSeat lui-même ne s'exécute qu'environ une seconde quand il change le fond.
 
 **J'ai deux écrans. Que se passe-t-il ?**
 Vous pouvez afficher le même fond sur chaque écran, ou un fond différent sur chacun (dans les paramètres).
@@ -93,8 +93,8 @@ Oui. Les images et les GIF fonctionnent aussi, tant que Lively peut les lire.
 
 - Lecture des fonds par [Lively Wallpaper](https://github.com/rocksdanister/lively) de rocksdanister.
 - Tous les fonds du pack de départ sont dans le domaine public. L'auteur et la source de chacun sont indiqués dans [`packs/starter/pack.csv`](../packs/starter/pack.csv) et dans `credits.txt` dans votre dossier Starter pack.
-- Les fonds des pages de recommandations appartiennent à leurs créateurs et ne sont pas inclus dans Windowseat.
+- Les fonds des pages de recommandations appartiennent à leurs créateurs et ne sont pas inclus dans WindowSeat.
 
 ## Licence
 
-Le code de Windowseat est publié sous la [licence MIT](../LICENSE).
+Le code de WindowSeat est publié sous la [licence Apache 2.0](../LICENSE).

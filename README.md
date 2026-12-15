@@ -117,4 +117,4 @@ Yes. Pictures and GIFs work too, as long as Lively can play them.
 
 ## License
 
-WindowSeat's code is released under the [MIT License](LICENSE). It is moving to the Apache License 2.0 before the first release.
+WindowSeat's code is released under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) for credits.

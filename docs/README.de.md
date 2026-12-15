@@ -1,4 +1,4 @@
-# Windowseat
+# WindowSeat
 
 [English](../README.md) · [Español](README.es.md) · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · **Deutsch** · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · [Bahasa Indonesia](README.id.md) · [Türkçe](README.tr.md)
 
@@ -6,9 +6,9 @@
 
 **Jedes Mal, wenn Sie Ihren Laptop öffnen, ein neuer Anblick.**
 
-Windowseat gibt Ihrem Windows-Desktop einen bewegten Hintergrund (ein kurzes Video in Endlosschleife, zum Beispiel ein Zug im Sonnenuntergang oder Schnee, der auf einen See fällt) und wechselt ihn automatisch für Sie. Jeder Hintergrund wird einmal gezeigt, bevor sich einer wiederholt.
+WindowSeat gibt Ihrem Windows-Desktop einen bewegten Hintergrund (ein kurzes Video in Endlosschleife, zum Beispiel ein Zug im Sonnenuntergang oder Schnee, der auf einen See fällt) und wechselt ihn automatisch für Sie. Jeder Hintergrund wird einmal gezeigt, bevor sich einer wiederholt.
 
-> **Status: in Entwicklung.** Noch nicht bereit zur Installation. Diese Seite beschreibt, wie Windowseat funktionieren wird.
+> **Status: in Entwicklung.** Noch nicht bereit zur Installation. Diese Seite beschreibt, wie WindowSeat funktionieren wird.
 
 ---
 
@@ -17,13 +17,13 @@ Windowseat gibt Ihrem Windows-Desktop einen bewegten Hintergrund (ein kurzes Vid
 - Einen Computer mit **Windows 10 oder Windows 11**
 - Eine Internetverbindung **nur während der Installation**. Danach funktioniert alles offline.
 
-Windowseat nutzt die kostenlose App [Lively Wallpaper](https://github.com/rocksdanister/lively), um die Videos abzuspielen. Wenn Sie sie nicht haben, holt das Installationsprogramm sie für Sie aus der offiziellen Quelle.
+WindowSeat nutzt die kostenlose App [Lively Wallpaper](https://github.com/rocksdanister/lively), um die Videos abzuspielen. Wenn Sie sie nicht haben, holt das Installationsprogramm sie für Sie aus der offiziellen Quelle.
 
 ## Installieren
 
 1. Laden Sie **`Windowseat-Setup.exe`** von der [Releases-Seite](../../../releases) herunter.
 2. Doppelklicken Sie darauf.
-   - Wenn Windows *„Der Computer wurde durch Windows geschützt“* meldet, klicken Sie auf **Weitere Informationen** und dann auf **Trotzdem ausführen**. Diese Meldung erscheint bei neuen Apps, die noch nicht weit bekannt sind. Sie können den gesamten Code von Windowseat auf dieser Seite lesen.
+   - Wenn Windows *„Der Computer wurde durch Windows geschützt“* meldet, klicken Sie auf **Weitere Informationen** und dann auf **Trotzdem ausführen**. Diese Meldung erscheint bei neuen Apps, die noch nicht weit bekannt sind. Sie können den gesamten Code von WindowSeat auf dieser Seite lesen.
 3. Wählen Sie, **wann Ihr Hintergrund wechseln soll**.
 4. Lassen Sie **„Starter-Paket mit Hintergründen herunterladen“** angehakt, wenn Sie eine fertige Sammlung kostenloser Hintergründe möchten (die Größe steht neben dem Kästchen). Entfernen Sie den Haken, wenn Sie nur Ihre eigenen Videos nutzen wollen.
 5. Klicken Sie auf **Installieren**.
@@ -32,7 +32,7 @@ Das war's. Sie brauchen kein Administrator-Kennwort.
 
 ## Wählen, wann er wechselt
 
-Öffnen Sie **Windowseat-Einstellungen** im Startmenü und wählen Sie eine Option:
+Öffnen Sie **WindowSeat-Einstellungen** im Startmenü und wählen Sie eine Option:
 
 | Option | Was passiert |
 |---|---|
@@ -44,7 +44,7 @@ Das war's. Sie brauchen kein Administrator-Kennwort.
 
 ## Hintergründe hinzufügen oder entfernen
 
-- **Eigene hinzufügen:** Klicken Sie in den Einstellungen auf **Meinen Hintergrund-Ordner öffnen** und legen Sie Videodateien (`.mp4`, `.webm`) hinein. Windowseat findet sie automatisch.
+- **Eigene hinzufügen:** Klicken Sie in den Einstellungen auf **Meinen Hintergrund-Ordner öffnen** und legen Sie Videodateien (`.mp4`, `.webm`) hinein. WindowSeat findet sie automatisch.
 - **Einen entfernen:** Löschen Sie ihn aus diesem Ordner.
 - **Alle Starter-Hintergründe entfernen:** Löschen Sie den Ordner **Starter pack**.
 - **Die Starter-Hintergründe später holen:** Klicken Sie in den Einstellungen auf **Starter-Hintergründe herunterladen**.
@@ -65,11 +65,11 @@ Laden Sie ein Video herunter und legen Sie es in Ihren Hintergrund-Ordner. Mehr 
 
 ## Deinstallieren
 
-Öffnen Sie in Windows **Einstellungen → Apps → Installierte Apps**, suchen Sie **Windowseat** und klicken Sie auf **Deinstallieren**. Windowseat entfernt alles, was es hinzugefügt hat. Lively Wallpaper bleibt installiert; Sie können es auf dieselbe Weise entfernen, wenn Sie möchten.
+Öffnen Sie in Windows **Einstellungen → Apps → Installierte Apps**, suchen Sie **WindowSeat** und klicken Sie auf **Deinstallieren**. WindowSeat entfernt alles, was es hinzugefügt hat. Lively Wallpaper bleibt installiert; Sie können es auf dieselbe Weise entfernen, wenn Sie möchten.
 
 ## Ihre Privatsphäre
 
-- Windowseat **verbindet sich nie von selbst mit dem Internet**. Es gibt keine Konten, keine Werbung, keine Nachverfolgung und keine Update-Prüfung.
+- WindowSeat **verbindet sich nie von selbst mit dem Internet**. Es gibt keine Konten, keine Werbung, keine Nachverfolgung und keine Update-Prüfung.
 - Es geht nur in zwei Fällen online, und nur wenn Sie zustimmen:
   - um Lively zu installieren, falls Sie es nicht haben;
   - um das Starter-Paket von der GitHub-Seite dieses Projekts herunterzuladen.
@@ -81,7 +81,7 @@ Laden Sie ein Video herunter und legen Sie es in Ihren Hintergrund-Ordner. Mehr 
 ## Fragen
 
 **Macht es meinen Computer langsam oder verbraucht es Akku?**
-Lively pausiert das Video, wenn ein Spiel oder eine Vollbild-App geöffnet ist, und Sie können in den Einstellungen von Lively festlegen, dass es im Akkubetrieb pausiert. Windowseat selbst läuft nur etwa eine Sekunde, wenn es den Hintergrund wechselt.
+Lively pausiert das Video, wenn ein Spiel oder eine Vollbild-App geöffnet ist, und Sie können in den Einstellungen von Lively festlegen, dass es im Akkubetrieb pausiert. WindowSeat selbst läuft nur etwa eine Sekunde, wenn es den Hintergrund wechselt.
 
 **Ich habe zwei Bildschirme. Was passiert?**
 Sie können auf jedem Bildschirm denselben Hintergrund zeigen oder auf jedem einen anderen (in den Einstellungen).
@@ -93,8 +93,8 @@ Ja. Bilder und GIFs funktionieren auch, solange Lively sie abspielen kann.
 
 - Die Wiedergabe der Hintergründe übernimmt [Lively Wallpaper](https://github.com/rocksdanister/lively) von rocksdanister.
 - Jeder Hintergrund im Starter-Paket ist gemeinfrei. Autor und Quelle jedes Hintergrunds stehen in [`packs/starter/pack.csv`](../packs/starter/pack.csv) und in `credits.txt` in Ihrem Ordner Starter pack.
-- Die Hintergründe auf den Empfehlungsseiten gehören ihren Urhebern und sind nicht in Windowseat enthalten.
+- Die Hintergründe auf den Empfehlungsseiten gehören ihren Urhebern und sind nicht in WindowSeat enthalten.
 
 ## Lizenz
 
-Der Code von Windowseat steht unter der [MIT-Lizenz](../LICENSE).
+Der Code von WindowSeat steht unter der [Apache-2.0-Lizenz](../LICENSE).

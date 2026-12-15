@@ -1,4 +1,4 @@
-# Windowseat
+# WindowSeat
 
 [English](../README.md) · **Español** · [Português (Brasil)](README.pt-BR.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · [Bahasa Indonesia](README.id.md) · [Türkçe](README.tr.md)
 
@@ -6,9 +6,9 @@
 
 **Una vista nueva cada vez que abres tu portátil.**
 
-Windowseat da a tu escritorio de Windows un fondo en movimiento (un video corto en bucle, como un tren al atardecer o la nieve cayendo sobre un lago) y lo cambia por ti automáticamente. Cada fondo se muestra una vez antes de que alguno se repita.
+WindowSeat da a tu escritorio de Windows un fondo en movimiento (un video corto en bucle, como un tren al atardecer o la nieve cayendo sobre un lago) y lo cambia por ti automáticamente. Cada fondo se muestra una vez antes de que alguno se repita.
 
-> **Estado: en desarrollo.** Todavía no se puede instalar. Esta página describe cómo funcionará Windowseat.
+> **Estado: en desarrollo.** Todavía no se puede instalar. Esta página describe cómo funcionará WindowSeat.
 
 ---
 
@@ -17,13 +17,13 @@ Windowseat da a tu escritorio de Windows un fondo en movimiento (un video corto 
 - Un equipo con **Windows 10 o Windows 11**
 - Conexión a internet **solo mientras lo instalas**. Después, todo funciona sin conexión.
 
-Windowseat usa la aplicación gratuita [Lively Wallpaper](https://github.com/rocksdanister/lively) para reproducir los videos. Si no la tienes, el instalador la obtiene por ti desde la fuente oficial.
+WindowSeat usa la aplicación gratuita [Lively Wallpaper](https://github.com/rocksdanister/lively) para reproducir los videos. Si no la tienes, el instalador la obtiene por ti desde la fuente oficial.
 
 ## Instalar
 
 1. Descarga **`Windowseat-Setup.exe`** desde la [página de versiones](../../../releases).
 2. Haz doble clic en el archivo.
-   - Si Windows dice *"Windows protegió su PC"*, haz clic en **Más información** y luego en **Ejecutar de todas formas**. Este aviso aparece con las aplicaciones nuevas que aún no son muy conocidas. Puedes leer todo el código de Windowseat en esta página.
+   - Si Windows dice *"Windows protegió su PC"*, haz clic en **Más información** y luego en **Ejecutar de todas formas**. Este aviso aparece con las aplicaciones nuevas que aún no son muy conocidas. Puedes leer todo el código de WindowSeat en esta página.
 3. Elige **cuándo debe cambiar tu fondo**.
 4. Deja marcada la casilla **"Descargar paquete de fondos inicial"** si quieres una colección de fondos gratuitos lista para usar (el tamaño aparece junto a la casilla). Desmárcala si solo quieres usar tus propios videos.
 5. Haz clic en **Instalar**.
@@ -32,7 +32,7 @@ Eso es todo. No necesitas contraseña de administrador.
 
 ## Elige cuándo cambia
 
-Abre **Configuración de Windowseat** en el menú Inicio y elige una opción:
+Abre **Configuración de WindowSeat** en el menú Inicio y elige una opción:
 
 | Opción | Qué pasa |
 |---|---|
@@ -44,7 +44,7 @@ Abre **Configuración de Windowseat** en el menú Inicio y elige una opción:
 
 ## Añadir o quitar fondos
 
-- **Añadir los tuyos:** haz clic en **Abrir mi carpeta de fondos** en la configuración y coloca allí archivos de video (`.mp4`, `.webm`). Windowseat los detecta automáticamente.
+- **Añadir los tuyos:** haz clic en **Abrir mi carpeta de fondos** en la configuración y coloca allí archivos de video (`.mp4`, `.webm`). WindowSeat los detecta automáticamente.
 - **Quitar uno:** bórralo de esa carpeta.
 - **Quitar todos los fondos iniciales:** borra la carpeta **Starter pack**.
 - **Obtener los fondos iniciales más tarde:** haz clic en **Descargar fondos iniciales** en la configuración.
@@ -65,11 +65,11 @@ Descarga un video y colócalo en tu carpeta de fondos. Eso es todo.
 
 ## Desinstalar
 
-Abre **Configuración → Aplicaciones → Aplicaciones instaladas** de Windows, busca **Windowseat** y haz clic en **Desinstalar**. Windowseat quita todo lo que añadió. Lively Wallpaper sigue instalado; puedes quitarlo de la misma forma si quieres.
+Abre **Configuración → Aplicaciones → Aplicaciones instaladas** de Windows, busca **WindowSeat** y haz clic en **Desinstalar**. WindowSeat quita todo lo que añadió. Lively Wallpaper sigue instalado; puedes quitarlo de la misma forma si quieres.
 
 ## Tu privacidad
 
-- Windowseat **nunca se conecta a internet por su cuenta**. No tiene cuentas, anuncios, seguimiento ni búsqueda de actualizaciones.
+- WindowSeat **nunca se conecta a internet por su cuenta**. No tiene cuentas, anuncios, seguimiento ni búsqueda de actualizaciones.
 - Solo se conecta en dos casos, y únicamente si tú aceptas:
   - para instalar Lively si no lo tienes;
   - para descargar el paquete de fondos inicial desde la página de GitHub de este proyecto.
@@ -81,7 +81,7 @@ Abre **Configuración → Aplicaciones → Aplicaciones instaladas** de Windows,
 ## Preguntas
 
 **¿Hace más lento mi equipo o gasta batería?**
-Lively pausa el video cuando hay un juego o una aplicación a pantalla completa abierta, y en los ajustes de Lively puedes hacer que se pause con batería. Windowseat solo se ejecuta cerca de un segundo cuando cambia el fondo.
+Lively pausa el video cuando hay un juego o una aplicación a pantalla completa abierta, y en los ajustes de Lively puedes hacer que se pause con batería. WindowSeat solo se ejecuta cerca de un segundo cuando cambia el fondo.
 
 **Tengo dos pantallas. ¿Qué pasa?**
 Puedes mostrar el mismo fondo en todas las pantallas, o uno distinto en cada una (en la configuración).
@@ -93,8 +93,8 @@ Sí. También funcionan imágenes y GIF, siempre que Lively pueda reproducirlos.
 
 - Reproducción de fondos con [Lively Wallpaper](https://github.com/rocksdanister/lively), de rocksdanister.
 - Todos los fondos del paquete inicial son de dominio público. El autor y la fuente de cada uno están en [`packs/starter/pack.csv`](../packs/starter/pack.csv) y en `credits.txt` dentro de tu carpeta Starter pack.
-- Los fondos de las páginas de recomendaciones pertenecen a sus creadores y no se incluyen en Windowseat.
+- Los fondos de las páginas de recomendaciones pertenecen a sus creadores y no se incluyen en WindowSeat.
 
 ## Licencia
 
-El código de Windowseat se publica bajo la [Licencia MIT](../LICENSE).
+El código de WindowSeat se publica bajo la [Licencia Apache 2.0](../LICENSE).

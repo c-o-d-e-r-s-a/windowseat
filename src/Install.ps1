@@ -9,12 +9,12 @@ param(
 . "$PSScriptRoot\Common.ps1"
 
 $WsLivelyDownloadPage = 'https://www.rocksdanister.com/lively/'
-$WsStartMenuDir = Join-Path ([Environment]::GetFolderPath('Programs')) 'Windowseat'
+$WsStartMenuDir = Join-Path ([Environment]::GetFolderPath('Programs')) 'WindowSeat'
 
 # WScript.Shell is ANSI-only (it rejects or garbles paths like C:\Users\张伟) and Add-Type can't compile when %TEMP% has such
 # characters, so write an empty shell link (MS-SHLLINK: 76-byte header plus the 4-byte terminal block) and fill it in through
 # Shell.Application, which is Unicode.
-function Save-WsShortcut([string]$Path, [string]$Target, [string]$Arguments, [string]$WorkingDirectory, [int]$Hotkey) {
+function Save-WsShortcut([string]$Path, [string]$Target, [string]$Arguments, [string]$WorkingDirectory, [int]$Hotkey, [string]$Icon) {
     $bytes = New-Object byte[] 80
     $bytes[0] = 0x4C
     ([guid]'00021401-0000-0000-C000-000000000046').ToByteArray().CopyTo($bytes, 4)
@@ -26,25 +26,36 @@ function Save-WsShortcut([string]$Path, [string]$Target, [string]$Arguments, [st
     if ($Arguments) { $link.Arguments = $Arguments }
     if ($WorkingDirectory) { $link.WorkingDirectory = $WorkingDirectory }
     if ($Hotkey) { $link.Hotkey = $Hotkey }
+    if ($Icon) { $link.SetIconLocation($Icon, 0) }
     $link.Save()
 }
 
 # ponytail: "My wallpapers" points at the folder chosen at install time; Settings must call this again when the folder changes.
 function Set-WsShortcuts([string]$WallpaperFolder) {
+    # Paths are case-insensitive, so an older folder spelled "Windowseat" is renamed through a temporary name.
+    $parent = Split-Path -Parent $WsStartMenuDir
+    # Get-Item echoes the requested spelling; listing the parent returns the real one.
+    $existing = Get-ChildItem -LiteralPath $parent -Directory | Where-Object { $_.Name -eq (Split-Path -Leaf $WsStartMenuDir) }
+    if ($existing -and $existing.Name -cne (Split-Path -Leaf $WsStartMenuDir)) {
+        Rename-Item -LiteralPath $WsStartMenuDir -NewName 'WindowSeat.tmp'
+        Rename-Item -LiteralPath (Join-Path $parent 'WindowSeat.tmp') -NewName (Split-Path -Leaf $WsStartMenuDir)
+    }
     [void][IO.Directory]::CreateDirectory($WsStartMenuDir)
     # Shortcut names are translated, so an earlier install may have used other names.
     Get-ChildItem -LiteralPath $WsStartMenuDir -Filter '*.lnk' | Remove-Item -Force
     $conhost = Join-Path $env:SystemRoot 'System32\conhost.exe'
     $ps = '--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File'
     $ctrlAltW = 0x0657   # HOTKEYF_CONTROL|HOTKEYF_ALT (0x06) in the high byte, VK 'W' in the low byte
+    $ico = Join-Path $WsInstallDir 'windowseat.ico'
+    if (-not (Test-Path -LiteralPath $ico)) { $ico = $null }
     foreach ($s in @(
-        @{ Name = 'shortcutSettings';     Target = $conhost; Arguments = "$ps `"$WsInstallDir\Settings.ps1`"" }
-        @{ Name = 'shortcutChangeNow';    Target = $conhost; Arguments = "$ps `"$WsInstallDir\Rotate.ps1`""; Hotkey = $ctrlAltW }
+        @{ Name = 'shortcutSettings';     Target = $conhost; Arguments = "$ps `"$WsInstallDir\Settings.ps1`""; Icon = $ico }
+        @{ Name = 'shortcutChangeNow';    Target = $conhost; Arguments = "$ps `"$WsInstallDir\Rotate.ps1`""; Hotkey = $ctrlAltW; Icon = $ico }
         @{ Name = 'shortcutMyWallpapers'; Target = $WallpaperFolder }
     )) {
         $name = (Get-Text $s.Name).Split([IO.Path]::GetInvalidFileNameChars()) -join ''
         $workDir = if ($s.Arguments) { $WsInstallDir }
-        Save-WsShortcut (Join-Path $WsStartMenuDir "$name.lnk") $s.Target $s.Arguments $workDir $s.Hotkey
+        Save-WsShortcut (Join-Path $WsStartMenuDir "$name.lnk") $s.Target $s.Arguments $workDir $s.Hotkey $s.Icon
     }
 }
 
@@ -59,6 +70,8 @@ try {
         [void][IO.Directory]::CreateDirectory("$WsInstallDir\locales")
         Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1' | Copy-Item -Destination $WsInstallDir -Force
         Get-ChildItem -LiteralPath "$PSScriptRoot\..\locales" -Filter '*.json' | Copy-Item -Destination "$WsInstallDir\locales" -Force
+        $logo = Join-Path $PSScriptRoot '..\assets\windowseat.ico'
+        if (Test-Path -LiteralPath $logo) { Copy-Item -LiteralPath $logo -Destination $WsInstallDir -Force }
         foreach ($ship in @('release.json', 'pack.csv')) {
             $src = Join-Path $PSScriptRoot "..\packs\starter\$ship"
             if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination $WsInstallDir -Force }

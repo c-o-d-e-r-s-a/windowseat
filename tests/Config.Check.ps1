@@ -41,7 +41,7 @@ try {
     Assert ($s.played.Count -eq 1 -and $s.played[0] -eq 'a\b.mp4') 'single played entry stays an array'
     Assert ($s.lastRotation -eq '2026-12-13T10:00:00' -and $s.imports['a\b.mp4|123'] -eq 'C:\x\wptmp\abc') 'state round-trips'
 
-    Assert ((Get-Text 'appName') -eq 'Windowseat') 'Get-Text reads en.json'
+    Assert ((Get-Text 'appName') -ceq 'WindowSeat') 'Get-Text reads en.json'
     Assert ((Get-Text 'noSuchKey') -eq 'noSuchKey') 'Get-Text falls back to the key'
 } finally {
     Remove-Item -LiteralPath $dir -Recurse -Force

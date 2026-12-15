@@ -1,4 +1,4 @@
-# Windowseat
+# WindowSeat
 
 [English](../README.md) · [Español](README.es.md) · **Português (Brasil)** · [Français](README.fr.md) · [Deutsch](README.de.md) · [Русский](README.ru.md) · [简体中文](README.zh-Hans.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md) · [العربية](README.ar.md) · [Bahasa Indonesia](README.id.md) · [Türkçe](README.tr.md)
 
@@ -6,9 +6,9 @@
 
 **Uma vista nova toda vez que você abre o notebook.**
 
-O Windowseat dá à sua área de trabalho do Windows um papel de parede em movimento (um vídeo curto em loop, como um trem passando ao pôr do sol ou neve caindo sobre um lago) e troca para você automaticamente. Cada papel de parede aparece uma vez antes de qualquer repetição.
+O WindowSeat dá à sua área de trabalho do Windows um papel de parede em movimento (um vídeo curto em loop, como um trem passando ao pôr do sol ou neve caindo sobre um lago) e troca para você automaticamente. Cada papel de parede aparece uma vez antes de qualquer repetição.
 
-> **Status: em desenvolvimento.** Ainda não está pronto para instalar. Esta página descreve como o Windowseat vai funcionar.
+> **Status: em desenvolvimento.** Ainda não está pronto para instalar. Esta página descreve como o WindowSeat vai funcionar.
 
 ---
 
@@ -17,13 +17,13 @@ O Windowseat dá à sua área de trabalho do Windows um papel de parede em movim
 - Um computador com **Windows 10 ou Windows 11**
 - Conexão com a internet **somente durante a instalação**. Depois disso, tudo funciona offline.
 
-O Windowseat usa o aplicativo gratuito [Lively Wallpaper](https://github.com/rocksdanister/lively) para reproduzir os vídeos. Se você não o tem, o instalador o obtém para você na fonte oficial.
+O WindowSeat usa o aplicativo gratuito [Lively Wallpaper](https://github.com/rocksdanister/lively) para reproduzir os vídeos. Se você não o tem, o instalador o obtém para você na fonte oficial.
 
 ## Instalar
 
 1. Baixe o **`Windowseat-Setup.exe`** na [página de versões](../../../releases).
 2. Clique duas vezes nele.
-   - Se o Windows disser *"O Windows protegeu o computador"*, clique em **Mais informações** e depois em **Executar assim mesmo**. Essa mensagem aparece para aplicativos novos que ainda não são muito conhecidos. Você pode ler todo o código do Windowseat nesta página.
+   - Se o Windows disser *"O Windows protegeu o computador"*, clique em **Mais informações** e depois em **Executar assim mesmo**. Essa mensagem aparece para aplicativos novos que ainda não são muito conhecidos. Você pode ler todo o código do WindowSeat nesta página.
 3. Escolha **quando o papel de parede deve mudar**.
 4. Deixe marcada a opção **"Baixar pacote inicial de papéis de parede"** se quiser uma coleção pronta de papéis de parede gratuitos (o tamanho aparece ao lado da caixa). Desmarque se quiser usar só seus próprios vídeos.
 5. Clique em **Instalar**.
@@ -32,7 +32,7 @@ Pronto. Você não precisa de senha de administrador.
 
 ## Escolha quando ele muda
 
-Abra **Configurações do Windowseat** no menu Iniciar e escolha uma opção:
+Abra **Configurações do WindowSeat** no menu Iniciar e escolha uma opção:
 
 | Opção | O que acontece |
 |---|---|
@@ -44,7 +44,7 @@ Abra **Configurações do Windowseat** no menu Iniciar e escolha uma opção:
 
 ## Adicionar ou remover papéis de parede
 
-- **Adicionar os seus:** clique em **Abrir minha pasta de papéis de parede** nas configurações e coloque arquivos de vídeo (`.mp4`, `.webm`) nela. O Windowseat os encontra automaticamente.
+- **Adicionar os seus:** clique em **Abrir minha pasta de papéis de parede** nas configurações e coloque arquivos de vídeo (`.mp4`, `.webm`) nela. O WindowSeat os encontra automaticamente.
 - **Remover um:** apague-o dessa pasta.
 - **Remover todos os papéis de parede iniciais:** apague a pasta **Starter pack**.
 - **Obter os papéis de parede iniciais depois:** clique em **Baixar papéis de parede iniciais** nas configurações.
@@ -65,11 +65,11 @@ Baixe um vídeo e coloque na sua pasta de papéis de parede. É só isso.
 
 ## Desinstalar
 
-Abra **Configurações → Aplicativos → Aplicativos instalados** do Windows, encontre **Windowseat** e clique em **Desinstalar**. O Windowseat remove tudo o que adicionou. O Lively Wallpaper continua instalado; você pode removê-lo do mesmo jeito, se quiser.
+Abra **Configurações → Aplicativos → Aplicativos instalados** do Windows, encontre **WindowSeat** e clique em **Desinstalar**. O WindowSeat remove tudo o que adicionou. O Lively Wallpaper continua instalado; você pode removê-lo do mesmo jeito, se quiser.
 
 ## Sua privacidade
 
-- O Windowseat **nunca se conecta à internet por conta própria**. Não tem contas, anúncios, rastreamento nem verificação de atualizações.
+- O WindowSeat **nunca se conecta à internet por conta própria**. Não tem contas, anúncios, rastreamento nem verificação de atualizações.
 - Ele só fica online em dois casos, e somente se você concordar:
   - para instalar o Lively, se você não o tem;
   - para baixar o pacote inicial de papéis de parede da página do projeto no GitHub.
@@ -81,7 +81,7 @@ Abra **Configurações → Aplicativos → Aplicativos instalados** do Windows, 
 ## Perguntas
 
 **Deixa meu computador lento ou gasta bateria?**
-O Lively pausa o vídeo quando um jogo ou aplicativo em tela cheia está aberto, e você pode fazê-lo pausar na bateria nas configurações do Lively. O Windowseat em si só roda por cerca de um segundo quando troca o papel de parede.
+O Lively pausa o vídeo quando um jogo ou aplicativo em tela cheia está aberto, e você pode fazê-lo pausar na bateria nas configurações do Lively. O WindowSeat em si só roda por cerca de um segundo quando troca o papel de parede.
 
 **Tenho duas telas. O que acontece?**
 Você pode mostrar o mesmo papel de parede em todas as telas ou um diferente em cada uma (nas configurações).
@@ -93,8 +93,8 @@ Sim. Imagens e GIFs também funcionam, desde que o Lively consiga reproduzi-los.
 
 - Reprodução de papéis de parede por [Lively Wallpaper](https://github.com/rocksdanister/lively), de rocksdanister.
 - Todos os papéis de parede do pacote inicial são de domínio público. O autor e a fonte de cada um estão em [`packs/starter/pack.csv`](../packs/starter/pack.csv) e em `credits.txt` na sua pasta Starter pack.
-- Os papéis de parede das páginas de recomendações pertencem aos seus criadores e não estão incluídos no Windowseat.
+- Os papéis de parede das páginas de recomendações pertencem aos seus criadores e não estão incluídos no WindowSeat.
 
 ## Licença
 
-O código do Windowseat é distribuído sob a [Licença MIT](../LICENSE).
+O código do WindowSeat é distribuído sob a [Licença Apache 2.0](../LICENSE).
