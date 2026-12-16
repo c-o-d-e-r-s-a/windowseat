@@ -1,4 +1,4 @@
-# WsCaption.dll must load and Apply must not throw on a zero HWND.
+﻿# WsCaption.dll must load and Apply must not throw on a zero HWND.
 
 . (Join-Path $PSScriptRoot '..\src\Common.ps1')
 

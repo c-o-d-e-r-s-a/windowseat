@@ -22,10 +22,20 @@ function Test-RotationDue($Config, [string]$LastRotation, [datetime]$Now) {
 
 # Relative paths of every supported file under $Folder, sorted.
 function Get-WallpaperFiles([string]$Folder) {
-    $root = (Get-Item -LiteralPath $Folder).FullName.TrimEnd('\')
-    [string[]]$files = Get-ChildItem -LiteralPath $root -File -Recurse -ErrorAction SilentlyContinue |
-        Where-Object { $WsExtensions -contains $_.Extension } |
-        ForEach-Object { $_.FullName.Substring($root.Length + 1) }
+    if (-not (Test-WsWallpaperFolder $Folder)) { return ,@() }
+    $root = $Folder.TrimEnd('\')
+    # PS 5.1 recursion can follow directory links. Inspect each level before descending.
+    $pending = [Collections.Generic.Stack[string]]::new()
+    $pending.Push($root)
+    [string[]]$files = while ($pending.Count) {
+        foreach ($item in Get-ChildItem -LiteralPath $pending.Pop() -ErrorAction SilentlyContinue) {
+            if (-not (Test-WsLocalPath $item.FullName)) { continue }
+            if ($item.PSIsContainer) { $pending.Push($item.FullName); continue }
+            if ($WsExtensions -contains $item.Extension -and $item.Length -gt 0) {
+                $item.FullName.Substring($root.Length + 1)
+            }
+        }
+    }
     if (-not $files) { return ,@() }
     [Array]::Sort($files, [StringComparer]::OrdinalIgnoreCase)
     ,$files
@@ -33,13 +43,17 @@ function Get-WallpaperFiles([string]$Folder) {
 
 # $Path relative to $Folder, or $null unless it is an existing wallpaper file inside $Folder.
 function Get-WallpaperRelativePath([string]$Folder, [string]$Path) {
+    if (-not (Test-WsWallpaperFolder $Folder) -or -not (Test-WsLocalPath $Path)) { return $null }
     try {
         $root = [IO.Path]::GetFullPath($Folder).TrimEnd('\') + '\'
         $full = [IO.Path]::GetFullPath($Path)
     } catch { return $null }
     if (-not $full.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) { return $null }
     if ($WsExtensions -notcontains [IO.Path]::GetExtension($full)) { return $null }
-    if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { return $null }
+    try {
+        $stream = [IO.File]::Open($full, 'Open', 'Read', 'ReadWrite, Delete')
+        try { if (-not $stream.Length) { return $null } } finally { $stream.Dispose() }
+    } catch { return $null }
     $full.Substring($root.Length)
 }
 
@@ -97,10 +111,12 @@ try {
     # the rotation-due gate below, so cleanup/refresh happens on every scheduled run, not just on days a rotation is due.
     if ($Auto) {
         $packageJsonPath = Join-Path $WsInstallDir 'package.json'
-        if (Test-Path -LiteralPath $packageJsonPath) {
-            $recorded = Read-Json $packageJsonPath
+        $recorded = Read-Json $packageJsonPath
+        if ((Test-WsPackageRecord $recorded) -and (Test-WsLocalPath $WsInstallDir) -and
+            -not (Get-ChildItem -LiteralPath $WsInstallDir -Filter 'unins*.exe' -File -ErrorAction Stop)) {
             $pkg = Get-WsPackage
             if (Test-WsPackageRemoved $pkg) {
+                if (-not (Test-WsLocalPath "$WsInstallDir\Uninstall.ps1")) { throw 'Missing WindowSeat uninstaller' }
                 Write-Log 'MSIX package is no longer installed; running Uninstall.ps1 -Silent'
                 & "$WsInstallDir\Uninstall.ps1" -Silent
                 exit 0
@@ -124,7 +140,7 @@ try {
     Write-Log "Lively: $($lively.Exe)"
 
     $folder = $config.wallpaperFolder
-    if (-not (Test-Path -LiteralPath $folder -PathType Container)) { Write-Log "ERROR: Wallpaper folder does not exist: $folder"; exit 1 }
+    if (-not (Test-WsWallpaperFolder $folder) -or -not [IO.Directory]::Exists($folder)) { Write-Log "ERROR: Wallpaper folder unavailable: $folder"; exit 1 }
     $files = Get-WallpaperFiles $folder
     if (-not $files) { Write-Log "ERROR: No wallpapers found in $folder"; exit 1 }
     Write-Log "Found $($files.Count) wallpapers in $folder"
@@ -156,12 +172,12 @@ try {
     $failed = $false
     $changed = $false
     foreach ($job in $jobs) {
-        $wallpaper = Get-Item -LiteralPath (Join-Path $folder $job.Pick)
+        $path = Join-Path $folder $job.Pick
+        if (-not (Get-WallpaperRelativePath $folder $path)) { $failed = $true; continue }
+        $wallpaper = Get-Item -LiteralPath $path -ErrorAction Stop
         # state.imports is updated after each monitor, so a file shown on several monitors is imported once.
         $key = "$($job.Pick)|$($wallpaper.Length)"
-        $import = $state.imports[$key]
-        if ($import -and -not (Test-Path -LiteralPath (Join-Path $import $wallpaper.Name))) { $import = $null }
-        if (-not $import) { $import = Find-LivelyImport $lively $wallpaper }
+        $import = Find-LivelyImport $lively $wallpaper $state.imports[$key]
         $created = -not $import
         if ($import) { Write-Log "Reusing Lively import: $import" } else { Write-Log 'No earlier Lively import; passing the file itself' }
 
@@ -186,7 +202,7 @@ try {
         Write-Log "Wallpaper changed (monitor $($job.Monitor)): $($job.Pick)"
     }
     # State only records what was confirmed; a failed monitor keeps its old played list.
-    if ($changed) { $state.lastRotation = (Get-Date).ToString('s'); Save-State $state }
+    if ($changed) { $state.lastRotation = (Get-Date).ToString('s', [cultureinfo]::InvariantCulture); Save-State $state }
     exit $(if ($failed) { 1 } else { 0 })
 } catch {
     Write-Log "ERROR: $($_.Exception.Message)"

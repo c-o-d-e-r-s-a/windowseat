@@ -6,14 +6,17 @@ $tmp = Join-Path ([IO.Path]::GetTempPath()) "ws-pack-check-$([guid]::NewGuid().T
 $WsLogPath = Join-Path $tmp 'test.log'   # keep the real log clean
 try {
     # URL allow-list
-    foreach ($ok in 'https://github.com/o/r/releases/download/starter-pack-v1/x.zip',
+    $release = Read-Json "$PSScriptRoot\..\packs\starter\release.json"
+    Assert ($release.url -ceq $WsPackUrl) 'release matches the project URL'
+    foreach ($ok in $release.url, $release.url.Replace('github.com','GITHUB.COM'),
                     'https://objects.githubusercontent.com/a/b',
                     'https://release-assets.githubusercontent.com/a/b') {
         Assert (Test-WsPackUrl $ok) "should allow $ok"
     }
     foreach ($bad in 'http://github.com/o/r/x.zip', 'https://github.com.evil.net/x.zip', 'https://evilgithub.com/x.zip',
                      'https://github.com@evil.net/x.zip', 'https://user:pw@github.com/x.zip', 'https://github.com:8443/x.zip',
-                     'ftp://github.com/x.zip', 'file:///C:/x.zip', 'https://example.com/x.zip', 'not a url', '') {
+                     'ftp://github.com/x.zip', 'file:///C:/x.zip', 'https://example.com/x.zip', 'not a url', '',
+                     'https://github.com/o/r/releases/download/starter-pack-v1/x.zip', "$WsPackUrl#notes") {
         Assert (-not (Test-WsPackUrl $bad)) "should reject '$bad'"
     }
 
@@ -38,10 +41,11 @@ try {
     Assert (Test-Path -LiteralPath $part) 'a correct file was deleted'
 
     # Extraction: only safe, allowed entries; an existing user file is never overwritten.
-    Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
+    [void][Reflection.Assembly]::Load('System.IO.Compression, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089')
+    [void][Reflection.Assembly]::Load('System.IO.Compression.FileSystem, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089')
     $zipPath = Join-Path $tmp 'pack.zip'
     $zip = [IO.Compression.ZipFile]::Open($zipPath, 'Create')
-    foreach ($name in 'good.mp4', 'credits.txt', 'mine.mp4', '..\escape.mp4', '../escape2.mp4', 'C:\abs.mp4', 'sub\deep.mp4', 'malware.exe', 'readme.txt') {
+    foreach ($name in 'good.mp4', 'credits.txt', 'mine.mp4') {
         $e = $zip.CreateEntry($name)
         $w = New-Object IO.StreamWriter($e.Open()); $w.Write('from zip'); $w.Dispose()
     }
@@ -54,6 +58,22 @@ try {
     Assert ((Get-Content -LiteralPath (Join-Path $dest 'mine.mp4')) -eq 'user file') 'overwrote a user file'
     Assert ((Get-ChildItem -LiteralPath $dest).Count -eq 3) 'unexpected files in the destination'
     Assert (-not (Test-Path -LiteralPath (Join-Path $tmp 'out\escape.mp4')) -and -not (Test-Path -LiteralPath (Join-Path $tmp 'escape.mp4'))) 'a file escaped the destination'
+
+    $zip = [IO.Compression.ZipFile]::Open($zipPath, 'Update')
+    try { [void]$zip.CreateEntry('readme.txt') } finally { $zip.Dispose() }
+    $other = Join-Path $tmp 'other'
+    $rejected = $false
+    try { Expand-WsPack $zipPath $other } catch { $rejected = $true }
+    Assert ($rejected -and -not [IO.Directory]::Exists($other)) 'invalid pack is rejected as a whole'
+    foreach ($length in 4,5,6) {
+        $source = [IO.MemoryStream]::new([byte[]](1..$length))
+        $sink = [IO.MemoryStream]::new()
+        try {
+            $copied = $false
+            try { Copy-WsPackBytes $source $sink 5; $copied = $true } catch {}
+            Assert ($copied -eq ($length -eq 5) -and $sink.Length -le 5) 'stream must have exactly the declared size'
+        } finally { $source.Dispose(); $sink.Dispose() }
+    }
 
     # Settings hides the download button when every file from pack.csv is already in Starter pack.
     $wallRoot = Join-Path $tmp 'ws-complete'

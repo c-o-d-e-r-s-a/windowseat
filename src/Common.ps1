@@ -8,31 +8,77 @@ $WsLogPath                = Join-Path $WsDataDir 'windowseat.log'
 $WsOldLogPath             = Join-Path $WsDataDir 'windowseat.old.log'
 $WsDefaultWallpaperFolder = Join-Path $WsDataDir 'Wallpapers'
 $WsExtensions             = '.mp4', '.webm', '.mkv', '.mov', '.avi', '.wmv', '.gif', '.jpg', '.jpeg', '.png', '.webp', '.bmp'
+$WsSystemDir              = [Environment]::SystemDirectory
+$WsPowerShell             = Join-Path $WsSystemDir 'WindowsPowerShell\v1.0\powershell.exe'
+$WsWinget                 = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\winget.exe'
+
+# Check ancestors from the drive down, before looking up anything through a directory link.
+# Offline, RecallOnOpen and RecallOnDataAccess can cause Windows to fetch cloud files.
+$WsSkipAttributes = [int][IO.FileAttributes]::ReparsePoint -bor [int][IO.FileAttributes]::Offline -bor 0x40000 -bor 0x400000
+function Test-WsLocalPath([string]$Path, [switch]$AllowMissing) {
+    if ($Path -notmatch '\A[A-Za-z]:\\[^\\]' -or $Path.Length -ge 260 -or
+        $Path.Substring(3) -match '[:/*?"<>|\x00-\x1f]|[. ](\\|\z)|(?:^|\\)(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:[.\\]|\z)') { return $false }
+    try {
+        $drive = [IO.DriveInfo]::new($Path.Substring(0, 3))
+        if ($drive.DriveType -eq 'NoRootDirectory') { return [bool]$AllowMissing }
+        if ($drive.DriveType -notin 'Fixed','Removable','CDRom','Ram') { return $false }
+        $current = $Path.Substring(0, 2)
+        foreach ($part in $Path.TrimEnd('\').Substring(3).Split('\')) {
+            if (-not $part) { return $false }
+            $current += "\$part"
+            try { $attributes = [IO.File]::GetAttributes($current) }
+            catch [IO.FileNotFoundException], [IO.DirectoryNotFoundException] { return [bool]$AllowMissing }
+            if ([int]$attributes -band $WsSkipAttributes) { return $false }
+        }
+        return $true
+    } catch { return $false }
+}
+
+function Test-WsWallpaperFolder([string]$Path) {
+    if (-not (Test-WsLocalPath $Path -AllowMissing)) { return $false }
+    $folder = $Path.TrimEnd('\')
+    if ($folder -in $env:USERPROFILE, $env:WINDIR -or $folder.StartsWith("$env:WINDIR\", [StringComparison]::OrdinalIgnoreCase)) { return $false }
+    -not [IO.File]::Exists($folder)
+}
 
 function Write-Log([string]$Message) {
     try {
+        if (-not (Test-WsLocalPath $WsLogPath -AllowMissing)) { return }
         [void][IO.Directory]::CreateDirectory($WsDataDir)
+        if ($Message.Length -gt 4096) { $Message = $Message.Substring(0, 4096) }
+        $Message = $Message -replace '[\p{Cc}\u2028\u2029\u202a-\u202e\u2066-\u2069]', ' '
+        $stamp = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss', [cultureinfo]::InvariantCulture)
         $log = Get-Item -LiteralPath $WsLogPath -ErrorAction SilentlyContinue
-        if ($log -and $log.Length -gt 1MB) { Move-Item -LiteralPath $WsLogPath -Destination $WsOldLogPath -Force }
-        Add-Content -LiteralPath $WsLogPath -Value "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')  $Message" -Encoding UTF8
+        if ($log -and $log.Length -gt 1MB) {
+            if (-not (Test-WsLocalPath $WsOldLogPath -AllowMissing)) { return }
+            Move-Item -LiteralPath $WsLogPath -Destination $WsOldLogPath -Force -ErrorAction Stop
+        }
+        Add-Content -LiteralPath $WsLogPath -Value "$stamp  $Message" -Encoding UTF8 -ErrorAction Stop
     } catch {}
 }
 
 # Returns the parsed object, or $null if the file is missing, unreadable, or not a JSON object.
 function Read-Json([string]$Path) {
-    try { $o = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop } catch { return $null }
+    try {
+        $Path = [IO.Path]::GetFullPath($Path)
+        if (-not (Test-WsLocalPath $Path) -or [IO.FileInfo]::new($Path).Length -gt 4MB) { return $null }
+        $text = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 -ErrorAction Stop
+        if ($text -notmatch '\A\s*\{') { return $null }
+        $o = $text | ConvertFrom-Json -ErrorAction Stop
+    } catch { return $null }
     if ($o -is [System.Management.Automation.PSCustomObject]) { $o }
 }
 
 # Writes to a temp file first so a crash mid-write never leaves a half-written file.
 function Save-Json($Object, [string]$Path) {
+    if (-not (Test-WsLocalPath $Path -AllowMissing) -or -not (Test-WsLocalPath "$Path.tmp" -AllowMissing)) { throw 'Invalid JSON location' }
     [void][IO.Directory]::CreateDirectory((Split-Path $Path))
     $Object | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath "$Path.tmp" -Encoding UTF8
     Move-Item -LiteralPath "$Path.tmp" -Destination $Path -Force
 }
 
 function Test-WsDailyTime([string]$Value) {
-    if ($Value -match '^(\d{1,2}):(\d{2})$') {
+    if ($Value -match '\A([0-9]{1,2}):([0-9]{2})\z') {
         $h = [int]$Matches[1]
         $m = [int]$Matches[2]
         return $h -ge 0 -and $h -le 23 -and $m -ge 0 -and $m -le 59
@@ -48,15 +94,16 @@ function Get-Config([string]$Path = $WsConfigPath) {
         foreach ($p in $file.PSObject.Properties) {
             $v = $p.Value
             $valid = switch ($p.Name) {
-                'mode'            { 'unlock', 'daily', 'hours', 'signin', 'manual' -contains $v }
+                'version'         { $v -is [int] -and $v -eq 1 }
+                'mode'            { $v -is [string] -and $v -in 'unlock', 'daily', 'hours', 'signin', 'manual' }
                 'intervalHours'   { $v -is [int] -and $v -ge 1 -and $v -le 24 }
-                'dailyTime'       { Test-WsDailyTime $v }
-                'order'           { 'shuffle', 'sequential' -contains $v }
-                'screens'         { 'same', 'different' -contains $v }
-                'wallpaperFolder' { $v -is [string] -and $v -and [IO.Path]::IsPathRooted($v) }
+                'dailyTime'       { $v -is [string] -and (Test-WsDailyTime $v) }
+                'order'           { $v -is [string] -and $v -in 'shuffle', 'sequential' }
+                'screens'         { $v -is [string] -and $v -in 'same', 'different' }
+                'wallpaperFolder' { $v -is [string] -and (Test-WsWallpaperFolder $v) }
                 'paused'          { $v -is [bool] }
-                'language'        { $v -is [string] -and $v }
-                'theme'           { 'dark', 'light' -contains $v }
+                'language'        { $v -is [string] -and ($v -eq 'auto' -or $v -match '\A[a-z]{2}(-[a-z]{2,4})?\z') }
+                'theme'           { $v -is [string] -and $v -in 'dark', 'light' }
                 default           { $true }
             }
             if ($valid) { $config[$p.Name] = $v }
@@ -73,8 +120,11 @@ function Get-State([string]$Path = $WsStatePath) {
     if ($file) {
         foreach ($p in $file.PSObject.Properties) {
             switch ($p.Name) {
-                'played'         { $state.played = @($p.Value | Where-Object { $_ -is [string] }) }
-                'createdImports' { $state.createdImports = @($p.Value | Where-Object { $_ -is [string] }) }
+                'welcomeDone'    { $state.welcomeDone = $p.Value -is [bool] -and $p.Value }
+                'starterPack'    { if ($p.Value -is [System.Management.Automation.PSCustomObject]) { $state.starterPack = $p.Value } }
+                'starterHashes'  { if ($p.Value -is [System.Management.Automation.PSCustomObject]) { $state.starterHashes = $p.Value } }
+                'played'         { if ($p.Value -is [array]) { $state.played = @($p.Value | Where-Object { $_ -is [string] }) } }
+                'createdImports' { if ($p.Value -is [array]) { $state.createdImports = @($p.Value | Where-Object { $_ -is [string] }) } }
                 'lastRotation' { if ($p.Value -is [string]) { $state.lastRotation = $p.Value } }
                 'imports'      {
                     if ($p.Value -is [System.Management.Automation.PSCustomObject]) {
@@ -83,7 +133,9 @@ function Get-State([string]$Path = $WsStatePath) {
                 }
                 'playedByMonitor' {
                     if ($p.Value -is [System.Management.Automation.PSCustomObject]) {
-                        foreach ($i in $p.Value.PSObject.Properties) { $state.playedByMonitor[$i.Name] = @($i.Value | Where-Object { $_ -is [string] }) }
+                        foreach ($i in $p.Value.PSObject.Properties) {
+                            if ($i.Name -match '\A[0-9]+\z' -and $i.Value -is [array]) { $state.playedByMonitor[$i.Name] = @($i.Value | Where-Object { $_ -is [string] }) }
+                        }
                     }
                 }
                 default        { $state[$p.Name] = $p.Value }
@@ -104,20 +156,20 @@ function Get-WsStarterPackManifestPath {
 
 # True when every wallpaper from pack.csv and credits.txt are present under <WallpaperFolder>\Starter pack.
 function Test-StarterPackComplete([string]$WallpaperFolder) {
-    if (-not $WallpaperFolder) { return $false }
+    if (-not (Test-WsWallpaperFolder $WallpaperFolder)) { return $false }
     $manifest = Get-WsStarterPackManifestPath
     if (-not (Test-Path -LiteralPath $manifest)) { return $false }
     $packDir = Join-Path $WallpaperFolder 'Starter pack'
-    if (-not (Test-Path -LiteralPath $packDir -PathType Container)) { return $false }
+    if (-not (Test-WsLocalPath $packDir) -or -not [IO.Directory]::Exists($packDir)) { return $false }
     try { $rows = Import-Csv -LiteralPath $manifest } catch { return $false }
     foreach ($row in $rows) {
-        if (-not $row.file) { return $false }
+        if (-not $row.file -or $row.file.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0) { return $false }
         $path = Join-Path $packDir $row.file
-        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { return $false }
+        if (-not (Test-WsLocalPath $path) -or -not [IO.File]::Exists($path)) { return $false }
         if ((Get-Item -LiteralPath $path).Length -le 0) { return $false }
     }
     $credits = Join-Path $packDir 'credits.txt'
-    (Test-Path -LiteralPath $credits -PathType Leaf) -and (Get-Item -LiteralPath $credits).Length -gt 0
+    (Test-WsLocalPath $credits) -and [IO.File]::Exists($credits) -and [IO.FileInfo]::new($credits).Length -gt 0
 }
 
 # Locale files to try, best first: "es-MX" -> es, "zh-CN" -> zh-Hans, "pt-PT" -> pt-BR, then en.
@@ -151,7 +203,7 @@ function Get-Text([string]$Key, [Parameter(ValueFromRemainingArguments = $true)]
 
 # A message box rather than console text: install and uninstall run without a visible console. Returns $true for OK or Yes.
 function Show-WsMessage([string]$Text, [switch]$YesNo) {
-    Add-Type -AssemblyName System.Windows.Forms
+    [void][Reflection.Assembly]::Load('System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089')
     $buttons, $icon = if ($YesNo) { 'YesNo', 'Question' } else { 'OK', 'Information' }
     'OK', 'Yes' -contains [System.Windows.Forms.MessageBox]::Show($Text, (Get-Text 'appName'), $buttons, $icon)
 }
@@ -160,9 +212,21 @@ function Show-WsMessage([string]$Text, [switch]$YesNo) {
 
 # Must match packaging\msix\AppxManifest.xml Identity/Name.
 $WsPackageName = 'SaadAgaria.WindowSeatLiveWallpapersAuto-Rotated'
+$WsPackageFamily = "${WsPackageName}_p3wdeqg05g3q4"
 
-# The real lookup, wrapped so Install.ps1 and Rotate.ps1 share it. $null if the package isn't installed for this user.
-function Get-WsPackage { Get-AppxPackage -Name $WsPackageName -ErrorAction SilentlyContinue | Select-Object -First 1 }
+# Only a successful, empty lookup means removal. An error must never initiate cleanup.
+function Get-WsPackage {
+    $packages = @(Get-AppxPackage -Name $WsPackageName -ErrorAction Stop)
+    if (-not $packages.Count) { return $null }
+    if ($packages.Count -ne 1 -or $packages[0].PackageFamilyName -ne $WsPackageFamily -or
+        -not $packages[0].InstallLocation) { throw 'Ambiguous or unexpected WindowSeat package' }
+    $packages[0]
+}
+
+function Test-WsPackageRecord($Record) {
+    $Record.packageFamilyName -is [string] -and $Record.packageFamilyName -eq $WsPackageFamily -and
+        $Record.version -is [string] -and $Record.version -match '\A[0-9]{1,5}(\.[0-9]{1,5}){3}\z'
+}
 
 # True once the package Rotate.ps1's copy came from is no longer installed. $Package is Get-WsPackage's result, or a fake
 # pscustomobject in tests ($null means gone), so this stays pure and testable without Get-AppxPackage.
@@ -210,8 +274,10 @@ function Find-Lively {
     $lively = Find-LivelyInstall
     if (-not $lively) { return $null }
     $settings = Read-Json (Join-Path $lively.DataDir 'Settings.json')
-    if (-not $settings -or -not $settings.WallpaperDir) { Write-Log 'Lively Settings.json is missing or has no WallpaperDir'; return $null }
-    $lively | Add-Member WallpaperDir (ConvertFrom-LivelyPath $lively $settings.WallpaperDir) -PassThru
+    if ($settings.WallpaperDir -isnot [string]) { Write-Log 'Lively Settings.json is missing or has no WallpaperDir'; return $null }
+    $library = ConvertFrom-LivelyPath $lively $settings.WallpaperDir
+    if (-not (Test-WsLocalPath $library -AllowMissing)) { Write-Log 'Lively library is not local'; return $null }
+    $lively | Add-Member WallpaperDir $library -PassThru
 }
 
 function Switch-PathRoot([string]$Path, [string]$From, [string]$To) {
@@ -232,11 +298,26 @@ function Start-Lively($Lively) {
 
 # setwp with a raw file copies it into wptmp every time, so find an earlier copy by file name and size.
 # ponytail: a different video with the same name and size would match; hashing would fix that but costs seconds per run.
-function Find-LivelyImport($Lively, [IO.FileInfo]$File) {
-    Get-ChildItem -LiteralPath (Join-Path $Lively.WallpaperDir 'SaveData\wptmp') -Directory -ErrorAction SilentlyContinue | Where-Object {
-        $copy = Get-Item -LiteralPath (Join-Path $_.FullName $File.Name) -ErrorAction SilentlyContinue
-        $copy -and $copy.Length -eq $File.Length
-    } | Select-Object -First 1 -ExpandProperty FullName
+function Test-WsImportFolder($Lively, [string]$Path) {
+    if (-not $Lively.WallpaperDir -or -not $Path) { return $false }
+    $root = [IO.Path]::Combine($Lively.WallpaperDir, 'SaveData\wptmp') + '\'
+    if (-not $Path.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) -or $Path.Substring($root.Length).Contains('\')) { return $false }
+    (Test-WsLocalPath $Path) -and [IO.Directory]::Exists($Path) -and
+        (Test-WsLocalPath "$Path\LivelyInfo.json") -and [IO.File]::Exists("$Path\LivelyInfo.json")
+}
+
+function Find-LivelyImport($Lively, [IO.FileInfo]$File, [string]$Cached) {
+    $root = Join-Path $Lively.WallpaperDir 'SaveData\wptmp'
+    if (-not (Test-WsLocalPath $root)) { return }
+    if ($Cached -and (Test-WsImportFolder $Lively $Cached)) {
+        $copy = Join-Path $Cached $File.Name
+        if ((Test-WsLocalPath $copy) -and [IO.File]::Exists($copy) -and [IO.FileInfo]::new($copy).Length -eq $File.Length) { return $Cached }
+    }
+    foreach ($dir in Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue) {
+        $copy = Join-Path $dir.FullName $File.Name
+        if ((Test-WsLocalPath $copy) -and [IO.File]::Exists($copy) -and
+            [IO.FileInfo]::new($copy).Length -eq $File.Length -and (Test-WsImportFolder $Lively $dir.FullName)) { return $dir.FullName }
+    }
 }
 
 # Lively monitor numbers for Windows displays, primary first. Lively's number is the one in the display's device name
@@ -254,7 +335,7 @@ function Get-WsMonitorNumbers($Screens) {
 function Get-LivelyMonitors($Lively) {
     $settings = Read-Json (Join-Path $Lively.DataDir 'Settings.json')
     if ($settings -and $settings.WallpaperArrangement -gt 0) { return @(0) }
-    Add-Type -AssemblyName System.Windows.Forms
+    [void][Reflection.Assembly]::Load('System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089')
     $numbers = Get-WsMonitorNumbers ([System.Windows.Forms.Screen]::AllScreens)
     if ($numbers.Count -lt 2) { return @(0) }
     $numbers
@@ -262,7 +343,13 @@ function Get-LivelyMonitors($Lively) {
 
 # The real folder of the wallpaper on one monitor (0 = the primary screen), or $null. -All returns every folder on screen.
 function Get-LivelyWallpaper($Lively, [int]$Monitor = 0, [switch]$All) {
-    try { $layout = Get-Content -LiteralPath (Join-Path $Lively.DataDir 'WallpaperLayout.json') -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json } catch { return $null }
+    try {
+        $path = Join-Path $Lively.DataDir 'WallpaperLayout.json'
+        if (-not (Test-WsLocalPath $path) -or [IO.FileInfo]::new($path).Length -gt 4MB) { throw 'Lively layout unavailable' }
+        $json = Get-Content -LiteralPath $path -Raw -Encoding UTF8 -ErrorAction Stop
+        if ($json -notmatch '\A\s*\[') { throw 'Lively layout is not an array' }
+        $layout = $json | ConvertFrom-Json -ErrorAction Stop
+    } catch { if ($All) { throw }; return $null }
     $entries = @($layout | Where-Object { $_.LivelyInfoPath })
     if ($All) { return @($entries | ForEach-Object { ConvertFrom-LivelyPath $Lively $_.LivelyInfoPath.TrimEnd('\') }) }
     $entry = if ($Monitor -gt 0) { $entries | Where-Object { $_.LivelyScreen.Index -eq $Monitor } | Select-Object -First 1 }
@@ -284,6 +371,10 @@ function Wait-LivelyStartup {
 # Returns $true if setwp exited in time. Lively.exe always exits 0, so callers confirm with Get-LivelyWallpaper.
 # -Monitor is a Lively monitor number; 0 passes no --monitor, which targets the primary screen.
 function Invoke-LivelySetwp($Lively, [string]$Target, [int]$Monitor = 0) {
+    if (-not (Test-WsLocalPath $Target)) { return $false }
+    if ([IO.Directory]::Exists($Target)) {
+        if (-not (Test-WsImportFolder $Lively $Target)) { return $false }
+    } elseif ([IO.Path]::GetExtension($Target) -notin $WsExtensions -or -not [IO.File]::Exists($Target)) { return $false }
     $arguments = @('setwp', '--file', "`"$(ConvertTo-LivelyPath $Lively $Target)`"")
     if ($Monitor -gt 0) { $arguments += '--monitor', "$Monitor" }
     $setwp = Start-Process -FilePath $Lively.Exe -ArgumentList $arguments -PassThru -WindowStyle Hidden

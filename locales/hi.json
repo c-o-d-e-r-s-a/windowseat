@@ -38,6 +38,7 @@
   "openFolderButton": "मेरा वॉलपेपर फ़ोल्डर खोलें",
   "chooseFolderButton": "दूसरा फ़ोल्डर चुनें...",
   "chooseFolderDescription": "अपने वॉलपेपर वीडियो और तस्वीरों वाला फ़ोल्डर चुनें",
+  "chooseLocalFolder": "इस पीसी पर कोई स्थानीय फ़ोल्डर चुनें। नेटवर्क फ़ोल्डर और फ़ोल्डर के लिंक समर्थित नहीं हैं।",
   "languageGroupTitle": "भाषा",
   "languageAuto": "अपने-आप (Windows की भाषा)",
   "themeGroupTitle": "रूप",

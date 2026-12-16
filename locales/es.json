@@ -38,6 +38,7 @@
   "openFolderButton": "Abrir mi carpeta de fondos",
   "chooseFolderButton": "Elegir otra carpeta...",
   "chooseFolderDescription": "Elige una carpeta con tus videos e imágenes de fondo",
+  "chooseLocalFolder": "Elige una carpeta local de este equipo. No se admiten carpetas de red ni enlaces a carpetas.",
   "languageGroupTitle": "Idioma",
   "languageAuto": "Automático (idioma de Windows)",
   "themeGroupTitle": "Apariencia",

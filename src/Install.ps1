@@ -34,6 +34,7 @@ function Save-WsShortcut([string]$Path, [string]$Target, [string]$Arguments, [st
 # Copies src/, locales/ and the other shipped files into $WsInstallDir. A no-op when already running from there (plain
 # Inno/winget upgrades). Shared by the normal install flow and -FromPackage (the MSIX build has no other way to run).
 function Copy-WsProgramFiles {
+    if (-not (Test-WsLocalPath "$WsInstallDir\locales" -AllowMissing)) { throw 'Unavailable WindowSeat install folder' }
     if ([IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\') -eq $WsInstallDir) { return }
     [void][IO.Directory]::CreateDirectory("$WsInstallDir\locales")
     Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1' | Copy-Item -Destination $WsInstallDir -Force
@@ -49,9 +50,24 @@ function Copy-WsProgramFiles {
     Write-Log "Copied program files to $WsInstallDir"
 }
 
+function Remove-WsShortcuts {
+    if (-not (Test-WsLocalPath $WsStartMenuDir)) { return }
+    $localeDir = "$PSScriptRoot\locales", "$PSScriptRoot\..\locales" | Where-Object { [IO.Directory]::Exists($_) } | Select-Object -First 1
+    if (-not $localeDir) { return }
+    foreach ($file in Get-ChildItem -LiteralPath $localeDir -File -Filter '*.json') {
+        $locale = Read-Json $file.FullName
+        foreach ($name in $locale.shortcutSettings, $locale.shortcutChangeNow, $locale.shortcutMyWallpapers) {
+            if ($name -isnot [string] -or -not $name -or $name.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0) { continue }
+            $path = Join-Path $WsStartMenuDir "$name.lnk"
+            if ((Test-WsLocalPath $path) -and [IO.File]::Exists($path)) { [IO.File]::Delete($path) }
+        }
+    }
+}
+
 # ponytail: "My wallpapers" points at the folder chosen at install time; the app must call this again when the folder changes.
 # -NoAppShortcut: the MSIX build (-FromPackage below). The Store's Start entry is already WindowSeat, so skip that one shortcut.
 function Set-WsShortcuts([string]$WallpaperFolder, [switch]$NoAppShortcut) {
+    if (-not (Test-WsLocalPath $WsStartMenuDir -AllowMissing) -or -not (Test-WsWallpaperFolder $WallpaperFolder)) { return }
     # Paths are case-insensitive, so an older folder spelled "Windowseat" is renamed through a temporary name.
     $parent = Split-Path -Parent $WsStartMenuDir
     # Get-Item echoes the requested spelling; listing the parent returns the real one.
@@ -62,9 +78,9 @@ function Set-WsShortcuts([string]$WallpaperFolder, [switch]$NoAppShortcut) {
     }
     [void][IO.Directory]::CreateDirectory($WsStartMenuDir)
     # Shortcut names are translated, so an earlier install may have used other names.
-    Get-ChildItem -LiteralPath $WsStartMenuDir -Filter '*.lnk' | Remove-Item -Force
-    $conhost = Join-Path $env:SystemRoot 'System32\conhost.exe'
-    $ps = '--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File'
+    Remove-WsShortcuts
+    $conhost = Join-Path $WsSystemDir 'conhost.exe'
+    $ps = "--headless `"$WsPowerShell`" -NoProfile -ExecutionPolicy Bypass -File"
     $ctrlAltW = 0x0657   # HOTKEYF_CONTROL|HOTKEYF_ALT (0x06) in the high byte, VK 'W' in the low byte
     $ico = Join-Path $WsInstallDir 'windowseat.ico'
     if (-not (Test-Path -LiteralPath $ico)) { $ico = $null }
@@ -74,6 +90,7 @@ function Set-WsShortcuts([string]$WallpaperFolder, [switch]$NoAppShortcut) {
         @{ Name = 'shortcutMyWallpapers'; Target = $WallpaperFolder }
     ) | Where-Object { -not ($NoAppShortcut -and $_.Name -eq 'shortcutSettings') }) {
         $name = (Get-Text $s.Name).Split([IO.Path]::GetInvalidFileNameChars()) -join ''
+        if (-not (Test-WsLocalPath "$WsStartMenuDir\$name.lnk" -AllowMissing)) { continue }
         # No working directory on purpose: every program the app starts (Notepad, a browser, Lively) inherits it, and
         # one left running in the install folder would stop Uninstall from removing that folder.
         Save-WsShortcut (Join-Path $WsStartMenuDir "$name.lnk") $s.Target $s.Arguments '' $s.Hotkey $s.Icon
@@ -82,10 +99,9 @@ function Set-WsShortcuts([string]$WallpaperFolder, [switch]$NoAppShortcut) {
 
 # Installs Lively with winget, without a window. Returns Find-LivelyInstall's result: $null if it failed or winget is missing.
 function Install-WsLively {
-    $winget = Get-Command winget.exe -ErrorAction SilentlyContinue
-    if (-not $winget) { return $null }
+    if (-not [IO.File]::Exists($WsWinget)) { return $null }
     Write-Log 'Installing Lively with winget'
-    $p = Start-Process -FilePath $winget.Source -Wait -PassThru -WindowStyle Hidden -ArgumentList `
+    $p = Start-Process -FilePath $WsWinget -Wait -PassThru -WindowStyle Hidden -ArgumentList `
         'install --id rocksdanister.LivelyWallpaper -e --silent --accept-package-agreements --accept-source-agreements'
     Write-Log "winget exited with code $($p.ExitCode)"
     Find-LivelyInstall
@@ -106,6 +122,7 @@ function Initialize-WsLively($Lively) {
 
 if ($MyInvocation.InvocationName -eq '.') { return }
 
+if ($Silent -and $LivelyOnly) { exit 1 }
 if ($LivelyOnly) {
     $lively = Install-WsLively
     if (-not $lively) { exit 1 }
@@ -119,14 +136,11 @@ if ($LivelyOnly) {
 if ($FromPackage) {
     try {
         Write-Log "----- Syncing program files from the MSIX package ($PSScriptRoot) -----"
-        Copy-WsProgramFiles
         $pkg = Get-WsPackage
-        if ($pkg) {
-            Save-Json ([ordered]@{ packageFamilyName = $pkg.PackageFamilyName; version = $pkg.Version.ToString() }) (Join-Path $WsInstallDir 'package.json')
-            Write-Log "Wrote package.json: $($pkg.PackageFamilyName) $($pkg.Version)"
-        } else {
-            Write-Log 'FromPackage: Get-AppxPackage found no match for WsPackageName; package.json not written'
-        }
+        if (-not (Test-WsRunningFromPackage $PSScriptRoot $pkg)) { throw 'Package location not confirmed' }
+        Copy-WsProgramFiles
+        Save-Json ([ordered]@{ packageFamilyName = $pkg.PackageFamilyName; version = $pkg.Version.ToString() }) (Join-Path $WsInstallDir 'package.json')
+        Write-Log "Wrote package.json: $($pkg.PackageFamilyName) $($pkg.Version)"
         [void][IO.Directory]::CreateDirectory($WsDefaultWallpaperFolder)
         # The Store's Start entry is already WindowSeat (the app); only the hotkey and the folder shortcut are ours to add.
         Set-WsShortcuts (Get-Config).wallpaperFolder -NoAppShortcut
@@ -147,7 +161,7 @@ try {
     if ($Mode) { $config.mode = $Mode }
     [void][IO.Directory]::CreateDirectory($WsDefaultWallpaperFolder)
 
-    if ($StarterPack) {
+    if ($StarterPack -and -not $Silent) {
         $getPack = Join-Path $WsInstallDir 'Get-StarterPack.ps1'
         if (Test-Path -LiteralPath $getPack) {
             # A failed download must never stop the install.
@@ -157,7 +171,7 @@ try {
 
     $lively = Find-LivelyInstall
     if (-not $lively) {
-        $winget = Get-Command winget.exe -ErrorAction SilentlyContinue
+        $winget = [IO.File]::Exists($WsWinget)
         if ($Silent) {
             # A silent install (setup .exe, winget, Store) can't ask and must show nothing; the app's welcome screen asks.
             Write-Log 'Lively is not installed; the app will ask the user'
@@ -176,7 +190,7 @@ try {
     Write-Log "Start menu shortcuts created in $WsStartMenuDir"
 
     # A separate process, exactly like the "Change wallpaper now" shortcut.
-    $p = Start-Process -FilePath 'powershell.exe' -Wait -PassThru -WindowStyle Hidden `
+    $p = Start-Process -FilePath $WsPowerShell -Wait -PassThru -WindowStyle Hidden `
         -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$WsInstallDir\Rotate.ps1`""
     Write-Log "First rotation exited with code $($p.ExitCode)"
 

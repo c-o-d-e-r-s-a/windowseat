@@ -38,6 +38,7 @@
   "openFolderButton": "Duvar kağıdı klasörümü aç",
   "chooseFolderButton": "Başka klasör seç...",
   "chooseFolderDescription": "Duvar kağıdı videolarınızın ve resimlerinizin olduğu klasörü seçin",
+  "chooseLocalFolder": "Bu bilgisayarda yerel bir klasör seçin. Ağ klasörleri ve klasör bağlantıları desteklenmez.",
   "languageGroupTitle": "Dil",
   "languageAuto": "Otomatik (Windows dili)",
   "themeGroupTitle": "Görınım",

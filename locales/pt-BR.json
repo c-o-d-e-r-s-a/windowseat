@@ -38,6 +38,7 @@
   "openFolderButton": "Abrir minha pasta de papéis de parede",
   "chooseFolderButton": "Escolher outra pasta...",
   "chooseFolderDescription": "Escolha uma pasta com seus vídeos e imagens de papel de parede",
+  "chooseLocalFolder": "Escolha uma pasta local neste computador. Pastas de rede e links para pastas não são compatíveis.",
   "languageGroupTitle": "Idioma",
   "languageAuto": "Automático (idioma do Windows)",
   "themeGroupTitle": "Aparência",

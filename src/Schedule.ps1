@@ -29,6 +29,8 @@ function Get-WsScheduleXml {
     )
 
     $userId = ConvertTo-WsXmlText (Get-WsUserId)
+    $conhost = ConvertTo-WsXmlText "$WsSystemDir\conhost.exe"
+    $powershell = ConvertTo-WsXmlText $WsPowerShell
     $scriptPath = ConvertTo-WsXmlText (Join-Path $InstallDir 'Rotate.ps1')
     $enabled = if ($Mode -eq 'manual') { 'false' } else { 'true' }
 
@@ -73,8 +75,8 @@ function Get-WsScheduleXml {
   </Triggers>
   <Actions Context="Author">
     <Exec>
-      <Command>conhost.exe</Command>
-      <Arguments>--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$scriptPath" -Auto</Arguments>
+      <Command>$conhost</Command>
+      <Arguments>--headless "$powershell" -NoProfile -ExecutionPolicy Bypass -File "$scriptPath" -Auto</Arguments>
     </Exec>
   </Actions>
 </Task>

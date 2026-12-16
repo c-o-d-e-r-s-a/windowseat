@@ -2,6 +2,14 @@
 # conhost --headless (see Install.ps1's Set-WsShortcuts), so there is no console: errors show in the window or the log.
 # It runs only while its window is open; the scheduled task does the rotating.
 
+if ($ExecutionContext.SessionState.LanguageMode -eq 'ConstrainedLanguage') {
+    $data = Join-Path $env:LOCALAPPDATA 'Windowseat'
+    if (Test-Path -LiteralPath $data -PathType Container) {
+        Add-Content -LiteralPath (Join-Path $data 'windowseat.log') -Encoding UTF8 -Value 'WindowSeat cannot open WPF in Constrained Language Mode.'
+    }
+    exit 1
+}
+
 . "$PSScriptRoot\Common.ps1"
 . "$PSScriptRoot\Schedule.ps1"   # Set-WindowseatSchedule
 . "$PSScriptRoot\Rotate.ps1"     # Get-WallpaperFiles
@@ -20,14 +28,17 @@ function Find-WsFile([string]$Name, [string]$RepoPath) {
 # The cells of each Markdown table row in $Text, without the header and separator rows.
 # ponytail: assumes one table per file and no "|" inside cells, which holds for docs/*.md.
 function Get-WsMarkdownRows([string]$Text) {
-    $Text -split "`r?`n" | Where-Object { $_ -match '^\|.*\|\s*$' } | Select-Object -Skip 2 |
+    if ($Text.Length -gt 256KB) { return }
+    $Text -split "`r?`n" | Where-Object { $_.Length -le 4096 -and $_ -match '^\|.*\|\s*$' } | Select-Object -Skip 2 -First 256 |
         ForEach-Object { ,@($_.Trim().Trim('|').Split('|') | ForEach-Object { $_.Trim() }) }
 }
 
 # The "- " bullets under "## $Heading", without bold and code marks.
 function Get-WsMarkdownBullets([string]$Text, [string]$Heading) {
+    if ($Text.Length -gt 256KB) { return }
     $inSection = $false
     foreach ($line in $Text -split "`r?`n") {
+        if ($line.Length -gt 4096) { continue }
         if ($line -match '^##\s') { $inSection = $line -match "^##\s+$([regex]::Escape($Heading))\s*$"; continue }
         if ($inSection -and $line -match '^\s*-\s+(.+)$') { $Matches[1] -replace '\*\*|`', '' }
     }
@@ -35,7 +46,47 @@ function Get-WsMarkdownBullets([string]$Text, [string]$Heading) {
 
 # The first [text](http...) link in $Cell, or $null.
 function Get-WsMarkdownLink([string]$Cell) {
-    if ($Cell -match '\[([^\]]+)\]\((https?://[^)\s]+)\)') { [pscustomobject]@{ Text = $Matches[1]; Url = $Matches[2] } }
+    if ($Cell.Length -le 4096 -and $Cell -match '\A\[([^\[\]]+)\]\((https?://[^)\s]+)\)\z') {
+        if (Test-WsWebUrl $Matches[2]) { [pscustomobject]@{ Text = $Matches[1]; Url = $Matches[2] } }
+    }
+}
+
+function Test-WsWebUrl([string]$Url) {
+    $uri = $null
+    $Url -match '\Ahttps?://[^\s\\"<>]+\z' -and [Uri]::TryCreate($Url, 'Absolute', [ref]$uri) -and
+        $uri.IsWellFormedOriginalString() -and $uri.Host -and -not $uri.UserInfo
+}
+
+function Open-WsWebPage([string]$Url) {
+    if (Test-WsWebUrl $Url) { Start-Process -FilePath $Url }
+}
+
+function Read-WsPage([string]$Path) {
+    if (-not $Path) { return }
+    $path = [IO.Path]::GetFullPath($Path)
+    if ((Test-WsLocalPath $path) -and [IO.FileInfo]::new($path).Length -le 256KB) {
+        Get-Content -LiteralPath $path -Raw -Encoding UTF8 -ErrorAction SilentlyContinue
+    }
+}
+
+function Get-WsPreviewUri([string]$Path) {
+    if (-not (Test-WsLocalPath $Path) -or -not [IO.File]::Exists($Path)) { throw 'Local preview unavailable' }
+    $uri = [Uri]::new($Path, [UriKind]::Absolute)
+    if (-not $uri.IsFile -or $uri.IsUnc -or $uri.LocalPath -cne $Path) { throw 'Invalid local preview URI' }
+    $uri
+}
+
+function Start-WsPowerShell([string]$Script, [string[]]$Arguments) {
+    $line = "-NoProfile -ExecutionPolicy Bypass -File `"$Script`""
+    foreach ($a in $Arguments) {
+        if ($a -in '-File','-Destination','-ShowDone','-LivelyOnly') { $line += " $a" }
+        elseif ((Test-WsLocalPath $a -AllowMissing) -and -not $a.EndsWith('\')) { $line += " `"$a`"" }
+        else { throw 'Invalid WindowSeat argument' }
+    }
+    $psi = [Diagnostics.ProcessStartInfo]::new($WsPowerShell, $line)
+    $psi.UseShellExecute = $false
+    $psi.CreateNoWindow = $true
+    [Diagnostics.Process]::Start($psi)
 }
 
 if ($MyInvocation.InvocationName -eq '.') { return }
@@ -45,16 +96,22 @@ $mutex = New-Object System.Threading.Mutex($false, 'Local\WindowseatApp')
 try { $owned = $mutex.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $owned = $true }
 if (-not $owned) { exit 0 }
 
-Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms
+foreach ($assembly in 'PresentationFramework','PresentationCore','WindowsBase') {
+    [void][Reflection.Assembly]::Load("$assembly, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35")
+}
+[void][Reflection.Assembly]::Load('System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089')
 
 # MSIX (Store) build: App.ps1 runs from the package every launch, so sync %LOCALAPPDATA%\Programs\Windowseat before anything
 # else (once per process, not once per window rebuild). Package identity is dropped by the time PowerShell starts (Task 11),
 # so detection is by path, not by the running process. A copy outside the package (Inno/winget) finds no matching package
 # here and skips this entirely.
-$script:WsPackage = Get-WsPackage
+try { $script:WsPackage = Get-WsPackage } catch {
+    $script:WsPackage = $null
+    Write-Log 'App: package lookup unavailable; skipped sync'
+}
 if (Test-WsRunningFromPackage $PSScriptRoot $script:WsPackage) {
     Write-Log "App: running from the MSIX package ($($script:WsPackage.PackageFamilyName) $($script:WsPackage.Version)); syncing program files"
-    $sync = Start-Process -FilePath 'powershell.exe' -Wait -PassThru -WindowStyle Hidden `
+    $sync = Start-Process -FilePath $WsPowerShell -Wait -PassThru -WindowStyle Hidden `
         -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSScriptRoot\Install.ps1`"", '-FromPackage'
     Write-Log "App: package sync exited with code $($sync.ExitCode)"
 }
@@ -425,7 +482,7 @@ $xaml = @'
         <TextBlock Style="{StaticResource SubHeading}" Text="@@modeGroupTitle@@"/>
         <StackPanel x:Name="WelcomeModes"/>
         <StackPanel x:Name="WelcomeStarterBox" Margin="0,24,0,0">
-          <CheckBox x:Name="WelcomeStarter" IsChecked="True">
+          <CheckBox x:Name="WelcomeStarter" IsChecked="False">
             <TextBlock x:Name="WelcomeStarterText" TextWrapping="Wrap" FontWeight="SemiBold"/>
           </CheckBox>
           <TextBlock Style="{StaticResource Note}" Text="@@welcomeStarterNote@@" Margin="22,2,0,0"/>
@@ -475,7 +532,12 @@ if ($script:WsDark) {
     $script:WsRuleColor = '#33363D'
 }
 
-$xaml = [regex]::Replace($xaml, '@@(\w+)@@', { param($m) [Security.SecurityElement]::Escape((Get-Text $m.Groups[1].Value)) })
+$xaml = [regex]::Replace($xaml, '@@(\w+)@@', {
+    param($m)
+    $text = [Security.SecurityElement]::Escape((Get-Text $m.Groups[1].Value))
+    if ($text.StartsWith('{')) { $text = '{}' + $text }
+    $text
+})
 $window = [Windows.Markup.XamlReader]::Parse($xaml)
 if ($script:WsGeometry) {
     $g = $script:WsGeometry
@@ -495,7 +557,7 @@ $window.Dispatcher.Add_UnhandledException({
 # Links open in the browser only when clicked, and only web addresses.
 $window.AddHandler([Windows.Documents.Hyperlink]::RequestNavigateEvent, [Windows.Navigation.RequestNavigateEventHandler]{
     param($s, $e)
-    if ('http', 'https' -contains $e.Uri.Scheme) { Start-Process $e.Uri.AbsoluteUri }
+    if ($e.Uri.IsAbsoluteUri) { Open-WsWebPage $e.Uri.AbsoluteUri }
     $e.Handled = $true
 })
 
@@ -512,26 +574,14 @@ if ($ico) {
 
 # Native title bar colours via src\WsCaption.dll (built at release time; no Add-Type at runtime).
 function Set-WsWindowCaptionTheme([IntPtr]$Handle, [bool]$Dark) {
-    $dll = Find-WsFile 'WsCaption.dll' (Join-Path $PSScriptRoot 'WsCaption.dll')
-    if (-not $dll) { return }
+    $dll = Join-Path $PSScriptRoot 'WsCaption.dll'
+    if (-not (Test-WsLocalPath $dll)) { return }
     try {
         $m = [Reflection.Assembly]::LoadFrom($dll).GetType('Windowseat.WsCaption').GetMethod('Apply')
         [void]$m.Invoke($null, @($Handle, $Dark))
     } catch {
         Write-Log "App: caption theme: $($_.Exception.Message)"
     }
-}
-
-# Runs one of our scripts in a separate process with no window, so this window stays responsive. Always -File, never
-# -EncodedCommand: antivirus programs (Bitdefender, verified) kill hidden PowerShell with encoded commands.
-# Arguments named like -Name pass as they are; every other one is quoted. Paths can't contain '"', so quoting is safe.
-function Start-WsPowerShell([string]$Script, [string[]]$Arguments) {
-    $line = "-NoProfile -ExecutionPolicy Bypass -File `"$Script`""
-    foreach ($a in $Arguments) { $line += if ($a -match '^-\w+$') { " $a" } else { " `"$a`"" } }
-    $psi = New-Object Diagnostics.ProcessStartInfo 'powershell.exe', $line
-    $psi.UseShellExecute = $false
-    $psi.CreateNoWindow = $true
-    [Diagnostics.Process]::Start($psi)
 }
 
 # Calls $OnExit with the exit code once $Process ends, without blocking the window.
@@ -574,7 +624,7 @@ function New-WsModeRadios($Panel) {
     $radios = [ordered]@{}
     foreach ($m in 'unlock', 'daily', 'hours', 'signin', 'manual') {
         $radio = New-Object Windows.Controls.RadioButton
-        $key = "mode$([char]::ToUpper($m[0]) + $m.Substring(1))"
+        $key = "mode$([char]::ToUpperInvariant($m[0]) + $m.Substring(1))"
         $title = New-WsText (Get-Text $key)
         if ($m -in 'unlock', 'signin', 'manual') {
             $stack = New-Object Windows.Controls.StackPanel
@@ -622,9 +672,7 @@ function Show-WsPreview {
     $ui.PreviewNote.Text = if ($item) { '' } else { Get-Text 'previewNone' }
     if (-not $item) { return }
     try {
-        $uri = New-Object Uri $item.Tag
-        # ponytail: a file name that doesn't survive as a URI (for example one with "#") gets no preview; it can still be set.
-        if ($uri.LocalPath -ne $item.Tag) { throw "Not a usable URI: $($item.Tag)" }
+        $uri = Get-WsPreviewUri $item.Tag
         if ($WsVideoExtensions -contains [IO.Path]::GetExtension($item.Tag)) {
             $ui.Player.Source = $uri
             $ui.Player.Play()
@@ -650,7 +698,7 @@ function Update-WsButtons {
 
 function Get-WsListKey {
     $folder = $script:WsConfig.wallpaperFolder
-    $found = if (Test-Path -LiteralPath $folder -PathType Container) { Get-WallpaperFiles $folder }
+    $found = Get-WallpaperFiles $folder
     "$folder|$(@($found) -join '|')"
 }
 
@@ -664,7 +712,7 @@ $script:WsThumbBusy = $false
 function Set-WsThumbFile($image, [string]$file) {
     $bitmap = New-Object Windows.Media.Imaging.BitmapImage
     $bitmap.BeginInit()
-    $bitmap.UriSource = New-Object Uri $file
+    $bitmap.UriSource = Get-WsPreviewUri $file
     $bitmap.CacheOption = 'OnLoad'
     $bitmap.EndInit()
     $image.Source = $bitmap
@@ -675,7 +723,7 @@ function Add-WsThumbnail($image, [string]$path) {
         if ($WsVideoExtensions -notcontains [IO.Path]::GetExtension($path)) {
             $bitmap = New-Object Windows.Media.Imaging.BitmapImage
             $bitmap.BeginInit()
-            $bitmap.UriSource = New-Object Uri $path
+            $bitmap.UriSource = Get-WsPreviewUri $path
             $bitmap.CacheOption = 'OnLoad'
             $bitmap.DecodePixelWidth = 160
             $bitmap.EndInit()
@@ -686,7 +734,8 @@ function Add-WsThumbnail($image, [string]$path) {
         $bytes = [Text.Encoding]::UTF8.GetBytes("$path|$($info.Length)|$($info.LastWriteTimeUtc.Ticks)")
         $hash = -join ([Security.Cryptography.SHA1]::Create().ComputeHash($bytes) | ForEach-Object { $_.ToString('x2') })
         $cache = Join-Path $WsThumbDir "$hash.png"
-        if (Test-Path -LiteralPath $cache) { Set-WsThumbFile $image $cache; return }
+        if (-not (Test-WsLocalPath $cache -AllowMissing)) { return }
+        if ([IO.File]::Exists($cache)) { Set-WsThumbFile $image $cache; return }
         $script:WsThumbQueue.Enqueue(@($image, $path, $cache))
         Start-WsNextThumb
     } catch { Write-Log "App: no thumbnail: $($_.Exception.Message)" }
@@ -731,8 +780,9 @@ function Start-WsNextThumb {
                     $target.Render($visual)
                     $encoder = New-Object Windows.Media.Imaging.PngBitmapEncoder
                     $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($target))
-                    [void](New-Item -ItemType Directory -Force -Path $WsThumbDir)
-                    $stream = [IO.File]::Create($script:WsThumbJob[2])
+                    if (-not (Test-WsLocalPath $WsThumbDir -AllowMissing)) { throw 'Unavailable thumbnail folder' }
+                    [void][IO.Directory]::CreateDirectory($WsThumbDir)
+                    $stream = [IO.File]::Open($script:WsThumbJob[2], 'CreateNew', 'Write', 'None')
                     try { $encoder.Save($stream) } finally { $stream.Dispose() }
                     Set-WsThumbFile $script:WsThumbJob[0] $script:WsThumbJob[2]
                 } catch { Write-Log "App: no thumbnail: $($_.Exception.Message)" }
@@ -740,7 +790,7 @@ function Start-WsNextThumb {
             })
             $timer.Start()
         })
-        $player.Open((New-Object Uri $script:WsThumbJob[1]))
+        $player.Open((Get-WsPreviewUri $script:WsThumbJob[1]))
     } catch {
         Write-Log "App: no thumbnail: $($_.Exception.Message)"
         Complete-WsThumb
@@ -751,7 +801,7 @@ function Update-WsWallpaperList {
     $folder = $script:WsConfig.wallpaperFolder
     $selected = if ($ui.WallList.SelectedItem) { $ui.WallList.SelectedItem.Tag }
     $found = @()
-    if (Test-Path -LiteralPath $folder -PathType Container) {
+    if ((Test-WsWallpaperFolder $folder) -and [IO.Directory]::Exists($folder)) {
         $found = Get-WallpaperFiles $folder   # always an array; @() around it would wrap an empty one into one item
         $ui.FolderCount.Text = if ($found.Count -eq 1) { Get-Text 'folderCountOne' } else { Get-Text 'folderCount' $found.Count }
     } else { $ui.FolderCount.Text = Get-Text 'folderMissing' }
@@ -836,6 +886,7 @@ $ui.SetNow.Add_Click({ Invoke-WsRotation $ui.WallList.SelectedItem.Tag })
 $ui.ChangeNow.Add_Click({ Invoke-WsRotation })
 $ui.EmptyFindMore.Add_Click({ $ui.Nav.SelectedIndex = 2 })
 $ui.OpenFolder.Add_Click({
+    if (-not (Test-WsWallpaperFolder $script:WsConfig.wallpaperFolder)) { return }
     [void][IO.Directory]::CreateDirectory($script:WsConfig.wallpaperFolder)
     Start-Process -FilePath $script:WsConfig.wallpaperFolder
 })
@@ -843,12 +894,16 @@ $ui.ChooseFolder.Add_Click({
     $dialog = New-Object Windows.Forms.FolderBrowserDialog
     $dialog.Description = Get-Text 'chooseFolderDescription'
     $dialog.ShowNewFolderButton = $true
-    if (Test-Path -LiteralPath $script:WsConfig.wallpaperFolder) { $dialog.SelectedPath = $script:WsConfig.wallpaperFolder }
+    if (Test-WsLocalPath $script:WsConfig.wallpaperFolder) { $dialog.SelectedPath = $script:WsConfig.wallpaperFolder }
     # A WinForms dialog needs a WinForms owner to stay in front of this window.
     $owner = New-Object Windows.Forms.NativeWindow
     $owner.AssignHandle((New-Object Windows.Interop.WindowInteropHelper $window).Handle)
     try { $chosen = $dialog.ShowDialog($owner) -eq 'OK' } finally { $owner.ReleaseHandle() }
     if (-not $chosen) { return }
+    if (-not (Test-WsWallpaperFolder $dialog.SelectedPath)) {
+        $ui.WallStatus.Text = Get-Text 'chooseLocalFolder'
+        return
+    }
     $config = Get-Config
     $config.wallpaperFolder = $dialog.SelectedPath
     Save-Config $config
@@ -949,13 +1004,12 @@ function Add-WsOnlineButton($Panel, [string]$DocName) {
     $button.Content = Get-Text 'findMoreOnline'
     $button.HorizontalAlignment = 'Left'
     $button.Tag = "$WsGithubPage/blob/main/docs/$DocName"
-    $button.Add_Click({ param($s) Start-Process $s.Tag })
+    $button.Add_Click({ param($s) Open-WsWebPage $s.Tag })
     [void]$Panel.Children.Add($button)
 }
 
-$sitesDoc = Find-WsFile 'wallpaper-sites.md' 'docs\wallpaper-sites.md'
-if ($sitesDoc) {
-    $markdown = Get-Content -LiteralPath $sitesDoc -Raw -Encoding UTF8
+$markdown = Read-WsPage (Find-WsFile 'wallpaper-sites.md' 'docs\wallpaper-sites.md')
+if ($markdown) {
     $intro = New-WsText (Get-Text 'findMoreSitesIntro')
     $intro.Margin = '0,0,0,16'
     [void]$ui.SitesPanel.Children.Add($intro)
@@ -992,7 +1046,7 @@ if ($sitesDoc) {
     }
 } else { Add-WsOnlineButton $ui.SitesPanel 'wallpaper-sites.md' }
 
-$recsDoc = Find-WsFile 'my-recommendations.md' 'docs\my-recommendations.md'
+$recsDoc = Read-WsPage (Find-WsFile 'my-recommendations.md' 'docs\my-recommendations.md')
 if ($recsDoc) {
     $intro = New-WsText (Get-Text 'findMoreRecsIntro')
     $intro.Margin = '0,0,0,16'
@@ -1025,7 +1079,7 @@ if ($recsDoc) {
     $listPanel = New-Object Windows.Controls.StackPanel
     [void]$ui.RecsPanel.Children.Add($listPanel)
 
-    foreach ($row in @(Get-WsMarkdownRows (Get-Content -LiteralPath $recsDoc -Raw -Encoding UTF8))) {
+    foreach ($row in @(Get-WsMarkdownRows $recsDoc)) {
         $link = if ($row.Count -gt 1) { Get-WsMarkdownLink $row[1] }
         if (-not $link) { continue }
         $card = New-Object Windows.Controls.Border
@@ -1040,7 +1094,7 @@ if ($recsDoc) {
         $card.Tag = @{ Url = $link.Url; Site = $link.Text; Hover = $hoverColor; Normal = $cardColor }
         $card.Add_MouseEnter({ param($s) $s.Background = $s.Tag.Hover })
         $card.Add_MouseLeave({ param($s) $s.Background = $s.Tag.Normal })
-        $card.Add_MouseLeftButtonUp({ param($s) Start-Process $s.Tag.Url })
+        $card.Add_MouseLeftButtonUp({ param($s) Open-WsWebPage $s.Tag.Url })
         $line = New-Object Windows.Controls.DockPanel
         $open = New-Object Windows.Controls.Button
         $open.Content = (Get-Text 'findMoreOpen') + ' ↗'
@@ -1119,16 +1173,16 @@ $ui.LicenseBox.Text = (@('NOTICE', 'LICENSE') | ForEach-Object { Find-WsFile $_ 
 
 function Update-WsStarterCredits {
     $credits = Join-Path $script:WsConfig.wallpaperFolder 'Starter pack\credits.txt'
-    $found = Test-Path -LiteralPath $credits -PathType Leaf
+    $found = Read-WsPage $credits
     $ui.StarterCredits.Visibility = if ($found) { 'Visible' } else { 'Collapsed' }
-    if ($found) { $ui.StarterCreditsBox.Text = (Get-Content -LiteralPath $credits -Raw -Encoding UTF8).Trim() }
+    if ($found) { $ui.StarterCreditsBox.Text = $found.Trim() }
 }
 
 $ui.OpenLog.Add_Click({
-    if (Test-Path -LiteralPath $WsLogPath) { Start-Process notepad.exe -ArgumentList "`"$WsLogPath`"" }
+    if (Test-WsLocalPath $WsLogPath) { Start-Process "$WsSystemDir\notepad.exe" -ArgumentList "`"$WsLogPath`"" }
     else { $ui.AboutStatus.Text = Get-Text 'noLogYet' }
 })
-$ui.BannerGetLively.Add_Click({ Start-Process $WsLivelyDownloadPage })
+$ui.BannerGetLively.Add_Click({ Open-WsWebPage $WsLivelyDownloadPage })
 
 # ---------- first-run welcome ----------
 
@@ -1156,9 +1210,9 @@ if ($script:WsReleaseMb -and -not (Test-StarterPackComplete $script:WsConfig.wal
 }
 if (-not (Find-LivelyInstall)) {
     $ui.WelcomeLively.Visibility = 'Visible'
-    if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue)) { $ui.WelcomeInstallLively.Visibility = 'Collapsed' }
+    if (-not [IO.File]::Exists($WsWinget)) { $ui.WelcomeInstallLively.Visibility = 'Collapsed' }
 }
-$ui.WelcomeGetLively.Add_Click({ Start-Process $WsLivelyDownloadPage })
+$ui.WelcomeGetLively.Add_Click({ Open-WsWebPage $WsLivelyDownloadPage })
 $ui.WelcomeInstallLively.Add_Click({
     $ui.WelcomeInstallLively.IsEnabled = $false
     $ui.WelcomeStart.IsEnabled = $false

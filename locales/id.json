@@ -38,6 +38,7 @@
   "openFolderButton": "Buka folder wallpaper saya",
   "chooseFolderButton": "Pilih folder lain...",
   "chooseFolderDescription": "Pilih folder berisi video dan gambar wallpaper Anda",
+  "chooseLocalFolder": "Pilih folder lokal di PC ini. Folder jaringan dan tautan folder tidak didukung.",
   "languageGroupTitle": "Bahasa",
   "languageAuto": "Otomatis (bahasa Windows)",
   "themeGroupTitle": "Tampilan",

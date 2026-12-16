@@ -38,6 +38,7 @@
   "openFolderButton": "Meinen Hintergrund-Ordner öffnen",
   "chooseFolderButton": "Anderen Ordner wählen...",
   "chooseFolderDescription": "Wählen Sie einen Ordner mit Ihren Hintergrund-Videos und -Bildern",
+  "chooseLocalFolder": "Wählen Sie einen lokalen Ordner auf diesem PC. Netzwerkordner und Ordnerverknüpfungen werden nicht unterstützt.",
   "languageGroupTitle": "Sprache",
   "languageAuto": "Automatisch (Windows-Sprache)",
   "themeGroupTitle": "Darstellung",

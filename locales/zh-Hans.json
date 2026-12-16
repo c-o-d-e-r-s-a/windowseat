@@ -38,6 +38,7 @@
   "openFolderButton": "打开我的壁纸文件夹",
   "chooseFolderButton": "选择其他文件夹...",
   "chooseFolderDescription": "请选择包含壁纸视频和图片的文件夹",
+  "chooseLocalFolder": "请选择这台电脑上的本地文件夹。不支持网络文件夹和文件夹链接。",
   "languageGroupTitle": "语言",
   "languageAuto": "自动（Windows 语言）",
   "themeGroupTitle": "外观",

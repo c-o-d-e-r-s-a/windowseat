@@ -38,6 +38,7 @@
   "openFolderButton": "Ouvrir mon dossier de fonds d'écran",
   "chooseFolderButton": "Choisir un autre dossier...",
   "chooseFolderDescription": "Choisissez un dossier contenant vos vidéos et images de fond d'écran",
+  "chooseLocalFolder": "Choisissez un dossier local sur ce PC. Les dossiers réseau et les liens vers des dossiers ne sont pas pris en charge.",
   "languageGroupTitle": "Langue",
   "languageAuto": "Automatique (langue de Windows)",
   "themeGroupTitle": "Apparence",

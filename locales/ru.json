@@ -38,6 +38,7 @@
   "openFolderButton": "Открыть мою папку с обоями",
   "chooseFolderButton": "Выбрать другую папку...",
   "chooseFolderDescription": "Выберите папку с вашими видео и картинками для обоев",
+  "chooseLocalFolder": "Выберите локальную папку на этом компьютере. Сетевые папки и ссылки на папки не поддерживаются.",
   "languageGroupTitle": "Язык",
   "languageAuto": "Автоматически (язык Windows)",
   "themeGroupTitle": "Оформление",

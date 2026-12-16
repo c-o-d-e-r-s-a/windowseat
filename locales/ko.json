@@ -38,6 +38,7 @@
   "openFolderButton": "내 배경화면 폴더 열기",
   "chooseFolderButton": "다른 폴더 선택...",
   "chooseFolderDescription": "배경화면 동영상과 사진이 있는 폴더를 선택하세요",
+  "chooseLocalFolder": "이 PC의 로컬 폴더를 선택하세요. 네트워크 폴더와 폴더 링크는 지원되지 않습니다.",
   "languageGroupTitle": "언어",
   "languageAuto": "자동 (Windows 언어)",
   "themeGroupTitle": "모양",

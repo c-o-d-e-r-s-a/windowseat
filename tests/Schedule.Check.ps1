@@ -7,7 +7,8 @@ foreach ($mode in 'unlock', 'daily', 'hours', 'signin', 'manual') {
     [xml]$xml = $xmlText
 
     Assert ($xml.Task.RegistrationInfo.URI -eq '\Windowseat') "$mode : task name"
-    Assert ($xml.Task.Actions.Exec.Command -eq 'conhost.exe') "$mode : action runs conhost"
+    Assert ($xml.Task.Actions.Exec.Command -eq "$([Environment]::SystemDirectory)\conhost.exe") "$mode : action runs system conhost"
+    Assert ($xml.Task.Actions.Exec.Arguments.StartsWith("--headless `"$([Environment]::SystemDirectory)\WindowsPowerShell\v1.0\powershell.exe`" ")) "$mode : full PowerShell path"
     Assert ($xml.Task.Actions.Exec.Arguments -like '*--headless*powershell.exe*-File*"C:\Fake Install Dir\Rotate.ps1"*-Auto*') "$mode : action targets Rotate.ps1 -Auto in the install dir"
     Assert ($xml.Task.Principals.Principal.LogonType -eq 'InteractiveToken') "$mode : interactive token"
     Assert ($xml.Task.Principals.Principal.RunLevel -eq 'LeastPrivilege') "$mode : least privilege"

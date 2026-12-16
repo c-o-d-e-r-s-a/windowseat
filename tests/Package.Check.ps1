@@ -1,4 +1,22 @@
-. "$PSScriptRoot\..\src\Common.ps1"
+﻿. "$PSScriptRoot\..\src\Common.ps1"
+
+Assert (Test-WsPackageRecord ([pscustomobject]@{ packageFamilyName = $WsPackageFamily; version = '1.2.3.0' })) 'matching Store identity and version'
+Assert (-not (Test-WsPackageRecord $null)) 'no record is not a Store install'
+Assert (-not (Test-WsPackageRecord ([pscustomobject]@{ packageFamilyName = 'other'; version = '1.2.3.0' }))) 'other family is ignored'
+function Get-AppxPackage { $script:foundPackages }
+$script:foundPackages = @()
+Assert ($null -eq (Get-WsPackage)) 'successful empty package query'
+$one = [pscustomobject]@{ PackageFamilyName = $WsPackageFamily; InstallLocation = $env:TEMP }
+$script:foundPackages = @($one)
+Assert ((Get-WsPackage) -eq $one) 'one matching installed package'
+$script:foundPackages = @($one,$one)
+$failedQuery = $false
+try { Get-WsPackage } catch { $failedQuery = $true }
+Assert $failedQuery 'ambiguous package query stops package changes'
+function Get-AppxPackage { throw 'query unavailable' }
+$failedQuery = $false
+try { Get-WsPackage } catch { $failedQuery = $true }
+Assert $failedQuery 'failed package query is not an empty result'
 
 # Test-WsPackageRemoved / Test-WsPackageUpdated take a fake Get-AppxPackage result, never calling Get-AppxPackage itself.
 Assert (Test-WsPackageRemoved $null) 'no package means removed'

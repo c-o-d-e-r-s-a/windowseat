@@ -54,6 +54,7 @@
   "openFolderButton": "Open my wallpapers folder",
   "chooseFolderButton": "Choose another folder...",
   "chooseFolderDescription": "Choose a folder with your wallpaper videos and pictures",
+  "chooseLocalFolder": "Choose a local folder on this PC. Network folders and folder links are not supported.",
   "languageGroupTitle": "Language",
   "languageAuto": "Automatic (Windows language)",
   "themeGroupTitle": "Appearance",

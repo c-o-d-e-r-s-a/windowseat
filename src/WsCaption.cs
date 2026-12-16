@@ -13,6 +13,7 @@ namespace Windowseat
         const int DWMWA_TEXT_COLOR = 36;
         const int DWMWA_COLOR_DEFAULT = unchecked((int)0xFFFFFFFF);
 
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [DllImport("dwmapi.dll")]
         static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
 

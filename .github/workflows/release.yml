@@ -6,15 +6,28 @@ on:
   push:
     tags: ['v*']
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
   build:
+    permissions:
+      contents: write # gh release create
     runs-on: windows-latest
     steps:
+      - name: Validate release tag
+        shell: powershell
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ($env:TAG -cnotmatch '\Av([0-9]{1,5}\.[0-9]{1,5}\.[0-9]{1,5})(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?\z') { throw 'Expected v1.2.3 or v1.2.3-test' }
+          foreach ($part in $Matches[1].Split('.')) {
+            if ([int]$part -gt 65535) { throw 'MSIX version component exceeds 65535' }
+          }
+
       # actions/checkout v7.0.1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
 
       - name: Build caption helper
         shell: powershell
@@ -38,12 +51,11 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          $version = $env:TAG.TrimStart('v')
-          if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$') { throw "Tag '$env:TAG' is not like v1.2.3" }
+          $version = $env:TAG.Substring(1)
           & "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" installer\windowseat.iss
           if ($LASTEXITCODE -ne 0) { throw 'ISCC failed' }
           # "hash *name" is the format sha256sum reads; Get-FileHash prints upper case, so lower it.
-          $hash = (Get-FileHash -Algorithm SHA256 dist\Windowseat-Setup.exe).Hash.ToLower()
+          $hash = (Get-FileHash -Algorithm SHA256 dist\Windowseat-Setup.exe).Hash.ToLowerInvariant()
           [IO.File]::WriteAllText("$PWD\dist\SHA256SUMS.txt", "$hash *Windowseat-Setup.exe`n")
 
       # Microsoft.Windows.SDK.BuildTools (NuGet), pinned to a specific version and checked against a pinned SHA256, like
@@ -54,10 +66,11 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          $version = $env:TAG.TrimStart('v')
+          $version = $env:TAG.Substring(1)
           $msixVersion = ($version -split '-')[0] + '.0'   # Appx needs exactly 4 numeric parts; Store requires revision 0
 
-          $nupkg = Join-Path $env:RUNNER_TEMP 'sdkbuildtools.nupkg'
+          # Windows PowerShell Expand-Archive requires a .zip extension.
+          $nupkg = Join-Path $env:RUNNER_TEMP 'sdkbuildtools.zip'
           Invoke-WebRequest -UseBasicParsing -Uri 'https://api.nuget.org/v3-flatcontainer/microsoft.windows.sdk.buildtools/10.0.28000.2957/microsoft.windows.sdk.buildtools.10.0.28000.2957.nupkg' -OutFile $nupkg
           if ((Get-FileHash -Algorithm SHA256 $nupkg).Hash -ne 'B7163FC6F636172726D0985963E4F7F11C41AFE1C7FDFE78F8051877360ED696') { throw 'SDK BuildTools hash mismatch' }
           $sdkDir = Join-Path $env:RUNNER_TEMP 'sdkbuildtools'
@@ -84,7 +97,7 @@ jobs:
           [void](New-Item -ItemType Directory -Force -Path dist)
           & $makeappx pack /o /d $stage /p dist\Windowseat.msix
           if ($LASTEXITCODE -ne 0) { throw 'makeappx failed' }
-          $hash = (Get-FileHash -Algorithm SHA256 dist\Windowseat.msix).Hash.ToLower()
+          $hash = (Get-FileHash -Algorithm SHA256 dist\Windowseat.msix).Hash.ToLowerInvariant()
           Add-Content -LiteralPath "$PWD\dist\SHA256SUMS.txt" -Value "$hash *Windowseat.msix" -Encoding UTF8
 
       - name: Create release

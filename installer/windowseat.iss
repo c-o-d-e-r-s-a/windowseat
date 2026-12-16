@@ -75,15 +75,15 @@ Source: "..\NOTICE"; DestDir: "{app}"; Flags: ignoreversion
 
 ; Finish page checkbox (ticked by default); skipped for silent installs, so winget never opens the app.
 [Run]
-Filename: "{sys}\conhost.exe"; Parameters: "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File ""{app}\App.ps1"""; Description: "{cm:LaunchProgram,WindowSeat}"; WorkingDir: "{sys}"; Flags: nowait postinstall skipifsilent
+Filename: "{sys}\conhost.exe"; Parameters: "--headless ""{sys}\WindowsPowerShell\v1.0\powershell.exe"" -NoProfile -ExecutionPolicy Bypass -File ""{app}\App.ps1"""; Description: "{cm:LaunchProgram,WindowSeat}"; WorkingDir: "{sys}"; Flags: nowait postinstall skipifsilent
 
-; Uninstall.ps1 removes the task, shortcuts, config, state and log, and also deletes {app}. Inno's uninstaller runs from a
-; temporary copy of itself, so that is safe; [UninstallDelete] only covers a failed script.
+; Inno tracks the installed files. Never recursively remove a folder that may contain other files.
 [UninstallRun]
 Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\Uninstall.ps1"" -Silent"; WorkingDir: "{sys}"; Flags: runhidden waituntilterminated; RunOnceId: "WindowSeatUninstall"
 
 [UninstallDelete]
-Type: filesandordirs; Name: "{app}"
+Type: files; Name: "{app}\VERSION"
+Type: dirifempty; Name: "{app}"
 
 [Code]
 procedure CurStepChanged(CurStep: TSetupStep);

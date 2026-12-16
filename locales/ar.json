@@ -38,6 +38,7 @@
   "openFolderButton": "فتح مجلد خلفياتي",
   "chooseFolderButton": "اختيار مجلد آخر...",
   "chooseFolderDescription": "اختر مجلدًا يحتوي على فيديوهات وصور الخلفيات",
+  "chooseLocalFolder": "اختر مجلدًا محليًا على هذا الكمبيوتر. مجلدات الشبكة وروابط المجلدات غير مدعومة.",
   "languageGroupTitle": "اللغة",
   "languageAuto": "تلقائي (لغة Windows)",
   "themeGroupTitle": "المظهر",

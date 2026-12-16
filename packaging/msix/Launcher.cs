@@ -13,8 +13,9 @@ static class Launcher
         string root = Path.GetDirectoryName(typeof(Launcher).Assembly.Location);
         string system = Environment.GetFolderPath(Environment.SpecialFolder.System);
         string script = Path.Combine(root, @"src\App.ps1");
+        string powershell = Path.Combine(system, @"WindowsPowerShell\v1.0\powershell.exe");
         ProcessStartInfo psi = new ProcessStartInfo(Path.Combine(system, "conhost.exe"),
-            "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"" + script + "\"");
+            "--headless \"" + powershell + "\" -NoProfile -ExecutionPolicy Bypass -File \"" + script + "\"");
         psi.UseShellExecute = false;
         // Every program the app starts inherits this; the package folder would be the worst choice (it changes per version).
         psi.WorkingDirectory = system;

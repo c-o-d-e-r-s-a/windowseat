@@ -38,6 +38,7 @@
   "openFolderButton": "壁紙フォルダーを開く",
   "chooseFolderButton": "別のフォルダーを選ぶ...",
   "chooseFolderDescription": "壁紙の動画や画像が入っているフォルダーを選んでください",
+  "chooseLocalFolder": "この PC 上のローカル フォルダーを選んでください。ネットワーク フォルダーやフォルダーへのリンクは使用できません。",
   "languageGroupTitle": "言語",
   "languageAuto": "自動 (Windows の言語)",
   "themeGroupTitle": "外観",

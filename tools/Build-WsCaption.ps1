@@ -1,4 +1,4 @@
-# Builds src\WsCaption.dll with the .NET Framework csc.exe (ships with Windows). Maintainer / CI only.
+﻿# Builds src\WsCaption.dll with the .NET Framework csc.exe (ships with Windows). Maintainer / CI only.
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $src = Join-Path $root 'src\WsCaption.cs'
