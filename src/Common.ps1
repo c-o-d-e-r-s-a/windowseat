@@ -156,6 +156,32 @@ function Show-WsMessage([string]$Text, [switch]$YesNo) {
     'OK', 'Yes' -contains [System.Windows.Forms.MessageBox]::Show($Text, (Get-Text 'appName'), $buttons, $icon)
 }
 
+# ---------- MSIX package (Store builds only; a copy outside the package has no package.json, so these never fire) ----------
+
+# Must match packaging\msix\AppxManifest.xml Identity/Name.
+$WsPackageName = 'SaadAgaria.WindowSeatLiveWallpapersAuto-Rotated'
+
+# The real lookup, wrapped so Install.ps1 and Rotate.ps1 share it. $null if the package isn't installed for this user.
+function Get-WsPackage { Get-AppxPackage -Name $WsPackageName -ErrorAction SilentlyContinue | Select-Object -First 1 }
+
+# True once the package Rotate.ps1's copy came from is no longer installed. $Package is Get-WsPackage's result, or a fake
+# pscustomobject in tests ($null means gone), so this stays pure and testable without Get-AppxPackage.
+function Test-WsPackageRemoved($Package) { -not $Package }
+
+# True when $Package (same shape) reports a newer version than package.json recorded ("1.2.3.4"-style Appx versions).
+function Test-WsPackageUpdated($Package, [string]$RecordedVersion) {
+    if (-not $Package) { return $false }
+    try { [version]"$($Package.Version)" -gt [version]$RecordedVersion } catch { $false }
+}
+
+# True when $ScriptRoot (an App.ps1/Install.ps1 $PSScriptRoot, i.e. "...\src") is the installed package's own copy, so the
+# script is running from the Store package rather than the stable %LOCALAPPDATA%\Programs\Windowseat copy.
+function Test-WsRunningFromPackage([string]$ScriptRoot, $Package) {
+    if (-not $Package -or -not $ScriptRoot -or -not $Package.InstallLocation) { return $false }
+    $packageSrc = (Join-Path $Package.InstallLocation 'src').TrimEnd('\')
+    ([IO.Path]::GetFullPath($ScriptRoot)).TrimEnd('\') -eq $packageSrc
+}
+
 # ---------- Lively: every interaction with Lively lives below this line ----------
 
 $WsLivelyView = Join-Path $env:LOCALAPPDATA 'Lively Wallpaper'

@@ -4,7 +4,8 @@ param(
     [string]$Mode,
     [switch]$Silent,
     [switch]$StarterPack,
-    [switch]$LivelyOnly   # the app's welcome screen: only install and start Lively; exit 1 if that failed
+    [switch]$LivelyOnly,  # the app's welcome screen: only install and start Lively; exit 1 if that failed
+    [switch]$FromPackage  # the MSIX build, run by App.ps1 on every launch: sync program files + package.json, nothing else
 )
 
 . "$PSScriptRoot\Common.ps1"
@@ -31,8 +32,27 @@ function Save-WsShortcut([string]$Path, [string]$Target, [string]$Arguments, [st
     $link.Save()
 }
 
+# Copies src/, locales/ and the other shipped files into $WsInstallDir. A no-op when already running from there (plain
+# Inno/winget upgrades). Shared by the normal install flow and -FromPackage (the MSIX build has no other way to run).
+function Copy-WsProgramFiles {
+    if ([IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\') -eq $WsInstallDir) { return }
+    [void][IO.Directory]::CreateDirectory("$WsInstallDir\locales")
+    Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1' | Copy-Item -Destination $WsInstallDir -Force
+    $captionDll = Join-Path $PSScriptRoot 'WsCaption.dll'
+    if (Test-Path -LiteralPath $captionDll) { Copy-Item -LiteralPath $captionDll -Destination $WsInstallDir -Force }
+    Get-ChildItem -LiteralPath "$PSScriptRoot\..\locales" -Filter '*.json' | Copy-Item -Destination "$WsInstallDir\locales" -Force
+    foreach ($ship in 'assets\windowseat.ico', 'packs\starter\release.json', 'packs\starter\pack.csv',
+                      'docs\wallpaper-sites.md', 'docs\my-recommendations.md', 'NOTICE', 'LICENSE', 'VERSION') {
+        $src = Join-Path $PSScriptRoot "..\$ship"
+        if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination $WsInstallDir -Force }
+    }
+    Remove-Item -LiteralPath "$WsInstallDir\Settings.ps1" -Force -ErrorAction SilentlyContinue   # replaced by App.ps1
+    Write-Log "Copied program files to $WsInstallDir"
+}
+
 # ponytail: "My wallpapers" points at the folder chosen at install time; the app must call this again when the folder changes.
-function Set-WsShortcuts([string]$WallpaperFolder) {
+# -NoAppShortcut: the MSIX build (-FromPackage below). The Store's Start entry is already WindowSeat, so skip that one shortcut.
+function Set-WsShortcuts([string]$WallpaperFolder, [switch]$NoAppShortcut) {
     # Paths are case-insensitive, so an older folder spelled "Windowseat" is renamed through a temporary name.
     $parent = Split-Path -Parent $WsStartMenuDir
     # Get-Item echoes the requested spelling; listing the parent returns the real one.
@@ -53,7 +73,7 @@ function Set-WsShortcuts([string]$WallpaperFolder) {
         @{ Name = 'shortcutSettings';     Target = $conhost; Arguments = "$ps `"$WsInstallDir\App.ps1`""; Icon = $ico }
         @{ Name = 'shortcutChangeNow';    Target = $conhost; Arguments = "$ps `"$WsInstallDir\Rotate.ps1`""; Hotkey = $ctrlAltW; Icon = $ico }
         @{ Name = 'shortcutMyWallpapers'; Target = $WallpaperFolder }
-    )) {
+    ) | Where-Object { -not ($NoAppShortcut -and $_.Name -eq 'shortcutSettings') }) {
         $name = (Get-Text $s.Name).Split([IO.Path]::GetInvalidFileNameChars()) -join ''
         # No working directory on purpose: every program the app starts (Notepad, a browser, Lively) inherits it, and
         # one left running in the install folder would stop Uninstall from removing that folder.
@@ -94,25 +114,35 @@ if ($LivelyOnly) {
     exit 0
 }
 
+# App.ps1 calls this on every launch when it detects it's running from the package (Test-WsRunningFromPackage): there is no
+# setup .exe or winget step for the Store, so this is the only place that keeps %LOCALAPPDATA%\Programs\Windowseat in sync
+# with whatever version the Store last installed. Schedule, Lively and the starter pack stay the app's normal welcome flow.
+if ($FromPackage) {
+    try {
+        Write-Log "----- Syncing program files from the MSIX package ($PSScriptRoot) -----"
+        Copy-WsProgramFiles
+        $pkg = Get-WsPackage
+        if ($pkg) {
+            Save-Json ([ordered]@{ packageFamilyName = $pkg.PackageFamilyName; version = $pkg.Version.ToString() }) (Join-Path $WsInstallDir 'package.json')
+            Write-Log "Wrote package.json: $($pkg.PackageFamilyName) $($pkg.Version)"
+        } else {
+            Write-Log 'FromPackage: Get-AppxPackage found no match for WsPackageName; package.json not written'
+        }
+        [void][IO.Directory]::CreateDirectory($WsDefaultWallpaperFolder)
+        # The Store's Start entry is already WindowSeat (the app); only the hotkey and the folder shortcut are ours to add.
+        Set-WsShortcuts (Get-Config).wallpaperFolder -NoAppShortcut
+        exit 0
+    } catch {
+        Write-Log "ERROR: FromPackage sync failed: $($_.Exception.Message)"
+        exit 1
+    }
+}
+
 $ErrorActionPreference = 'Stop'
 try {
     Write-Log "----- Install started (Mode=$Mode, Silent=$Silent, StarterPack=$StarterPack) from $PSScriptRoot -----"
 
-    # The setup .exe may run this script from the install dir itself; then there is nothing to copy.
-    if ([IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\') -ne $WsInstallDir) {
-        [void][IO.Directory]::CreateDirectory("$WsInstallDir\locales")
-        Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ps1' | Copy-Item -Destination $WsInstallDir -Force
-        $captionDll = Join-Path $PSScriptRoot 'WsCaption.dll'
-        if (Test-Path -LiteralPath $captionDll) { Copy-Item -LiteralPath $captionDll -Destination $WsInstallDir -Force }
-        Get-ChildItem -LiteralPath "$PSScriptRoot\..\locales" -Filter '*.json' | Copy-Item -Destination "$WsInstallDir\locales" -Force
-        foreach ($ship in 'assets\windowseat.ico', 'packs\starter\release.json', 'packs\starter\pack.csv',
-                          'docs\wallpaper-sites.md', 'docs\my-recommendations.md', 'NOTICE', 'LICENSE') {
-            $src = Join-Path $PSScriptRoot "..\$ship"
-            if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination $WsInstallDir -Force }
-        }
-        Remove-Item -LiteralPath "$WsInstallDir\Settings.ps1" -Force -ErrorAction SilentlyContinue   # replaced by App.ps1
-        Write-Log "Copied program files to $WsInstallDir"
-    }
+    Copy-WsProgramFiles
 
     $config = Get-Config
     if ($Mode) { $config.mode = $Mode }

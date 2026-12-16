@@ -6,7 +6,7 @@
 . "$PSScriptRoot\Schedule.ps1"   # Set-WindowseatSchedule
 . "$PSScriptRoot\Rotate.ps1"     # Get-WallpaperFiles
 . "$PSScriptRoot\Install.ps1"    # Set-WsShortcuts, Install-WsLively, Initialize-WsLively
-# Dot-sourcing those rebinds their parameter names in this scope, so never use $Auto, $File, $Mode, $IntervalHours, $Silent, $StarterPack or $LivelyOnly here.
+# Dot-sourcing those rebinds their parameter names in this scope, so never use $Auto, $File, $Mode, $IntervalHours, $Silent, $StarterPack, $LivelyOnly or $FromPackage here.
 
 $WsGithubPage = 'https://github.com/c-o-d-e-r-s-a/windowseat'
 $WsLivelyPage = 'https://www.rocksdanister.com/lively/'
@@ -47,6 +47,18 @@ try { $owned = $mutex.WaitOne(0) } catch [System.Threading.AbandonedMutexExcepti
 if (-not $owned) { exit 0 }
 
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Windows.Forms
+
+# MSIX (Store) build: App.ps1 runs from the package every launch, so sync %LOCALAPPDATA%\Programs\Windowseat before anything
+# else (once per process, not once per window rebuild). Package identity is dropped by the time PowerShell starts (Task 11),
+# so detection is by path, not by the running process. A copy outside the package (Inno/winget) finds no matching package
+# here and skips this entirely.
+$script:WsPackage = Get-WsPackage
+if (Test-WsRunningFromPackage $PSScriptRoot $script:WsPackage) {
+    Write-Log "App: running from the MSIX package ($($script:WsPackage.PackageFamilyName) $($script:WsPackage.Version)); syncing program files"
+    $sync = Start-Process -FilePath 'powershell.exe' -Wait -PassThru -WindowStyle Hidden `
+        -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSScriptRoot\Install.ps1`"", '-FromPackage'
+    Write-Log "App: package sync exited with code $($sync.ExitCode)"
+}
 
 $script:WsConfig = Get-Config
 $script:WsBusy = $false
@@ -816,7 +828,9 @@ $window.Add_StateChanged({
 })
 # Files added or removed in Explorer show up when the user comes back to the window.
 $window.Add_Activated({
-    if ($ui.MainView.Visibility -eq 'Visible' -and $ui.PageWallpapers.Visibility -eq 'Visible' -and (Get-WsListKey) -ne $script:WsListKey) { Update-WsWallpaperList }
+    if ($ui.MainView.Visibility -ne 'Visible') { return }
+    Update-WsLivelyBanner
+    if ($ui.PageWallpapers.Visibility -eq 'Visible' -and (Get-WsListKey) -ne $script:WsListKey) { Update-WsWallpaperList }
 })
 
 $ui.SetNow.Add_Click({ Invoke-WsRotation $ui.WallList.SelectedItem.Tag })
@@ -1157,6 +1171,7 @@ $ui.WelcomeInstallLively.Add_Click({
             $ui.WelcomeInstallLively.Visibility = 'Collapsed'
             $ui.WelcomeGetLively.Visibility = 'Collapsed'
             $ui.WelcomeLivelyStatus.Text = Get-Text 'welcomeLivelyDone'
+            Update-WsLivelyBanner
         } else {
             $ui.WelcomeInstallLively.IsEnabled = $true
             $ui.WelcomeLivelyStatus.Text = Get-Text 'welcomeLivelyFailed' (Get-Text 'livelyMissingButton')

@@ -93,6 +93,27 @@ try {
     $config = Get-Config
     $state = Get-State
 
+    # MSIX (Store) build only: package.json exists only once App.ps1 has run from the package at least once. Checked before
+    # the rotation-due gate below, so cleanup/refresh happens on every scheduled run, not just on days a rotation is due.
+    if ($Auto) {
+        $packageJsonPath = Join-Path $WsInstallDir 'package.json'
+        if (Test-Path -LiteralPath $packageJsonPath) {
+            $recorded = Read-Json $packageJsonPath
+            $pkg = Get-WsPackage
+            if (Test-WsPackageRemoved $pkg) {
+                Write-Log 'MSIX package is no longer installed; running Uninstall.ps1 -Silent'
+                & "$WsInstallDir\Uninstall.ps1" -Silent
+                exit 0
+            }
+            if ($recorded -and (Test-WsPackageUpdated $pkg $recorded.version)) {
+                Write-Log "MSIX package updated to $($pkg.Version) (was $($recorded.version)); refreshing program files"
+                # Must run Install.ps1 from the package's own copy: its Copy-WsProgramFiles no-ops when $PSScriptRoot is
+                # already $WsInstallDir, which it would be if run from here instead.
+                & (Join-Path $pkg.InstallLocation 'src\Install.ps1') -FromPackage
+            }
+        }
+    }
+
     if ($Auto -and -not (Test-RotationDue $config $state.lastRotation (Get-Date))) {
         Write-Log "Not time to rotate (mode=$($config.mode), paused=$($config.paused), last=$($state.lastRotation))"
         exit 0
