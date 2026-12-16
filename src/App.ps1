@@ -9,7 +9,6 @@
 # Dot-sourcing those rebinds their parameter names in this scope, so never use $Auto, $File, $Mode, $IntervalHours, $Silent, $StarterPack, $LivelyOnly or $FromPackage here.
 
 $WsGithubPage = 'https://github.com/c-o-d-e-r-s-a/windowseat'
-$WsLivelyPage = 'https://www.rocksdanister.com/lively/'
 $WsRtlLocales = 'ar', 'he', 'fa', 'ur'
 $WsVideoExtensions = '.mp4', '.webm', '.mkv', '.mov', '.avi', '.wmv'
 
@@ -1129,7 +1128,7 @@ $ui.OpenLog.Add_Click({
     if (Test-Path -LiteralPath $WsLogPath) { Start-Process notepad.exe -ArgumentList "`"$WsLogPath`"" }
     else { $ui.AboutStatus.Text = Get-Text 'noLogYet' }
 })
-$ui.BannerGetLively.Add_Click({ Start-Process $WsLivelyPage })
+$ui.BannerGetLively.Add_Click({ Start-Process $WsLivelyDownloadPage })
 
 # ---------- first-run welcome ----------
 
@@ -1159,7 +1158,7 @@ if (-not (Find-LivelyInstall)) {
     $ui.WelcomeLively.Visibility = 'Visible'
     if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue)) { $ui.WelcomeInstallLively.Visibility = 'Collapsed' }
 }
-$ui.WelcomeGetLively.Add_Click({ Start-Process $WsLivelyPage })
+$ui.WelcomeGetLively.Add_Click({ Start-Process $WsLivelyDownloadPage })
 $ui.WelcomeInstallLively.Add_Click({
     $ui.WelcomeInstallLively.IsEnabled = $false
     $ui.WelcomeStart.IsEnabled = $false

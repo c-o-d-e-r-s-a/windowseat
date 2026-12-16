@@ -10,7 +10,6 @@ param(
 
 . "$PSScriptRoot\Common.ps1"
 
-$WsLivelyDownloadPage = 'https://www.rocksdanister.com/lively/'
 $WsStartMenuDir = Join-Path ([Environment]::GetFolderPath('Programs')) 'WindowSeat'
 
 # WScript.Shell is ANSI-only (it rejects or garbles paths like C:\Users\张伟) and Add-Type can't compile when %TEMP% has such
