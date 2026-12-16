@@ -8,6 +8,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+if (Test-Path -LiteralPath $OutFile) { throw "Output already exists: $OutFile. Choose a new file name." }
 $repo = Split-Path $PSScriptRoot
 $csvPath = Join-Path $repo 'packs\starter\pack.csv'
 $releasePath = Join-Path $repo 'packs\starter\release.json'
@@ -15,14 +16,14 @@ $allowedLicenses = 'CC0', 'Public Domain', 'Own work'
 $extensions = '.mp4', '.webm', '.mkv', '.mov', '.avi', '.wmv', '.gif', '.jpg', '.jpeg', '.png', '.webp', '.bmp'
 $maxBytes = 150MB
 
-function Get-Sha256([string]$Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLower() }
+function Get-Sha256([string]$Path) { (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLowerInvariant() }
 
 $rows = @(Import-Csv -LiteralPath $csvPath -Encoding UTF8)
 if (-not $rows) { throw "$csvPath has no rows" }
 $problems = @()
 foreach ($r in $rows) {
     $path = Join-Path $MediaFolder $r.file
-    if ($extensions -notcontains [IO.Path]::GetExtension($r.file).ToLower()) { $problems += "$($r.file): not a wallpaper file type" }
+    if ($extensions -notcontains [IO.Path]::GetExtension($r.file).ToLowerInvariant()) { $problems += "$($r.file): not a wallpaper file type" }
     if ($allowedLicenses -notcontains $r.license) { $problems += "$($r.file): license '$($r.license)' is not one of: $($allowedLicenses -join ', ')" }
     if (-not $r.title -or -not $r.source_url -or -not $r.author) { $problems += "$($r.file): title, source_url and author are required" }
     if (-not (Test-Path -LiteralPath $path)) { $problems += "$($r.file): file not found in $MediaFolder"; continue }
@@ -73,7 +74,6 @@ try {
         [void]$credits.AppendLine("  License: $($r.license)")
     }
 
-    if (Test-Path -LiteralPath $OutFile) { Remove-Item -LiteralPath $OutFile -Force }
     Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
     $zip = [IO.Compression.ZipFile]::Open($OutFile, 'Create')
     try {

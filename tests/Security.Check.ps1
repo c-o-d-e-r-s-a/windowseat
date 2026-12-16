@@ -4,10 +4,24 @@ $work = Join-Path $env:TEMP "ws-local José 張 $([guid]::NewGuid())"
 [void][IO.Directory]::CreateDirectory($work)
 try {
     $env:LOCALAPPDATA = $work
+    # Store first launch can precede creation of the data folder. No Windows policy change.
+    $initial = [Management.Automation.Runspaces.InitialSessionState]::CreateDefault()
+    $initial.LanguageMode = 'ConstrainedLanguage'
+    $session = [PowerShell]::Create($initial)
+    try {
+        $appCopy = Join-Path $work 'App.ps1'
+        Copy-Item -LiteralPath "$PSScriptRoot\..\src\App.ps1" -Destination $appCopy
+        [void]$session.AddCommand($appCopy)
+        [void]$session.Invoke()
+        $diagnostic = Join-Path $work 'Windowseat\windowseat.log'
+        Assert ([IO.File]::Exists($diagnostic) -and [IO.File]::ReadAllText($diagnostic).Contains('Constrained Language Mode')) 'first launch logs why WPF is unavailable'
+        [IO.File]::Delete($diagnostic)
+    } finally { $session.Dispose() }
+
     . "$PSScriptRoot\..\src\App.ps1"
     $root = $WsDefaultWallpaperFolder
     [void][IO.Directory]::CreateDirectory($root)
-    $name = 'it''s “a” $wall;paper & ünï #100% [1]!.mp4'
+    $name = 'it''s “a” $wall;paper & ünï #100% [1]! `^ (昼) {🌅}.mp4'
     $path = Join-Path $root $name
     [IO.File]::WriteAllBytes($path, [byte[]](1,2,3))
     [IO.File]::WriteAllBytes((Join-Path $root 'empty.mp4'), [byte[]]@())
@@ -56,6 +70,11 @@ try {
     [xml]$markup = [regex]::Match($app, '(?s)<Window .*?</Window>').Value
     $starter = $markup.SelectSingleNode("//*[local-name()='CheckBox' and @*[local-name()='Name']='WelcomeStarter']")
     Assert ($starter.IsChecked -eq 'False') 'starter pack requires an explicit choice at welcome'
+    $install = Get-Content -LiteralPath "$PSScriptRoot\..\src\Install.ps1" -Raw -Encoding UTF8
+    Assert ($install.Contains('if ($StarterPack -and -not $Silent)') -and $install.Contains('if ($Silent -and $LivelyOnly) { exit 1 }')) 'silent install does not request either download'
+    $setup = Get-Content -LiteralPath "$PSScriptRoot\..\installer\windowseat.iss" -Raw -Encoding UTF8
+    Assert ($setup -match '\\Install\.ps1.*" -Silent\b') 'setup uses silent install'
+    Assert ($setup -match '(?m)^Filename: .*App\.ps1.*\bskipifsilent\b' -and $setup -notmatch '-StarterPack|-LivelyOnly') 'silent setup skips the app and optional downloads'
 
     $workflow = Get-Content -LiteralPath "$PSScriptRoot\..\.github\workflows\release.yml" -Raw -Encoding UTF8
     Assert ($workflow.Contains("tags: ['v*']") -and $workflow -notmatch 'pull_request') 'release is tag-only'
@@ -66,6 +85,12 @@ try {
     foreach ($action in [regex]::Matches($workflow, 'uses:\s*(\S+)')) {
         Assert ($action.Groups[1].Value -match '@[0-9a-f]{40}\z') 'workflow actions pinned to full revisions'
     }
+    $jobs = $workflow -split '(?m)^  publish:\s*$', 2
+    Assert ($jobs.Count -eq 2 -and $jobs[0] -match 'contents: read' -and $jobs[0] -notmatch ':\s*write\b') 'build is read-only'
+    Assert ($jobs[1] -match 'needs: build' -and $jobs[1] -match 'contents: write' -and $jobs[1] -notmatch 'actions/checkout') 'publish only after build, without checking out code'
+    Assert ($jobs[0].Contains('Build-Msix.ps1') -and $jobs[0] -match '(?m)^\s*path: dist/Windowseat-Setup\.exe\s*$') 'CI checks Store packaging but transfers only the installer'
+    Assert ($jobs[1].Contains('dist\Windowseat-Setup.exe dist\SHA256SUMS.txt') -and $workflow -notmatch '\.msix\b') 'release contains only the installer and checksum'
+
     $culture = [Threading.Thread]::CurrentThread.CurrentCulture
     try {
         foreach ($code in 'tr-TR','ar-SA','th-TH','de-DE','ja-JP') {
@@ -135,7 +160,107 @@ try {
     [IO.File]::WriteAllText($credits, 'old')
     Remove-WsStarterFiles $record
     Assert (-not [IO.Directory]::Exists($WsDefaultWallpaperFolder)) 'unchanged recorded starter file removed'
+
+    # --- Remaining Part A adversarial cases (scratch only) ---
+
+    # Web / markdown handlers: only http(s) reach the browser helper.
+    foreach ($bad in 'javascript:alert(1)', 'file:///C:/Windows/notepad.exe', 'ms-msdt:', 'search-ms:', 'ms-settings:display',
+                     'mailto:a@b.c', '\\server\share', 'C:\Windows\System32\cmd.exe', 'ftp://example.com/x') {
+        Assert (-not (Test-WsWebUrl $bad)) "browser helper rejects $bad"
+    }
+    Assert (Test-WsWebUrl 'https://example.com/ok') 'https pages may open'
+    Assert (Test-WsWebUrl 'http://example.com/ok') 'http pages may open'
+    Assert (-not (Get-WsMarkdownLink '[x](javascript:alert(1))')) 'markdown javascript link is ignored'
+    Assert (-not (Get-WsMarkdownLink '[x](file:///C:/Windows/notepad.exe)')) 'markdown file link is ignored'
+
+    # Config extremes: XML-ish dailyTime, locale path, Windows folder, empty/UTF-16/huge/BOM-less.
+    Save-Json @{ dailyTime = '09:00</Time><Exec>evil</Exec>'; mode = 'daily' } $WsConfigPath
+    $cfg = Get-Config
+    Assert ($cfg.dailyTime -eq '09:00' -and $cfg.mode -eq 'daily') 'dailyTime XML text is not accepted'
+    Save-Json @{ language = '..\..\Windows\win'; wallpaperFolder = $env:WINDIR } $WsConfigPath
+    $cfg = Get-Config
+    Assert ($cfg.language -eq 'auto' -and $cfg.wallpaperFolder -eq $WsDefaultWallpaperFolder) 'locale and Windows paths stay defaults'
+    [IO.File]::WriteAllText($WsConfigPath, '')
+    Assert ((Get-Config).mode -eq 'unlock') 'empty config uses defaults'
+    [IO.File]::WriteAllBytes($WsConfigPath, [Text.Encoding]::Unicode.GetBytes('{"mode":"daily"}'))
+    Assert ((Get-Config).mode -eq 'unlock') 'UTF-16 config is ignored'
+    [IO.File]::WriteAllText((Join-Path $work 'huge.json'), ('{"x":"' + ('a' * 5MB) + '"}'))
+    Assert ($null -eq (Read-Json (Join-Path $work 'huge.json'))) 'oversized JSON is ignored'
+    $bomless = [Text.Encoding]::UTF8.GetBytes('{"mode":"manual","version":1}')
+    [IO.File]::WriteAllBytes($WsConfigPath, $bomless)
+    Assert ((Get-Config).mode -eq 'manual') 'BOM-less UTF-8 config still loads'
+
+    # Forged import outside wptmp must not be deleted.
+    $decoyImport = Join-Path $work 'outside-import'
+    [void][IO.Directory]::CreateDirectory($decoyImport)
+    [IO.File]::WriteAllText("$decoyImport\clip.mp4", 'abc')
+    [IO.File]::WriteAllText("$decoyImport\LivelyInfo.json", '{}')
+    $lib = Join-Path $work 'Library'
+    [void][IO.Directory]::CreateDirectory("$lib\SaveData\wptmp")
+    [IO.File]::WriteAllText("$lib\WallpaperLayout.json", '[]')
+    $lively = @{ WallpaperDir = $lib; DataDir = $lib }
+    Assert (-not (Test-WsImportFolder $lively $decoyImport)) 'imports outside wptmp are ineligible'
+    Assert (-not (Test-WsImportFolder $lively "$lib\SaveData\wptmp\..\..\outside-import")) 'dot-dot import paths are ineligible'
+    Remove-WsImports $lively @{ createdImports = @($decoyImport); imports = @{ 'clip.mp4|3' = $decoyImport } }
+    Assert ([IO.File]::Exists("$decoyImport\clip.mp4")) 'forged createdImports outside wptmp survive'
+
+    # Junction inside wallpapers folder: scan must not follow it; decoy must survive.
+    $decoy = Join-Path $work 'decoy-wall'
+    [void][IO.Directory]::CreateDirectory($decoy)
+    [IO.File]::WriteAllBytes((Join-Path $decoy 'secret.mp4'), [byte[]](9,9,9))
+    $null = cmd /c "mklink /J `"$root\linked`" `"$decoy`""
+    Assert ((cmd /c "if exist `"$root\linked`" echo OK") -match 'OK') 'junction created for scan test'
+    $listed = Get-WallpaperFiles $root
+    Assert ($listed.Count -eq 1 -and $listed[0] -ceq $name) 'directory junction is not scanned'
+    Assert ([IO.File]::Exists((Join-Path $decoy 'secret.mp4'))) 'decoy beyond junction survives scan'
+
+    # Junction as locales during program cleanup: decoy contents must survive.
+    $decoyLocales = Join-Path $work 'decoy-locales'
+    [void][IO.Directory]::CreateDirectory($decoyLocales)
+    [IO.File]::WriteAllText("$decoyLocales\keep.txt", 'safe')
+    [IO.File]::WriteAllText("$decoyLocales\en.json", '{"appName":"WindowSeat"}')
+    if (Test-Path -LiteralPath "$WsInstallDir\locales") { [IO.Directory]::Delete("$WsInstallDir\locales", $true) }
+    $null = cmd /c "mklink /J `"$WsInstallDir\locales`" `"$decoyLocales`""
+    [IO.File]::WriteAllText("$WsInstallDir\App.ps1", '# installed')
+    Remove-WsProgramFiles
+    Assert ([IO.File]::Exists("$decoyLocales\keep.txt") -and [IO.File]::Exists("$decoyLocales\en.json")) 'uninstall does not follow locales junction'
+    Assert (-not [IO.File]::Exists("$WsInstallDir\App.ps1")) 'shipped files next to a junction are still removed'
+
+    # Non-media extensions never appear in the wallpaper list.
+    foreach ($ext in '.exe', '.html', '.lnk', '.url', '.ps1', '.bat', '.scr') {
+        [IO.File]::WriteAllBytes((Join-Path $root "bait$ext"), [byte[]](1))
+    }
+    Assert ((Get-WallpaperFiles $root).Count -eq 1) 'non-media bait files are ignored'
+
+    # Negative controls (scratch copies of the guards only — never edit production).
+    . "$PSScriptRoot\..\src\Get-StarterPack.ps1"
+    function Test-WsPackEntry-Broken([string]$Name) {
+        if (-not $Name -or $Name.Length -gt 128 -or $Name -ne $Name.Trim() -or
+            $Name.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0) { return $false }
+        $Name -eq 'credits.txt' -or $WsExtensions -contains [IO.Path]::GetExtension($Name)
+    }
+    Assert ((Test-WsPackEntry-Broken '..evil.mp4') -and -not (Test-WsPackEntry '..evil.mp4')) 'negative control: .. entry name'
+    function Test-WsPackUrl-Broken([string]$Url) {
+        $u = $null
+        [Uri]::TryCreate($Url, [UriKind]::Absolute, [ref]$u) -and $u.Scheme -eq 'https'
+    }
+    Assert ((Test-WsPackUrl-Broken 'https://evil.example/x.zip') -and -not (Test-WsPackUrl 'https://evil.example/x.zip')) 'negative control: host allow-list'
+    function Test-WsWebUrl-Broken([string]$Url) { [bool]$Url }
+    Assert ((Test-WsWebUrl-Broken 'javascript:alert(1)') -and -not (Test-WsWebUrl 'javascript:alert(1)')) 'negative control: web URL scheme'
+
+    # Source greps: no runtime expression eval / encoded command in src (ignore comment lines).
+    foreach ($src in Get-ChildItem -LiteralPath "$PSScriptRoot\..\src" -Filter '*.ps1') {
+        foreach ($line in Get-Content -LiteralPath $src.FullName -Encoding UTF8) {
+            $code = ($line -replace '#.*', '')
+            Assert ($code -notmatch '(?i)\bInvoke-Expression\b|(?i)(?<![A-Za-z])iex(?![A-Za-z])|\-EncodedCommand\b|\[scriptblock\]::Create') "$($src.Name) has no expression eval"
+        }
+    }
 } finally {
     $env:LOCALAPPDATA = $previous
-    [IO.Directory]::Delete($work, $true)
+    if ([IO.Directory]::Exists($work)) {
+        Get-ChildItem -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue |
+            Where-Object { $_.Attributes -band [IO.FileAttributes]::ReparsePoint } |
+            ForEach-Object { $_.Delete() }
+        [IO.Directory]::Delete($work, $true)
+    }
 }

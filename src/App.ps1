@@ -3,9 +3,19 @@
 # It runs only while its window is open; the scheduled task does the rotating.
 
 if ($ExecutionContext.SessionState.LanguageMode -eq 'ConstrainedLanguage') {
+    # On first Store launch even the data folder may not exist yet. Write-Log needs full language mode.
     $data = Join-Path $env:LOCALAPPDATA 'Windowseat'
-    if (Test-Path -LiteralPath $data -PathType Container) {
-        Add-Content -LiteralPath (Join-Path $data 'windowseat.log') -Encoding UTF8 -Value 'WindowSeat cannot open WPF in Constrained Language Mode.'
+    if (-not (Test-Path -LiteralPath $data)) {
+        New-Item -Path $env:LOCALAPPDATA -Name 'Windowseat' -ItemType Directory -ErrorAction SilentlyContinue | Out-Null
+    }
+    $reparsePoint = 0x400
+    $folder = Get-Item -LiteralPath $data -Force -ErrorAction SilentlyContinue
+    if ($folder.PSIsContainer -and -not ($folder.Attributes -band $reparsePoint)) {
+        $log = Join-Path $data 'windowseat.log'
+        $file = Get-Item -LiteralPath $log -Force -ErrorAction SilentlyContinue
+        if (-not $file -or (-not $file.PSIsContainer -and -not ($file.Attributes -band $reparsePoint) -and $file.Length -lt 1MB)) {
+            Add-Content -LiteralPath $log -Encoding UTF8 -Value 'WindowSeat cannot open WPF in Constrained Language Mode.'
+        }
     }
     exit 1
 }

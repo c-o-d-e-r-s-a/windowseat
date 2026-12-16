@@ -7,7 +7,17 @@ free wallpapers/
 *.avi
 *.wmv
 *.gif
+*.jpg
+*.jpeg
+*.bmp
+*.webp
+*.png
+!/assets/logo.png
+!/assets/store/logo-*.png
+!/docs/app-*.png
 *.zip
+*.msix
+*.msixupload
 
 TASKS.md
 # Setup build output

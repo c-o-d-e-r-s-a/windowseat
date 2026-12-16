@@ -20,13 +20,22 @@ ever changes.
 
 - `makeappx.exe` and `signtool.exe`: in the NuGet package `Microsoft.Windows.SDK.BuildTools`, pinned to version
   `10.0.28000.2957` (SHA256 `B7163FC6F636172726D0985963E4F7F11C41AFE1C7FDFE78F8051877360ED696`) the same way Inno Setup
-  is pinned in `release.yml`. A zip; the tools are under `bin\10.0.28000.0\x64\`. No Windows SDK install needed.
+  is pinned in `release.yml`. `tools\Build-Msix.ps1` downloads and verifies the SDK tools in a temporary folder.
+  No Windows SDK install needed.
 - `csc.exe`: ships with Windows in `%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\`.
 
 ## Build
 
-`release.yml`'s "Build MSIX package" step is the reference implementation. The package layout mirrors the repo, so
-`Install.ps1` and `App.ps1` find their files the same way:
+Use a clean copy of the release tag. From the repo root in Windows PowerShell 5.1, pass the version without
+the leading `v` (for example, `1.2.3` for `v1.2.3`):
+
+```powershell
+.\tools\Build-WsCaption.ps1
+.\tools\Build-Msix.ps1 -Version 1.2.3
+```
+
+Submit `dist\Windowseat.msix` directly to Partner Center. CI runs the same build as a check but does not
+upload the unsigned MSIX as a workflow artifact or release asset. The package layout mirrors the repo:
 
 ```
 <stage>\WindowSeat.exe
@@ -40,13 +49,8 @@ ever changes.
 <stage>\NOTICE, LICENSE
 ```
 
-```powershell
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /win32icon:assets\windowseat.ico /out:<stage>\WindowSeat.exe packaging\msix\Launcher.cs
-makeappx.exe pack /o /d <stage> /p Windowseat.msix
-```
-
-The Store signs the package itself; upload it unsigned. If Partner Center's upload page asks for `.msixupload` instead
-of `.msix` (this has changed over time; check at upload time), zip the single `.msix` file and rename it `.msixupload`.
+The Store signs the package. If Partner Center asks for `.msixupload` instead, check its current packaging
+requirements before submitting.
 
 ## Sideload test
 
