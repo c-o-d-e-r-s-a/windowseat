@@ -428,8 +428,20 @@ $xaml = @'
   </Grid>
 </Window>
 '@
+$xamlSource = $xaml
 
-# Dark is the default; config.theme = light keeps the colours above. Applied once at start, so changing it reopens the app. Dark = the light hex colours above mapped to these.
+# Everything from here to the end of the script runs once per window. Theme and language are applied while the window is
+# built, so changing either sets $script:WsRestart and closes the window; the loop then builds a new one in this same
+# process (no new PowerShell start) at the same place, size and page. The body is not indented on purpose.
+$script:WsGeometry = $null
+do {
+$script:WsRestart = $false
+$script:WsConfig = Get-Config
+$lang = $script:WsConfig.language
+if ($lang -eq 'auto') { $lang = (Get-UICulture).Name }
+$xaml = $xamlSource
+
+# Dark is the default; config.theme = light keeps the colours above. Applied when the window is built, so changing it rebuilds the window. Dark = the light hex colours above mapped to these.
 # ponytail: ComboBox and tab headers stay light in dark mode, because their default templates hard-code light colours.
 $script:WsDark = $script:WsConfig.theme -ne 'light'
 $script:WsRuleColor = '#EEEEEE'
@@ -454,6 +466,12 @@ if ($script:WsDark) {
 
 $xaml = [regex]::Replace($xaml, '@@(\w+)@@', { param($m) [Security.SecurityElement]::Escape((Get-Text $m.Groups[1].Value)) })
 $window = [Windows.Markup.XamlReader]::Parse($xaml)
+if ($script:WsGeometry) {
+    $g = $script:WsGeometry
+    $window.WindowStartupLocation = 'Manual'
+    $window.Left = $g.Left; $window.Top = $g.Top; $window.Width = $g.Width; $window.Height = $g.Height
+    if ($g.State -eq 'Maximized') { $window.WindowState = 'Maximized' }
+}
 $ui = @{}
 foreach ($m in [regex]::Matches($xaml, 'x:Name="(\w+)"')) { $ui[$m.Groups[1].Value] = $window.FindName($m.Groups[1].Value) }
 if ($WsRtlLocales -contains $lang.Split('-')[0]) { $window.FlowDirection = 'RightToLeft' }
@@ -1180,7 +1198,7 @@ $ui.WelcomeStart.Add_Click({
 if ((Get-State).welcomeDone -eq $true -and (Test-Path -LiteralPath $WsConfigPath)) {
     $ui.MainView.Visibility = 'Visible'
     Update-WsLivelyBanner
-    $ui.Nav.SelectedIndex = 0
+    $ui.Nav.SelectedIndex = if ($script:WsGeometry) { $script:WsGeometry.Page } else { 0 }
 } else {
     $ui.WelcomeView.Visibility = 'Visible'
     # ponytail: first-run only; later launches stay 1060x720 until we save bounds in state.json
@@ -1192,10 +1210,12 @@ $window.Add_SourceInitialized({
     Set-WsWindowCaptionTheme -Handle $hwnd -Dark $script:WsDark
 })
 
-$window.Add_Closed({ Stop-WsPreview })
+$window.Add_Closed({
+    Stop-WsPreview
+    $b = $window.RestoreBounds
+    $script:WsGeometry = @{ Left = $b.Left; Top = $b.Top; Width = $b.Width; Height = $b.Height; State = [string]$window.WindowState; Page = [Math]::Max(0, $ui.Nav.SelectedIndex) }
+})
 [void]$window.ShowDialog()
+} while ($script:WsRestart)
 $mutex.ReleaseMutex()
 $mutex.Dispose()
-if ($script:WsRestart) {
-    Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\conhost.exe') -ArgumentList '--headless', 'powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$PSCommandPath`""
-}
