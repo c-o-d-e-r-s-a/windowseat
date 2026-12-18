@@ -92,6 +92,15 @@ Download a video, then drop it into your wallpapers folder. That's it.
 - Click **Change wallpaper now** in the app or in the Start menu, or
 - press **Ctrl + Alt + W**.
 
+## Accessibility
+
+- You can use all of WindowSeat with the keyboard.
+- It works with Windows Narrator and other screen readers. It was tested with Narrator only.
+- It follows Windows high contrast and supports right-to-left languages. Arabic is the one that was tested.
+- It has 13 languages.
+- The video preview is only for looking. You can do everything it shows from the list and the buttons.
+- Press **Ctrl + Alt + W** from anywhere to change the wallpaper.
+
 ## Uninstall
 
 Open Windows **Settings → Apps → Installed apps**, find **WindowSeat**, and click **Uninstall**. WindowSeat removes everything it added. Lively Wallpaper stays installed; you can remove it the same way if you want to.

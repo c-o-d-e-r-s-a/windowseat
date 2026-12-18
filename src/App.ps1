@@ -165,7 +165,7 @@ $xaml = @'
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.85"/></Trigger>
-              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}"/></Trigger>
               <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Bd" Property="Opacity" Value="0.45"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -196,6 +196,15 @@ $xaml = @'
     <Style TargetType="RadioButton">
       <Setter Property="Margin" Value="0,5"/>
       <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <!-- Shows nothing itself; it only gives a screen reader the group name for the radio buttons inside. -->
+    <Style x:Key="PlainGroup" TargetType="GroupBox">
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="GroupBox"><ContentPresenter/></ControlTemplate>
+        </Setter.Value>
+      </Setter>
     </Style>
     <Style TargetType="ListBox"><Setter Property="Background" Value="#FFFFFF"/></Style>
     <Style TargetType="TextBox"><Setter Property="Background" Value="#FFFFFF"/><Setter Property="Foreground" Value="#1A1A1A"/><Setter Property="BorderBrush" Value="#CDD1D8"/></Style>
@@ -278,7 +287,7 @@ $xaml = @'
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#EEF0F4"/></Trigger>
-              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -299,7 +308,7 @@ $xaml = @'
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.85"/></Trigger>
-              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -342,7 +351,7 @@ $xaml = @'
       <Border Background="#F1F3F6" BorderBrush="#E3E6EB" BorderThickness="0,0,1,0">
         <DockPanel Margin="12,20,12,16">
           <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="8,0,8,24">
-            <Image x:Name="NavLogo" Width="32" Height="32" FlowDirection="LeftToRight"/>
+            <Image x:Name="NavLogo" Width="32" Height="32" FlowDirection="LeftToRight" AutomationProperties.IsOffscreenBehavior="Offscreen"/>
             <TextBlock Text="@@appName@@" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"/>
           </StackPanel>
           <ListBox x:Name="Nav" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource NavItem}"
@@ -394,10 +403,10 @@ $xaml = @'
               <ListBox.ItemTemplate>
                 <DataTemplate>
                   <DockPanel>
-                    <Image Width="80" Height="45" Stretch="UniformToFill" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                    <Image Width="80" Height="45" Stretch="UniformToFill" Margin="0,0,10,0" VerticalAlignment="Center" AutomationProperties.IsOffscreenBehavior="Offscreen"/>
                     <StackPanel VerticalAlignment="Center">
-                      <TextBlock Text="{Binding Name}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
-                      <TextBlock Style="{StaticResource Note}" FontSize="12" Text="{Binding Subfolder}" Visibility="{Binding SubVisibility}"/>
+                      <TextBlock Text="{Binding Name}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" AutomationProperties.IsOffscreenBehavior="Offscreen"/>
+                      <TextBlock Style="{StaticResource Note}" FontSize="12" Text="{Binding Subfolder}" Visibility="{Binding SubVisibility}" AutomationProperties.IsOffscreenBehavior="Offscreen"/>
                     </StackPanel>
                   </DockPanel>
                 </DataTemplate>
@@ -405,8 +414,8 @@ $xaml = @'
             </ListBox>
             <Border x:Name="PreviewBox" Grid.Column="2" Background="#1F1F1F" CornerRadius="6" ClipToBounds="True">
               <Grid>
-                <MediaElement x:Name="Player" LoadedBehavior="Manual" UnloadedBehavior="Close" IsMuted="True" Stretch="Uniform" FlowDirection="LeftToRight"/>
-                <Image x:Name="Picture" Stretch="Uniform" FlowDirection="LeftToRight"/>
+                <MediaElement x:Name="Player" LoadedBehavior="Manual" UnloadedBehavior="Close" IsMuted="True" Stretch="Uniform" FlowDirection="LeftToRight" AutomationProperties.Name="@@previewName@@"/>
+                <Image x:Name="Picture" Stretch="Uniform" FlowDirection="LeftToRight" AutomationProperties.IsOffscreenBehavior="Offscreen"/>
                 <TextBlock x:Name="PreviewNote" Foreground="#E0E0E0" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center" Margin="24"/>
               </Grid>
             </Border>
@@ -424,7 +433,7 @@ $xaml = @'
             <Button x:Name="ChooseFolder" Content="@@chooseFolderButton@@"/>
             <Button x:Name="Starter" Visibility="Collapsed"/>
           </WrapPanel>
-          <TextBlock x:Name="WallStatus" Grid.Row="4" Style="{StaticResource Note}"/>
+          <TextBlock x:Name="WallStatus" Grid.Row="4" Style="{StaticResource Note}" AutomationProperties.LiveSetting="Polite"/>
         </Grid>
 
         <!-- Settings -->
@@ -433,30 +442,35 @@ $xaml = @'
             <TextBlock Style="{StaticResource Heading}" Text="@@navSettings@@"/>
             <Border Style="{StaticResource Card}"><StackPanel>
             <TextBlock Style="{StaticResource SubHeading}" Text="@@modeGroupTitle@@" Margin="0,0,0,8"/>
-            <StackPanel x:Name="ModeList">
+            <GroupBox Style="{StaticResource PlainGroup}" AutomationProperties.Name="@@modeGroupTitle@@"><StackPanel x:Name="ModeList">
               <StackPanel x:Name="DailyTimeRow" Orientation="Horizontal" Margin="26,2,0,4">
                 <TextBlock Text="@@modeDailyAt@@" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <ComboBox x:Name="DailyHour" MinWidth="56" AutomationProperties.Name="@@modeDailyAt@@"/>
+                <ComboBox x:Name="DailyHour" MinWidth="56" AutomationProperties.Name="@@timeHourName@@"/>
                 <TextBlock Text=":" VerticalAlignment="Center" Margin="4,0"/>
-                <ComboBox x:Name="DailyMinute" MinWidth="56" AutomationProperties.Name="@@modeDailyAt@@"/>
+                <ComboBox x:Name="DailyMinute" MinWidth="56" AutomationProperties.Name="@@timeMinuteName@@"/>
               </StackPanel>
               <StackPanel x:Name="HoursRow" Orientation="Horizontal" Margin="26,2,0,4">
                 <ComboBox x:Name="Hours" MinWidth="70" AutomationProperties.Name="@@modeHoursUnit@@"/>
                 <TextBlock Text="@@modeHoursUnit@@" VerticalAlignment="Center" Margin="8,0,0,0"/>
               </StackPanel>
-            </StackPanel>
+            </StackPanel></GroupBox>
             </StackPanel></Border>
             <Grid>
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
             <Border Style="{StaticResource Card}" Grid.Column="0" Margin="0,0,6,12"><StackPanel>
             <TextBlock Style="{StaticResource SubHeading}" Text="@@orderGroupTitle@@" Margin="0,0,0,8"/>
-            <RadioButton x:Name="OrderShuffle"><StackPanel><TextBlock Text="@@orderShuffle@@" TextWrapping="Wrap"/><TextBlock Style="{StaticResource Note}" Text="@@orderShuffleHint@@"/></StackPanel></RadioButton>
-            <RadioButton x:Name="OrderSequential"><StackPanel><TextBlock Text="@@orderSequential@@" TextWrapping="Wrap"/><TextBlock Style="{StaticResource Note}" Text="@@orderSequentialHint@@"/></StackPanel></RadioButton>
+            <GroupBox Style="{StaticResource PlainGroup}" AutomationProperties.Name="@@orderGroupTitle@@">
+            <StackPanel>
+            <RadioButton x:Name="OrderShuffle" AutomationProperties.Name="@@orderShuffle@@" AutomationProperties.HelpText="@@orderShuffleHint@@"><StackPanel><TextBlock Text="@@orderShuffle@@" TextWrapping="Wrap"/><TextBlock Style="{StaticResource Note}" Text="@@orderShuffleHint@@"/></StackPanel></RadioButton>
+            <RadioButton x:Name="OrderSequential" AutomationProperties.Name="@@orderSequential@@" AutomationProperties.HelpText="@@orderSequentialHint@@"><StackPanel><TextBlock Text="@@orderSequential@@" TextWrapping="Wrap"/><TextBlock Style="{StaticResource Note}" Text="@@orderSequentialHint@@"/></StackPanel></RadioButton>
+            </StackPanel></GroupBox>
             </StackPanel></Border>
             <Border Style="{StaticResource Card}" Grid.Column="1" Margin="6,0,6,12"><StackPanel>
             <TextBlock Style="{StaticResource SubHeading}" Text="@@themeGroupTitle@@" Margin="0,0,0,8"/>
+            <GroupBox Style="{StaticResource PlainGroup}" AutomationProperties.Name="@@themeGroupTitle@@"><StackPanel>
             <RadioButton x:Name="ThemeDark"><TextBlock Text="@@themeDark@@" TextWrapping="Wrap"/></RadioButton>
             <RadioButton x:Name="ThemeLight"><TextBlock Text="@@themeLight@@" TextWrapping="Wrap"/></RadioButton>
+            </StackPanel></GroupBox>
             </StackPanel></Border>
             <Border Style="{StaticResource Card}" Grid.Column="2" Margin="6,0,0,12"><StackPanel>
             <TextBlock Style="{StaticResource SubHeading}" Text="@@languageGroupTitle@@" Margin="0,0,0,8"/>
@@ -465,12 +479,14 @@ $xaml = @'
             </Grid>
             <Border x:Name="ScreensSection" Style="{StaticResource Card}" Visibility="Collapsed"><StackPanel>
               <TextBlock Style="{StaticResource SubHeading}" Text="@@screensGroupTitle@@" Margin="0,0,0,8"/>
+              <GroupBox Style="{StaticResource PlainGroup}" AutomationProperties.Name="@@screensGroupTitle@@"><StackPanel>
               <RadioButton x:Name="ScreensSame"><TextBlock Text="@@screensSame@@" TextWrapping="Wrap"/></RadioButton>
               <RadioButton x:Name="ScreensDifferent"><TextBlock Text="@@screensDifferent@@" TextWrapping="Wrap"/></RadioButton>
+              </StackPanel></GroupBox>
             </StackPanel></Border>
             <DockPanel Margin="0,8,0,0">
               <Button x:Name="Save" Style="{StaticResource Primary}" Content="@@saveButton@@" Padding="28,7"/>
-              <TextBlock x:Name="SavedText" Style="{StaticResource Note}" VerticalAlignment="Center" Margin="8,0,0,8"/>
+              <TextBlock x:Name="SavedText" Style="{StaticResource Note}" VerticalAlignment="Center" Margin="8,0,0,8" AutomationProperties.LiveSetting="Polite"/>
             </DockPanel>
           </StackPanel>
         </ScrollViewer>
@@ -501,7 +517,7 @@ $xaml = @'
         <ScrollViewer x:Name="PageAbout" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
           <StackPanel MaxWidth="760" HorizontalAlignment="Left" Margin="0,0,12,0">
             <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
-              <Image x:Name="AboutLogo" Width="80" Height="80" FlowDirection="LeftToRight"/>
+              <Image x:Name="AboutLogo" Width="80" Height="80" FlowDirection="LeftToRight" AutomationProperties.IsOffscreenBehavior="Offscreen"/>
               <StackPanel VerticalAlignment="Center" Margin="18,0,0,0">
                 <TextBlock Text="@@appName@@" FontSize="26" FontWeight="SemiBold"/>
                 <TextBlock x:Name="AboutVersion" Style="{StaticResource Note}"/>
@@ -510,7 +526,7 @@ $xaml = @'
             <TextBlock x:Name="AboutMadeBy" TextWrapping="Wrap"/>
             <TextBlock Margin="0,4,0,0"><Hyperlink x:Name="GithubLink"/></TextBlock>
             <Button x:Name="OpenLog" Content="@@openLogLink@@" HorizontalAlignment="Left" Margin="0,16,0,4"/>
-            <TextBlock x:Name="AboutStatus" Style="{StaticResource Note}"/>
+            <TextBlock x:Name="AboutStatus" Style="{StaticResource Note}" AutomationProperties.LiveSetting="Polite"/>
             <TextBlock Style="{StaticResource SubHeading}" Text="@@aboutCredits@@"/>
             <TextBlock Text="@@aboutCreditLively@@" TextWrapping="Wrap"/>
             <TextBlock Margin="0,2,0,8"><Hyperlink x:Name="LivelyLink"/></TextBlock>
@@ -532,7 +548,7 @@ $xaml = @'
     <!-- First-run welcome -->
     <ScrollViewer x:Name="WelcomeView" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
       <StackPanel MaxWidth="620" Margin="40,40,40,32" HorizontalAlignment="Center">
-        <Image x:Name="WelcomeLogo" Width="72" Height="72" HorizontalAlignment="Left" Margin="0,0,0,16" FlowDirection="LeftToRight"/>
+        <Image x:Name="WelcomeLogo" Width="72" Height="72" HorizontalAlignment="Left" Margin="0,0,0,16" FlowDirection="LeftToRight" AutomationProperties.IsOffscreenBehavior="Offscreen"/>
         <TextBlock Style="{StaticResource Heading}" Text="@@welcomeTitle@@" Margin="0,0,0,6"/>
         <TextBlock Style="{StaticResource Note}" Text="@@welcomeIntro@@"/>
         <Border x:Name="WelcomeLively" Style="{StaticResource Banner}" Visibility="Collapsed" Margin="0,24,0,0">
@@ -542,16 +558,16 @@ $xaml = @'
               <Button x:Name="WelcomeInstallLively" Style="{StaticResource Primary}" Content="@@welcomeLivelyInstall@@"/>
               <Button x:Name="WelcomeGetLively" Content="@@livelyMissingButton@@"/>
             </WrapPanel>
-            <TextBlock x:Name="WelcomeLivelyStatus" TextWrapping="Wrap"/>
+            <TextBlock x:Name="WelcomeLivelyStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
           </StackPanel>
         </Border>
         <TextBlock Style="{StaticResource SubHeading}" Text="@@themeGroupTitle@@"/>
-        <StackPanel Orientation="Horizontal">
+        <GroupBox Style="{StaticResource PlainGroup}" AutomationProperties.Name="@@themeGroupTitle@@"><StackPanel Orientation="Horizontal">
           <RadioButton x:Name="WelcomeThemeDark" Margin="0,5,24,5"><TextBlock Text="@@themeDark@@"/></RadioButton>
           <RadioButton x:Name="WelcomeThemeLight" Margin="0,5"><TextBlock Text="@@themeLight@@"/></RadioButton>
-        </StackPanel>
+        </StackPanel></GroupBox>
         <TextBlock Style="{StaticResource SubHeading}" Text="@@modeGroupTitle@@"/>
-        <StackPanel x:Name="WelcomeModes"/>
+        <GroupBox Style="{StaticResource PlainGroup}" AutomationProperties.Name="@@modeGroupTitle@@"><StackPanel x:Name="WelcomeModes"/></GroupBox>
         <StackPanel x:Name="WelcomeStarterBox" Margin="0,24,0,0">
           <CheckBox x:Name="WelcomeStarter" IsChecked="False">
             <TextBlock x:Name="WelcomeStarterText" TextWrapping="Wrap" FontWeight="SemiBold"/>
@@ -560,7 +576,7 @@ $xaml = @'
         </StackPanel>
         <DockPanel Margin="0,32,0,0">
           <Button x:Name="WelcomeStart" Style="{StaticResource Primary}" Content="@@welcomeStart@@" Padding="36,9"/>
-          <TextBlock x:Name="WelcomeStatus" Style="{StaticResource Note}" VerticalAlignment="Center" Margin="8,0,0,8"/>
+          <TextBlock x:Name="WelcomeStatus" Style="{StaticResource Note}" VerticalAlignment="Center" Margin="8,0,0,8" AutomationProperties.LiveSetting="Polite"/>
         </DockPanel>
       </StackPanel>
     </ScrollViewer>
@@ -729,9 +745,11 @@ function New-WsModeRadios($Panel) {
             [void]$stack.Children.Add($title)
             [void]$stack.Children.Add((New-WsText (Get-Text "${key}Hint") 'Note'))
             $radio.Content = $stack
+            [Windows.Automation.AutomationProperties]::SetHelpText($radio, (Get-Text "${key}Hint"))
         } else {
             $radio.Content = $title
         }
+        [Windows.Automation.AutomationProperties]::SetName($radio, (Get-Text $key))
         $radio.IsChecked = $script:WsConfig.mode -eq $m
         [void]$Panel.Children.Add($radio)
         $radios[$m] = $radio
@@ -741,7 +759,24 @@ function New-WsModeRadios($Panel) {
 
 function Get-WsCheckedMode($Radios) { ($Radios.GetEnumerator() | Where-Object { $_.Value.IsChecked } | Select-Object -First 1).Key }
 
+# Keyboard focus is lost when the focused button is disabled or hidden. If focus is lost, put it on the first candidate that can take it.
+function Set-WsFocus([Windows.UIElement[]]$Candidates) {
+    $now = [Windows.Input.Keyboard]::FocusedElement
+    if ($now -and $now.IsEnabled -and $now.IsVisible -and $now -isnot [Windows.Window]) { return }
+    foreach ($c in $Candidates) { if ($c -and $c.IsEnabled -and $c.IsVisible) { [void]$c.Focus(); return } }
+}
+function Move-WsFocusFirst { [void]$window.MoveFocus((New-Object Windows.Input.TraversalRequest ([Windows.Input.FocusNavigationDirection]::First))) }
+
 function Update-WsLivelyBanner { $ui.LivelyBanner.Visibility = if (Find-Lively) { 'Collapsed' } else { 'Visible' } }
+
+# WPF does not tell screen readers when a TextBlock's text changes, so every status line announces itself (the XAML marks them as live regions).
+$textChanged = [ComponentModel.DependencyPropertyDescriptor]::FromProperty([Windows.Controls.TextBlock]::TextProperty, [Windows.Controls.TextBlock])
+foreach ($name in 'WallStatus', 'SavedText', 'AboutStatus', 'WelcomeStatus', 'WelcomeLivelyStatus') {
+    $textChanged.AddValueChanged($ui[$name], {
+        param($s, $e)
+        if ($s.Text) { [Windows.Automation.Peers.UIElementAutomationPeer]::CreatePeerForElement($s).RaiseAutomationEvent('LiveRegionChanged') }
+    })
+}
 
 # ---------- navigation ----------
 
@@ -959,6 +994,7 @@ function Update-WsWallpaperList {
 }
 
 function Invoke-WsRotation([string]$Path) {
+    $returnTo = [Windows.Input.Keyboard]::FocusedElement
     $script:WsBusy = $true
     Update-WsButtons
     $ui.WallStatus.Text = Get-Text 'changing'
@@ -968,6 +1004,7 @@ function Invoke-WsRotation([string]$Path) {
         $script:WsBusy = $false
         Update-WsButtons
         $ui.WallStatus.Text = if ($code -eq 0) { Get-Text 'changeDone' } else { Get-Text 'changeFailed' (Get-Text 'aboutLink') (Get-Text 'openLogLink') }
+        Set-WsFocus $returnTo, $ui.ChangeNow, $ui.WallList
         if ($code -ne 0 -and $Path -and -not [IO.File]::Exists($Path)) { Update-WsWallpaperList }
     }
 }
@@ -1041,7 +1078,7 @@ $ui.ChooseFolder.Add_Click({
 if ($script:WsReleaseMb) { $ui.Starter.Content = Get-Text 'starterButton' $script:WsReleaseMb }
 $ui.Starter.Add_Click({
     $ui.Starter.IsEnabled = $false
-    Wait-WsProcess (Start-WsStarterPack -ShowDone) { $ui.Starter.IsEnabled = $true; Update-WsWallpaperList }
+    Wait-WsProcess (Start-WsStarterPack -ShowDone) { $ui.Starter.IsEnabled = $true; Update-WsWallpaperList; Set-WsFocus $ui.Starter, $ui.ChangeNow, $ui.OpenFolder }
 })
 
 # ---------- Settings page ----------
@@ -1357,10 +1394,12 @@ $ui.WelcomeInstallLively.Add_Click({
             $ui.WelcomeInstallLively.Visibility = 'Collapsed'
             $ui.WelcomeGetLively.Visibility = 'Collapsed'
             $ui.WelcomeLivelyStatus.Text = Get-Text 'welcomeLivelyDone'
+            Set-WsFocus $ui.WelcomeStart
             Update-WsLivelyBanner
         } else {
             $ui.WelcomeInstallLively.IsEnabled = $true
             $ui.WelcomeLivelyStatus.Text = Get-Text 'welcomeLivelyFailed' (Get-Text 'livelyMissingButton')
+            Set-WsFocus $ui.WelcomeInstallLively
         }
     }
 })
@@ -1383,6 +1422,7 @@ function Complete-WsWelcome {
     $ui.MainView.Visibility = 'Visible'
     Update-WsLivelyBanner
     $ui.Nav.SelectedIndex = 0
+    [void]$window.Dispatcher.BeginInvoke([Action]{ Move-WsFocusFirst }, [Windows.Threading.DispatcherPriority]::Loaded)
     if ($ui.WallList.Items.Count -gt 0) { Invoke-WsRotation }
 }
 
@@ -1421,6 +1461,8 @@ if ((Get-State).welcomeDone -eq $true -and (Test-Path -LiteralPath $WsConfigPath
     $window.WindowState = 'Maximized'
 }
 
+# Keyboard and screen-reader users start on the first control, not on nothing.
+$window.Add_ContentRendered({ Move-WsFocusFirst })
 $window.Add_SourceInitialized({
     if (-not $script:WsHighContrast) {
         $hwnd = (New-Object Windows.Interop.WindowInteropHelper $window).Handle
