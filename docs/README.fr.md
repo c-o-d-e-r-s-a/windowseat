@@ -17,7 +17,7 @@ WindowSeat donne à votre bureau Windows un fond d'écran animé (une courte vid
 - Un ordinateur avec **Windows 10 ou Windows 11**
 - Une connexion internet **uniquement pendant l'installation**. Ensuite, tout fonctionne hors ligne.
 
-WindowSeat utilise l'application gratuite [Lively Wallpaper](https://github.com/rocksdanister/lively) pour lire les vidéos. Si vous ne l'avez pas, WindowSeat vous aide à l'obtenir depuis la source officielle.
+WindowSeat utilise l'application gratuite [Lively Wallpaper](https://github.com/rocksdanister/lively) pour lire les vidéos. Si vous ne l'avez pas, WindowSeat ouvre sa page dans le [Microsoft Store](https://apps.microsoft.com/detail/9ntm2qc6qws7) pour que vous puissiez l'installer.
 
 ## Installer
 
@@ -99,9 +99,8 @@ Ouvrez **Paramètres → Applications → Applications installées** de Windows,
 ## Votre vie privée
 
 - WindowSeat **ne se connecte jamais à internet de lui-même**. Il n'a pas de compte, pas de publicité, pas de suivi et pas de recherche de mises à jour.
-- Il se connecte dans deux cas seulement, et uniquement si vous êtes d'accord :
-  - pour installer Lively si vous ne l'avez pas ;
-  - pour télécharger le pack de fonds de départ depuis la page GitHub de ce projet.
+- Il se connecte dans un seul cas, et uniquement si vous êtes d'accord : pour télécharger le pack de fonds de départ depuis la page GitHub de ce projet.
+- En cliquant sur **Obtenir Lively Wallpaper**, la page Microsoft Store de Lively s'ouvre dans votre navigateur. WindowSeat n'installe pas Lively pour vous.
 - Le pack de départ est vérifié avec une empreinte (SHA256) avant d'être décompressé. S'il ne correspond pas exactement, il est supprimé : vous ne recevez donc que les fichiers que nous avons publiés.
 - Vos fonds et vos paramètres restent sur votre ordinateur.
 - Il s'exécute uniquement avec votre compte utilisateur, jamais en tant qu'administrateur.

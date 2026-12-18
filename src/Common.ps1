@@ -10,7 +10,6 @@ $WsDefaultWallpaperFolder = Join-Path $WsDataDir 'Wallpapers'
 $WsExtensions             = '.mp4', '.webm', '.mkv', '.mov', '.avi', '.wmv', '.gif', '.jpg', '.jpeg', '.png', '.webp', '.bmp'
 $WsSystemDir              = [Environment]::SystemDirectory
 $WsPowerShell             = Join-Path $WsSystemDir 'WindowsPowerShell\v1.0\powershell.exe'
-$WsWinget                 = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\winget.exe'
 
 # Check ancestors from the drive down, before looking up anything through a directory link.
 # Offline, RecallOnOpen and RecallOnDataAccess can cause Windows to fetch cloud files.

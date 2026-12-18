@@ -17,7 +17,7 @@ $uia = [Windows.Automation.AutomationElement]
 $walker = [Windows.Automation.TreeWalker]::ControlViewWalker
 $appScript = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\src\App.ps1'))
 $powershell = Join-Path ([Environment]::SystemDirectory) 'WindowsPowerShell\v1.0\powershell.exe'
-$liveIds = 'WallStatus', 'SavedText', 'AboutStatus', 'WelcomeStatus', 'WelcomeLivelyStatus'
+$liveIds = 'WallStatus', 'SavedText', 'AboutStatus', 'WelcomeStatus'
 $typesToName = 'Button', 'CheckBox', 'RadioButton', 'ComboBox', 'ListItem', 'Hyperlink', 'Edit', 'Text', 'TabItem'
 
 function Get-TypeName($Element) { $Element.Current.ControlType.ProgrammaticName -replace '^ControlType\.', '' }
@@ -129,8 +129,6 @@ try {
         $data = Join-Path $local 'Windowseat'
         $walls = Join-Path $data 'Wallpapers'
         [void][IO.Directory]::CreateDirectory((Join-Path $walls 'Sub'))
-        [void][IO.Directory]::CreateDirectory((Join-Path $local 'Microsoft\WindowsApps'))
-        [IO.File]::WriteAllBytes((Join-Path $local 'Microsoft\WindowsApps\winget.exe'), [byte[]]@())   # only its presence shows the install button
         [IO.File]::WriteAllBytes((Join-Path $walls 'one.png'), $png)
         [IO.File]::WriteAllBytes((Join-Path $walls 'Sub\two.png'), $png)
         [IO.File]::WriteAllBytes((Join-Path $walls 'clip.mp4'), [byte[]](0..63))

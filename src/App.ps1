@@ -23,8 +23,8 @@ if ($ExecutionContext.SessionState.LanguageMode -eq 'ConstrainedLanguage') {
 . "$PSScriptRoot\Common.ps1"
 . "$PSScriptRoot\Schedule.ps1"   # Set-WindowseatSchedule
 . "$PSScriptRoot\Rotate.ps1"     # Get-WallpaperFiles
-. "$PSScriptRoot\Install.ps1"    # Set-WsShortcuts, Install-WsLively, Initialize-WsLively
-# Dot-sourcing those rebinds their parameter names in this scope, so never use $Auto, $File, $Mode, $IntervalHours, $Silent, $StarterPack, $LivelyOnly or $FromPackage here.
+. "$PSScriptRoot\Install.ps1"    # Set-WsShortcuts, Initialize-WsLively
+# Dot-sourcing those rebinds their parameter names in this scope, so never use $Auto, $File, $Mode, $IntervalHours, $Silent, $StarterPack or $FromPackage here.
 
 $WsGithubPage = 'https://github.com/c-o-d-e-r-s-a/windowseat'
 $WsRtlLocales = 'ar', 'he', 'fa', 'ur'
@@ -89,7 +89,7 @@ function Get-WsPreviewUri([string]$Path) {
 function Start-WsPowerShell([string]$Script, [string[]]$Arguments) {
     $line = "-NoProfile -ExecutionPolicy Bypass -File `"$Script`""
     foreach ($a in $Arguments) {
-        if ($a -in '-File','-Destination','-ShowDone','-LivelyOnly') { $line += " $a" }
+        if ($a -in '-File','-Destination','-ShowDone') { $line += " $a" }
         elseif ((Test-WsLocalPath $a -AllowMissing) -and -not $a.EndsWith('\')) { $line += " `"$a`"" }
         else { throw 'Invalid WindowSeat argument' }
     }
@@ -552,14 +552,10 @@ $xaml = @'
         <TextBlock Style="{StaticResource Heading}" Text="@@welcomeTitle@@" Margin="0,0,0,6"/>
         <TextBlock Style="{StaticResource Note}" Text="@@welcomeIntro@@"/>
         <Border x:Name="WelcomeLively" Style="{StaticResource Banner}" Visibility="Collapsed" Margin="0,24,0,0">
-          <StackPanel>
-            <TextBlock Text="@@livelyAskInstall@@" TextWrapping="Wrap" Margin="0,0,0,12"/>
-            <WrapPanel>
-              <Button x:Name="WelcomeInstallLively" Style="{StaticResource Primary}" Content="@@welcomeLivelyInstall@@"/>
-              <Button x:Name="WelcomeGetLively" Content="@@livelyMissingButton@@"/>
-            </WrapPanel>
-            <TextBlock x:Name="WelcomeLivelyStatus" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
-          </StackPanel>
+          <DockPanel LastChildFill="True">
+            <Button x:Name="WelcomeGetLively" DockPanel.Dock="Right" Content="@@livelyMissingButton@@" Margin="12,0,0,0"/>
+            <TextBlock Text="@@livelyMissingBanner@@" TextWrapping="Wrap" VerticalAlignment="Center"/>
+          </DockPanel>
         </Border>
         <TextBlock Style="{StaticResource SubHeading}" Text="@@themeGroupTitle@@"/>
         <GroupBox Style="{StaticResource PlainGroup}" AutomationProperties.Name="@@themeGroupTitle@@"><StackPanel Orientation="Horizontal">
@@ -771,7 +767,7 @@ function Update-WsLivelyBanner { $ui.LivelyBanner.Visibility = if (Find-Lively) 
 
 # WPF does not tell screen readers when a TextBlock's text changes, so every status line announces itself (the XAML marks them as live regions).
 $textChanged = [ComponentModel.DependencyPropertyDescriptor]::FromProperty([Windows.Controls.TextBlock]::TextProperty, [Windows.Controls.TextBlock])
-foreach ($name in 'WallStatus', 'SavedText', 'AboutStatus', 'WelcomeStatus', 'WelcomeLivelyStatus') {
+foreach ($name in 'WallStatus', 'SavedText', 'AboutStatus', 'WelcomeStatus') {
     $textChanged.AddValueChanged($ui[$name], {
         param($s, $e)
         if ($s.Text) { [Windows.Automation.Peers.UIElementAutomationPeer]::CreatePeerForElement($s).RaiseAutomationEvent('LiveRegionChanged') }
@@ -1378,31 +1374,8 @@ if ($script:WsReleaseMb -and -not (Test-StarterPackComplete $script:WsConfig.wal
     $ui.WelcomeStarterBox.Visibility = 'Collapsed'
     $ui.WelcomeStarter.IsChecked = $false
 }
-if (-not (Find-LivelyInstall)) {
-    $ui.WelcomeLively.Visibility = 'Visible'
-    if (-not [IO.File]::Exists($WsWinget)) { $ui.WelcomeInstallLively.Visibility = 'Collapsed' }
-}
+if (-not (Find-LivelyInstall)) { $ui.WelcomeLively.Visibility = 'Visible' }
 $ui.WelcomeGetLively.Add_Click({ Open-WsWebPage $WsLivelyDownloadPage })
-$ui.WelcomeInstallLively.Add_Click({
-    $ui.WelcomeInstallLively.IsEnabled = $false
-    $ui.WelcomeStart.IsEnabled = $false
-    $ui.WelcomeLivelyStatus.Text = Get-Text 'welcomeLivelyInstalling'
-    Wait-WsProcess (Start-WsPowerShell "$PSScriptRoot\Install.ps1" @('-LivelyOnly')) {
-        param($code)
-        $ui.WelcomeStart.IsEnabled = $true
-        if ($code -eq 0) {
-            $ui.WelcomeInstallLively.Visibility = 'Collapsed'
-            $ui.WelcomeGetLively.Visibility = 'Collapsed'
-            $ui.WelcomeLivelyStatus.Text = Get-Text 'welcomeLivelyDone'
-            Set-WsFocus $ui.WelcomeStart
-            Update-WsLivelyBanner
-        } else {
-            $ui.WelcomeInstallLively.IsEnabled = $true
-            $ui.WelcomeLivelyStatus.Text = Get-Text 'welcomeLivelyFailed' (Get-Text 'livelyMissingButton')
-            Set-WsFocus $ui.WelcomeInstallLively
-        }
-    }
-})
 
 # welcomeDone is saved before the rotation starts, because Rotate.ps1 rewrites state.json when it finishes.
 function Complete-WsWelcome {
@@ -1414,7 +1387,6 @@ function Complete-WsWelcome {
         Write-Log "App: welcome state save failed: $($_.Exception.Message)"
         $ui.WelcomeStatus.Text = Get-Text 'saveFailed'
         $ui.WelcomeStart.IsEnabled = $true
-        $ui.WelcomeInstallLively.IsEnabled = $true
         return
     }
     Write-Log 'App: welcome finished'
@@ -1428,7 +1400,6 @@ function Complete-WsWelcome {
 
 $ui.WelcomeStart.Add_Click({
     $ui.WelcomeStart.IsEnabled = $false
-    $ui.WelcomeInstallLively.IsEnabled = $false
     $ui.WelcomeStatus.Text = Get-Text 'welcomeWorking'
     try {
         $config = Get-Config
@@ -1444,7 +1415,6 @@ $ui.WelcomeStart.Add_Click({
         Write-Log "App: welcome start failed: $($_.Exception.Message)"
         $ui.WelcomeStatus.Text = Get-Text 'saveFailed'
         $ui.WelcomeStart.IsEnabled = $true
-        $ui.WelcomeInstallLively.IsEnabled = $true
     }
 })
 

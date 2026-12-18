@@ -17,7 +17,7 @@ WindowSeat memberi desktop Windows Anda wallpaper yang bergerak (video pendek ya
 - Komputer dengan **Windows 10 atau Windows 11**
 - Koneksi internet **hanya saat memasang**. Setelah itu semuanya berjalan tanpa internet.
 
-WindowSeat memakai aplikasi gratis [Lively Wallpaper](https://github.com/rocksdanister/lively) untuk memutar video. Jika Anda belum punya, WindowSeat membantu Anda mendapatkannya dari sumber resmi.
+WindowSeat memakai aplikasi gratis [Lively Wallpaper](https://github.com/rocksdanister/lively) untuk memutar video. Jika Anda belum punya, WindowSeat membuka halamannya di [Microsoft Store](https://apps.microsoft.com/detail/9ntm2qc6qws7) agar Anda bisa memasangnya.
 
 ## Memasang
 
@@ -99,9 +99,8 @@ Buka **Settings → Apps → Installed apps** di Windows, cari **WindowSeat**, l
 ## Privasi Anda
 
 - WindowSeat **tidak pernah terhubung ke internet dengan sendirinya**. Tidak ada akun, iklan, pelacakan, atau pemeriksaan pembaruan.
-- Ia hanya online dalam dua kasus, dan hanya jika Anda setuju:
-  - untuk memasang Lively jika Anda belum punya;
-  - untuk mengunduh paket wallpaper awal dari halaman GitHub proyek ini.
+- Ia hanya online dalam satu kasus, dan hanya jika Anda setuju: untuk mengunduh paket wallpaper awal dari halaman GitHub proyek ini.
+- Mengklik **Dapatkan Lively Wallpaper** membuka halaman Microsoft Store Lively di browser Anda. WindowSeat tidak memasang Lively untuk Anda.
 - Paket awal diperiksa dengan sidik jari (SHA256) sebelum diekstrak. Jika tidak cocok persis, paket dihapus, sehingga Anda hanya mendapat file yang kami terbitkan.
 - Wallpaper dan pengaturan Anda tetap ada di komputer Anda.
 - Ia hanya berjalan dengan akun pengguna Anda, tidak pernah sebagai administrator.

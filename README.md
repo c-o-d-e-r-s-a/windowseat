@@ -108,9 +108,8 @@ Open Windows **Settings → Apps → Installed apps**, find **WindowSeat**, and 
 ## Your privacy
 
 - WindowSeat **never connects to the internet on its own**. It has no accounts, no ads, no tracking, and no update checks.
-- It goes online in only two cases, and only if you agree:
-  - to install Lively if you don't have it;
-  - to download the starter wallpaper pack from this project's GitHub page.
+- It goes online in only one case, and only if you agree: to download the starter wallpaper pack from this project's GitHub page.
+- Clicking **Get Lively Wallpaper** opens Lively's Microsoft Store page in your browser. WindowSeat does not install Lively for you.
 - The starter pack is checked against a fingerprint (SHA256) before it's unpacked. If it doesn't match exactly, it's deleted, so you only ever get the files we published.
 - Your wallpapers and settings stay on your computer.
 - It runs only as your user account, never as administrator.

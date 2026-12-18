@@ -17,7 +17,7 @@ WindowSeat 为你的 Windows 桌面设置动态壁纸（一段循环播放的短
 - 一台安装了 **Windows 10 或 Windows 11** 的电脑
 - **仅在安装时**需要联网。之后一切都可离线使用。
 
-WindowSeat 使用免费应用 [Lively Wallpaper](https://github.com/rocksdanister/lively) 播放视频。如果你没有安装它，WindowSeat 会帮你从官方来源获取。
+WindowSeat 使用免费应用 [Lively Wallpaper](https://github.com/rocksdanister/lively) 播放视频。如果你没有安装它，WindowSeat 会在 [Microsoft Store](https://apps.microsoft.com/detail/9ntm2qc6qws7) 中打开其页面，供你安装。
 
 ## 安装
 
@@ -99,9 +99,8 @@ WindowSeat 使用免费应用 [Lively Wallpaper](https://github.com/rocksdaniste
 ## 你的隐私
 
 - WindowSeat **绝不会自行连接互联网**。它没有账户、没有广告、没有跟踪，也不检查更新。
-- 只有两种情况会联网，而且只在你同意时：
-  - 在你没有 Lively 时安装它；
-  - 从本项目的 GitHub 页面下载入门壁纸包。
+- 只有一种情况会联网，而且只在你同意时：从本项目的 GitHub 页面下载入门壁纸包。
+- 点击**获取 Lively Wallpaper**会在浏览器中打开 Lively 的 Microsoft Store 页面。WindowSeat 不会替你安装 Lively。
 - 入门壁纸包在解压前会用指纹（SHA256）校验。如果不完全一致，就会被删除，因此你得到的只会是我们发布的文件。
 - 你的壁纸和设置都保存在你的电脑上。
 - 它只以你的用户账户运行，绝不以管理员身份运行。

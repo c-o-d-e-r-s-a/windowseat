@@ -17,7 +17,7 @@ WindowSeat, Windows masaüstünüze hareketli bir duvar kağıdı (gün batımı
 - **Windows 10 veya Windows 11** yüklü bir bilgisayar
 - İnternet bağlantısı **yalnızca yükleme sırasında**. Sonrasında her şey çevrimdışı çalışır.
 
-WindowSeat, videoları oynatmak için ücretsiz [Lively Wallpaper](https://github.com/rocksdanister/lively) uygulamasını kullanır. Sizde yoksa WindowSeat onu resmi kaynağından almanıza yardım eder.
+WindowSeat, videoları oynatmak için ücretsiz [Lively Wallpaper](https://github.com/rocksdanister/lively) uygulamasını kullanır. Sizde yoksa WindowSeat, yükleyebilmeniz için [Microsoft Store](https://apps.microsoft.com/detail/9ntm2qc6qws7) sayfasını açar.
 
 ## Yükleme
 
@@ -99,9 +99,8 @@ Windows'ta **Ayarlar → Uygulamalar → Yüklü uygulamalar**'ı açın, **Wind
 ## Gizliliğiniz
 
 - WindowSeat **kendi kendine asla internete bağlanmaz**. Hesap, reklam, izleme ve güncelleme denetimi yoktur.
-- Yalnızca iki durumda çevrimiçi olur ve yalnızca siz kabul ederseniz:
-  - Sizde yoksa Lively'yi yüklemek için;
-  - Başlangıç duvar kağıdı paketini bu projenin GitHub sayfasından indirmek için.
+- Yalnızca bir durumda çevrimiçi olur ve yalnızca siz kabul ederseniz: başlangıç duvar kağıdı paketini bu projenin GitHub sayfasından indirmek için.
+- **Lively Wallpaper'ı edin** düğmesine tıklamak, tarayıcıda Lively'nin Microsoft Store sayfasını açar. WindowSeat sizin için Lively'yi yüklemez.
 - Başlangıç paketi, açılmadan önce bir parmak izi (SHA256) ile denetlenir. Tam olarak eşleşmezse silinir; böylece yalnızca bizim yayımladığımız dosyaları alırsınız.
 - Duvar kağıtlarınız ve ayarlarınız bilgisayarınızda kalır.
 - Yalnızca kullanıcı hesabınızla çalışır, hiçbir zaman yönetici olarak çalışmaz.

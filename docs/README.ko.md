@@ -17,7 +17,7 @@ WindowSeat은 Windows 바탕 화면에 움직이는 배경화면(해 질 녘에 
 - **Windows 10 또는 Windows 11**이 설치된 컴퓨터
 - 인터넷 연결은 **설치하는 동안에만** 필요합니다. 그 후에는 모든 것이 오프라인으로 작동합니다.
 
-WindowSeat은 동영상을 재생하기 위해 무료 앱 [Lively Wallpaper](https://github.com/rocksdanister/lively)를 사용합니다. 설치되어 있지 않으면 WindowSeat이 공식 사이트에서 받을 수 있도록 도와줍니다.
+WindowSeat은 동영상을 재생하기 위해 무료 앱 [Lively Wallpaper](https://github.com/rocksdanister/lively)를 사용합니다. 설치되어 있지 않으면 WindowSeat이 [Microsoft Store](https://apps.microsoft.com/detail/9ntm2qc6qws7) 페이지를 열어 설치할 수 있게 합니다.
 
 ## 설치
 
@@ -99,9 +99,8 @@ Windows **설정 → 앱 → 설치된 앱**을 열고 **WindowSeat**을 찾아 
 ## 개인정보
 
 - WindowSeat은 **스스로 인터넷에 연결하지 않습니다.** 계정, 광고, 추적, 업데이트 확인이 없습니다.
-- 인터넷에 연결하는 경우는 두 가지뿐이며, 동의한 경우에만 연결합니다.
-  - Lively가 없을 때 Lively를 설치하기 위해
-  - 이 프로젝트의 GitHub 페이지에서 기본 배경화면 팩을 내려받기 위해
+- 인터넷에 연결하는 경우는 한 가지뿐이며, 동의한 경우에만 연결합니다. 이 프로젝트의 GitHub 페이지에서 기본 배경화면 팩을 내려받을 때입니다.
+- **Lively Wallpaper 받기**를 클릭하면 브라우저에서 Lively의 Microsoft Store 페이지가 열립니다. WindowSeat은 Lively를 대신 설치하지 않습니다.
 - 기본 팩은 압축을 풀기 전에 지문(SHA256)으로 확인합니다. 정확히 일치하지 않으면 삭제되므로 우리가 게시한 파일만 받게 됩니다.
 - 배경화면과 설정은 내 컴퓨터에만 있습니다.
 - 내 사용자 계정으로만 실행되며, 관리자 권한으로는 실행되지 않습니다.

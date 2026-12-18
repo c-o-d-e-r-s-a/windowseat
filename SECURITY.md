@@ -26,9 +26,8 @@ Not a security problem? Use a normal [issue](../../issues) for bugs and ideas.
 ## What WindowSeat does not do
 
 - No telemetry, no accounts, no ads, no update checks.
-- No network access while it runs. The only exceptions happen **only when you ask**:
-  1. Installing Lively Wallpaper with `winget`, after you agree.
-  2. Downloading the starter wallpaper pack from this project's own GitHub Release, after you tick the box or click the button. The size is shown first. The download is accepted only from `github.com` and GitHub's own download hosts over HTTPS, only if its SHA256 matches `packs/starter/release.json`, and only the allowed file types are unpacked (no path tricks). A silent install (winget, Store, `/VERYSILENT`) never downloads it.
+- No network access while it runs. The only exception happens **only when you ask**: downloading the starter wallpaper pack from this project's own GitHub Release, after you tick the box or click the button. The size is shown first. The download is accepted only from `github.com` and GitHub's own download hosts over HTTPS, only if its SHA256 matches `packs/starter/release.json`, and only the allowed file types are unpacked (no path tricks). A silent install (winget, Store, `/VERYSILENT`) never downloads it.
+- **Get Lively Wallpaper** opens Lively's Microsoft Store page in your browser when you click it. WindowSeat does not install Lively for you.
 - Links in the app open in your browser only when you click them, and only `https://` and `http://` links are opened.
 - It does not run any file from your wallpapers folder. Only picture and video file types are ever passed to Lively.
 

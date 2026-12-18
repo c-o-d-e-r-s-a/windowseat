@@ -17,7 +17,7 @@ O WindowSeat dá à sua área de trabalho do Windows um papel de parede em movim
 - Um computador com **Windows 10 ou Windows 11**
 - Conexão com a internet **somente durante a instalação**. Depois disso, tudo funciona offline.
 
-O WindowSeat usa o aplicativo gratuito [Lively Wallpaper](https://github.com/rocksdanister/lively) para reproduzir os vídeos. Se você não o tem, o WindowSeat ajuda você a obtê-lo na fonte oficial.
+O WindowSeat usa o aplicativo gratuito [Lively Wallpaper](https://github.com/rocksdanister/lively) para reproduzir os vídeos. Se você não o tem, o WindowSeat abre a página dele na [Microsoft Store](https://apps.microsoft.com/detail/9ntm2qc6qws7) para você instalá-lo.
 
 ## Instalar
 
@@ -99,9 +99,8 @@ Abra **Configurações → Aplicativos → Aplicativos instalados** do Windows, 
 ## Sua privacidade
 
 - O WindowSeat **nunca se conecta à internet por conta própria**. Não tem contas, anúncios, rastreamento nem verificação de atualizações.
-- Ele só fica online em dois casos, e somente se você concordar:
-  - para instalar o Lively, se você não o tem;
-  - para baixar o pacote inicial de papéis de parede da página do projeto no GitHub.
+- Ele só fica online em um caso, e somente se você concordar: para baixar o pacote inicial de papéis de parede da página do projeto no GitHub.
+- Clicar em **Obter Lively Wallpaper** abre a página do Lively na Microsoft Store no navegador. O WindowSeat não instala o Lively para você.
 - O pacote inicial é verificado por uma impressão digital (SHA256) antes de ser extraído. Se ela não coincidir exatamente, o pacote é apagado, então você só recebe os arquivos que publicamos.
 - Seus papéis de parede e configurações ficam no seu computador.
 - Ele roda somente com a sua conta de usuário, nunca como administrador.

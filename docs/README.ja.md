@@ -17,7 +17,7 @@ WindowSeat は、Windows のデスクトップに動く壁紙 (夕暮れに通�
 - **Windows 10 または Windows 11** のコンピューター
 - インターネット接続は**インストール中だけ**必要です。その後はすべてオフラインで動きます。
 
-WindowSeat は、動画の再生に無料アプリ [Lively Wallpaper](https://github.com/rocksdanister/lively) を使います。お持ちでない場合は、WindowSeat が公式の入手先から取得するのを手伝います。
+WindowSeat は、動画の再生に無料アプリ [Lively Wallpaper](https://github.com/rocksdanister/lively) を使います。お持ちでない場合は、WindowSeat が [Microsoft Store](https://apps.microsoft.com/detail/9ntm2qc6qws7) のページを開き、インストールできるようにします。
 
 ## インストール
 
@@ -99,9 +99,8 @@ Windows の**設定 → アプリ → インストールされているアプリ
 ## プライバシー
 
 - WindowSeat は、**自分からインターネットに接続することはありません**。アカウント、広告、追跡、更新の確認はありません。
-- インターネットに接続するのは次の 2 つの場合だけで、同意した場合に限ります。
-  - Lively がない場合に、Lively をインストールするとき
-  - このプロジェクトの GitHub ページからスターター壁紙パックをダウンロードするとき
+- インターネットに接続するのは 1 つの場合だけで、同意した場合に限ります。このプロジェクトの GitHub ページからスターター壁紙パックをダウンロードするときです。
+- **Lively Wallpaper を入手** をクリックすると、ブラウザーで Lively の Microsoft Store ページが開きます。WindowSeat は Lively をインストールしません。
 - スターターパックは、展開する前にフィンガープリント (SHA256) で確認されます。完全に一致しない場合は削除されるので、私たちが公開したファイルだけが手に入ります。
 - 壁紙と設定は、お使いのコンピューターに保存されます。
 - あなたのユーザーアカウントでのみ動作し、管理者としては動作しません。

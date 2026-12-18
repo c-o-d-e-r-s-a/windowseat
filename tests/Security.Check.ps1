@@ -71,10 +71,10 @@ try {
     $starter = $markup.SelectSingleNode("//*[local-name()='CheckBox' and @*[local-name()='Name']='WelcomeStarter']")
     Assert ($starter.IsChecked -eq 'False') 'starter pack requires an explicit choice at welcome'
     $install = Get-Content -LiteralPath "$PSScriptRoot\..\src\Install.ps1" -Raw -Encoding UTF8
-    Assert ($install.Contains('if ($StarterPack -and -not $Silent)') -and $install.Contains('if ($Silent -and $LivelyOnly) { exit 1 }')) 'silent install does not request either download'
+    Assert ($install.Contains('if ($StarterPack -and -not $Silent)') -and $install -notmatch 'Install-WsLively|rocksdanister\.LivelyWallpaper') 'install never downloads Lively'
     $setup = Get-Content -LiteralPath "$PSScriptRoot\..\installer\windowseat.iss" -Raw -Encoding UTF8
     Assert ($setup -match '\\Install\.ps1.*" -Silent\b') 'setup uses silent install'
-    Assert ($setup -match '(?m)^Filename: .*App\.ps1.*\bskipifsilent\b' -and $setup -notmatch '-StarterPack|-LivelyOnly') 'silent setup skips the app and optional downloads'
+    Assert ($setup -match '(?m)^Filename: .*App\.ps1.*\bskipifsilent\b' -and $setup -notmatch '-StarterPack') 'silent setup skips the app and optional downloads'
 
     $workflow = Get-Content -LiteralPath "$PSScriptRoot\..\.github\workflows\release.yml" -Raw -Encoding UTF8
     Assert ($workflow.Contains("tags: ['v*']") -and $workflow -notmatch 'pull_request') 'release is tag-only'

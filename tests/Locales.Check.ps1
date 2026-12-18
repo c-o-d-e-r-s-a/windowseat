@@ -29,9 +29,7 @@ foreach ($f in $files) {
         Assert (($want -join ',') -eq ($got -join ',')) "$name $key placeholders differ: want [$want] got [$got]"
         Assert (($en.$key -split "`n").Count -eq ($loc.$key -split "`n").Count) "$name $key line breaks differ"
     }
-    # The text in installDone and livelyManual must name the real shortcuts.
     Assert ($loc.installDone.Contains($loc.shortcutSettings)) "$name installDone does not contain shortcutSettings"
-    Assert ($loc.livelyManual.Contains($loc.shortcutChangeNow)) "$name livelyManual does not contain shortcutChangeNow"
     Assert ($loc.shortcutSettings -ceq 'WindowSeat' -and $loc.appName -ceq 'WindowSeat') "$name must keep the app and shortcut name WindowSeat"
     Assert ($loc.shortcutChangeNow -eq $loc.changeNowButton) "$name shortcutChangeNow differs from changeNowButton"
     Assert ($loc.shortcutSettings -notmatch '[\\/:*?"<>|]' -and $loc.shortcutChangeNow -notmatch '[\\/:*?"<>|]' -and $loc.shortcutMyWallpapers -notmatch '[\\/:*?"<>|]') "$name has a shortcut name with characters not allowed in file names"

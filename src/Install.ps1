@@ -4,7 +4,6 @@ param(
     [string]$Mode,
     [switch]$Silent,
     [switch]$StarterPack,
-    [switch]$LivelyOnly,  # the app's welcome screen: only install and start Lively; exit 1 if that failed
     [switch]$FromPackage  # the MSIX build, run by App.ps1 on every launch: sync program files + package.json, nothing else
 )
 
@@ -97,16 +96,6 @@ function Set-WsShortcuts([string]$WallpaperFolder, [switch]$NoAppShortcut) {
     }
 }
 
-# Installs Lively with winget, without a window. Returns Find-LivelyInstall's result: $null if it failed or winget is missing.
-function Install-WsLively {
-    if (-not [IO.File]::Exists($WsWinget)) { return $null }
-    Write-Log 'Installing Lively with winget'
-    $p = Start-Process -FilePath $WsWinget -Wait -PassThru -WindowStyle Hidden -ArgumentList `
-        'install --id rocksdanister.LivelyWallpaper -e --silent --accept-package-agreements --accept-source-agreements'
-    Write-Log "winget exited with code $($p.ExitCode)"
-    Find-LivelyInstall
-}
-
 # Starts Lively and waits for the Settings.json it writes on its first run (rotation needs it).
 function Initialize-WsLively($Lively) {
     if (-not (Get-Process Lively -ErrorAction SilentlyContinue)) { Write-Log 'Starting Lively'; Start-Lively $Lively }
@@ -121,14 +110,6 @@ function Initialize-WsLively($Lively) {
 }
 
 if ($MyInvocation.InvocationName -eq '.') { return }
-
-if ($Silent -and $LivelyOnly) { exit 1 }
-if ($LivelyOnly) {
-    $lively = Install-WsLively
-    if (-not $lively) { exit 1 }
-    Initialize-WsLively $lively
-    exit 0
-}
 
 # App.ps1 calls this on every launch when it detects it's running from the package (Test-WsRunningFromPackage): there is no
 # setup .exe or winget step for the Store, so this is the only place that keeps %LOCALAPPDATA%\Programs\Windowseat in sync
@@ -171,18 +152,9 @@ try {
 
     $lively = Find-LivelyInstall
     if (-not $lively) {
-        $winget = [IO.File]::Exists($WsWinget)
-        if ($Silent) {
-            # A silent install (setup .exe, winget, Store) can't ask and must show nothing; the app's welcome screen asks.
-            Write-Log 'Lively is not installed; the app will ask the user'
-        } elseif ($winget -and (Show-WsMessage (Get-Text 'livelyAskInstall') -YesNo)) { $lively = Install-WsLively }
-        if (-not $lively -and -not $Silent) {
-            Write-Log "Lively is not installed; opening $WsLivelyDownloadPage"
-            Start-Process $WsLivelyDownloadPage
-            [void](Show-WsMessage (Get-Text 'livelyManual'))
-        }
-    }
-    if ($lively) { Initialize-WsLively $lively }
+        # Lively is installed by the user from the Microsoft Store; the app's welcome screen and banner link there.
+        Write-Log 'Lively is not installed; the app will guide the user'
+    } else { Initialize-WsLively $lively }
 
     Save-Config $config
     & "$WsInstallDir\Schedule.ps1" -Mode $config.mode -IntervalHours $config.intervalHours -DailyTime $config.dailyTime

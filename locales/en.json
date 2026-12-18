@@ -8,9 +8,6 @@
   "_comment_shortcutChangeNow": "Start menu shortcut name. Must match changeNowButton. Avoid characters not allowed in Windows file names.",
   "shortcutMyWallpapers": "My wallpapers",
   "_comment_shortcutMyWallpapers": "Start menu shortcut name. Opens a folder. Avoid characters not allowed in Windows file names.",
-  "livelyAskInstall": "WindowSeat needs the free app Lively Wallpaper to play wallpapers. Install Lively now from its official source? This needs an internet connection.",
-  "livelyManual": "Lively Wallpaper was not installed. Its Microsoft Store page will now open in your browser. Install Lively from the Store. Then open the Start menu and click \"Change wallpaper now\".",
-  "_comment_livelyManual": "\"Change wallpaper now\" must match shortcutChangeNow.",
   "installDone": "WindowSeat is installed. Open \"WindowSeat\" from the Start menu to see your wallpapers and choose when they change.",
   "_comment_installDone": "\"WindowSeat\" is the Start menu shortcut (shortcutSettings).",
   "uninstallAsk": "Remove WindowSeat from this computer? Lively Wallpaper will stay installed.",
@@ -116,11 +113,6 @@
   "welcomeIntro": "Make a few quick choices. Then your first wallpaper appears.",
   "welcomeStarter": "Download the starter wallpaper pack ({0} MB)",
   "welcomeStarterNote": "A free collection of public-domain wallpapers. It needs the internet once.",
-  "welcomeLivelyInstall": "Install Lively Wallpaper",
-  "welcomeLivelyInstalling": "Installing Lively Wallpaper. This can take a few minutes...",
-  "welcomeLivelyDone": "Lively Wallpaper is installed.",
-  "welcomeLivelyFailed": "Lively Wallpaper could not be installed this way. Click \"{0}\" to get it from its website.",
-  "_comment_welcomeLivelyFailed": "{0} is the button from livelyMissingButton.",
   "welcomeStart": "Start",
   "welcomeWorking": "Getting your wallpapers ready..."
 }
