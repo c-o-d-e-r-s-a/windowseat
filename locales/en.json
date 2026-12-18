@@ -9,7 +9,7 @@
   "shortcutMyWallpapers": "My wallpapers",
   "_comment_shortcutMyWallpapers": "Start menu shortcut name. Opens a folder. Avoid characters not allowed in Windows file names.",
   "livelyAskInstall": "WindowSeat needs the free app Lively Wallpaper to play wallpapers. Install Lively now from its official source? This needs an internet connection.",
-  "livelyManual": "Lively Wallpaper was not installed. Its download page will now open in your browser. Install Lively from that page. Then open the Start menu and click \"Change wallpaper now\".",
+  "livelyManual": "Lively Wallpaper was not installed. Its Microsoft Store page will now open in your browser. Install Lively from the Store. Then open the Start menu and click \"Change wallpaper now\".",
   "_comment_livelyManual": "\"Change wallpaper now\" must match shortcutChangeNow.",
   "installDone": "WindowSeat is installed. Open \"WindowSeat\" from the Start menu to see your wallpapers and choose when they change.",
   "_comment_installDone": "\"WindowSeat\" is the Start menu shortcut (shortcutSettings).",

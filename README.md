@@ -15,7 +15,7 @@ WindowSeat gives your Windows desktop a moving wallpaper (a short, looping video
 - A computer with **Windows 10 or Windows 11**
 - An internet connection **only while you install it**. After that, everything works offline.
 
-WindowSeat uses the free app [Lively Wallpaper](https://github.com/rocksdanister/lively) to play the videos. If you don't have it, WindowSeat helps you get it from the official source.
+WindowSeat uses the free app [Lively Wallpaper](https://github.com/rocksdanister/lively) to play the videos. If you don't have it, WindowSeat opens its page in the [Microsoft Store](https://apps.microsoft.com/detail/9ntm2qc6qws7) so you can install it.
 
 ## Install
 

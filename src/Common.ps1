@@ -296,7 +296,7 @@ function Test-WsRunningFromPackage([string]$ScriptRoot, $Package) {
 
 $WsLivelyView = Join-Path $env:LOCALAPPDATA 'Lively Wallpaper'
 # User-facing "get Lively" link (banner, welcome, non-silent Install). ponytail: switch to the Store apps link once Store Lively is verified.
-$WsLivelyDownloadPage = 'https://livelywallpaper.net/'
+$WsLivelyDownloadPage = 'https://apps.microsoft.com/detail/9ntm2qc6qws7'
 
 # Returns @{ Exe; DataDir; Store } or $null. Works before Lively's first run, when Settings.json doesn't exist yet.
 # The Microsoft Store version keeps its data in its package's LocalCache, but sees (and expects in commands) %LOCALAPPDATA%\Lively Wallpaper.
