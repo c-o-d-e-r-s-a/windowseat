@@ -73,7 +73,8 @@ To stop automatic changes for a while, pick **Never (I change it myself)**. When
 
 ## Add or remove wallpapers
 
-- **Add your own:** click **Open my wallpapers folder** in the app and drop video files (`.mp4`, `.webm`) into it. WindowSeat picks them up automatically.
+- **Add your own:** click **Open my wallpapers folder** in the app and drop videos, GIFs or pictures (`.mp4`, `.webm`, `.gif`, `.jpg`, `.png` and more) into it. WindowSeat picks them up automatically.
+- **Use wallpapers you saved in Lively:** in **Settings**, tick **Also use wallpapers from Lively's library**. The videos, GIFs and pictures in Lively's library (the Gallery and My Wallpapers lists) join the rotation. Wallpapers WindowSeat itself added to Lively are not counted twice. Web wallpapers and programs are not used. They are listed on the Wallpapers page too, marked *From Lively's library*. If a video in Lively's library is the same file as one in your wallpapers folder, it is listed only once.
 - **Remove one:** delete it from that folder.
 - **Remove all the starter wallpapers:** delete the **Starter pack** folder.
 - **Get the starter wallpapers later:** click **Download starter wallpapers** on the app's Wallpapers page.

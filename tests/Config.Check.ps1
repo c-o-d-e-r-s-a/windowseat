@@ -22,6 +22,12 @@ try {
     Assert ($c.mode -eq 'daily') 'valid value is read'
     Assert ($c.intervalHours -eq 6 -and $c.dailyTime -eq '09:00' -and $c.order -eq 'shuffle' -and $c.paused -eq $false -and $c.wallpaperFolder -eq $WsDefaultWallpaperFolder) 'invalid values fall back to defaults'
 
+    Assert ($c.useLivelyLibrary -eq $false) 'useLivelyLibrary is off by default'
+    Set-Content -LiteralPath $path -Value '{ "useLivelyLibrary": true }' -Encoding UTF8
+    Assert ((Get-Config $path).useLivelyLibrary -eq $true) 'useLivelyLibrary true is read'
+    Set-Content -LiteralPath $path -Value '{ "useLivelyLibrary": "yes" }' -Encoding UTF8
+    Assert ((Get-Config $path).useLivelyLibrary -eq $false) 'non-boolean useLivelyLibrary falls back to off'
+
     Set-Content -LiteralPath $path -Value '{ "dailyTime": "21:30" }' -Encoding UTF8
     Assert ((Get-Config $path).dailyTime -eq '21:30') 'dailyTime is read'
     Set-Content -LiteralPath $path -Value '{ "dailyTime": "25:99" }' -Encoding UTF8
@@ -59,6 +65,8 @@ try {
 
     Assert ((Get-Text 'appName') -ceq 'WindowSeat') 'Get-Text reads en.json'
     Assert ((Get-Text 'noSuchKey') -eq 'noSuchKey') 'Get-Text falls back to the key'
+    Assert ((Get-Text 'folderCount' 0) -ceq '0 wallpapers in this folder') 'Get-Text fills in a count of 0'
+    Assert ((Get-Text 'folderCount' 7) -ceq '7 wallpapers in this folder') 'Get-Text fills in a count'
 } finally {
     Remove-Item -LiteralPath $dir -Recurse -Force
 }

@@ -173,8 +173,14 @@ try {
     $folder = $config.wallpaperFolder
     if (-not (Test-WsWallpaperFolder $folder) -or -not [IO.Directory]::Exists($folder)) { Write-Log "ERROR: Wallpaper folder unavailable: $folder"; exit 1 }
     $files = Get-WallpaperFiles $folder
-    if (-not $files) { Write-Log "ERROR: No wallpapers found in $folder"; exit 1 }
-    Write-Log "Found $($files.Count) wallpapers in $folder"
+    Write-Log "Found $(@($files).Count) wallpapers in $folder"
+    if ($config.useLivelyLibrary) {
+        # Copies of files already in the wallpaper folder (same SHA-256) are left out.
+        $libraryItems = @(Get-LivelyLibraryItems $lively @(@($files) | ForEach-Object { Join-Path $folder $_ }) @($state.createdImports))
+        Write-Log "Found $($libraryItems.Count) media wallpapers in Lively's library (identical copies skipped)"
+        [string[]]$files = @(@($files) + @($libraryItems | ForEach-Object { $_.Key }) | Where-Object { $_ })
+    }
+    if (-not $files) { Write-Log "ERROR: No wallpapers found in $folder$(if ($config.useLivelyLibrary) { " or Lively's library" })"; exit 1 }
 
     # Lively monitor numbers, primary first; @(0) is a single screen. "different" only matters with more than one.
     $monitors = @(Get-LivelyMonitors $lively)
@@ -183,7 +189,9 @@ try {
 
     if ($File) {
         $pick = Get-WallpaperRelativePath $folder $File
-        if (-not $pick) { Write-Log "ERROR: Not a wallpaper inside ${folder}: $File"; exit 1 }
+        # The app passes the media file of a Lively library item; it is set by its "lively:<id>" key.
+        if (-not $pick) { $pick = Get-LivelyLibraryKeyForFile $lively $File }
+        if (-not $pick) { Write-Log "ERROR: Not a wallpaper inside ${folder} or Lively's library: $File"; exit 1 }
         # One file for one screen: with "different", only the primary screen changes.
         if ($perMonitor) { $monitors = @($monitors[0]) }
         $jobs = @($monitors | ForEach-Object {
@@ -207,14 +215,23 @@ try {
     $failed = $false
     $changed = $false
     foreach ($job in $jobs) {
-        $path = Join-Path $folder $job.Pick
-        if (-not (Get-WallpaperRelativePath $folder $path)) { $failed = $true; continue }
-        $wallpaper = Get-Item -LiteralPath $path -ErrorAction Stop
-        # state.imports is updated after each monitor, so a file shown on several monitors is imported once.
-        $key = "$($job.Pick)|$($wallpaper.Length)"
-        $import = Find-LivelyImport $lively $wallpaper $state.imports[$key]
-        $created = -not $import
-        if ($import) { Write-Log "Reusing Lively import: $import" } else { Write-Log 'No earlier Lively import; passing the file itself' }
+        $isLibrary = $job.Pick.StartsWith('lively:')
+        if ($isLibrary) {
+            # Already in Lively's library: set the folder as it is. Nothing is imported, so nothing is recorded for uninstall.
+            $import = Get-LivelyLibraryFolder $lively $job.Pick
+            if (-not $import) { Write-Log "ERROR: Lively library item is gone or not usable: $($job.Pick)"; $failed = $true; continue }
+            $created = $false
+            Write-Log "Using Lively library item: $import"
+        } else {
+            $path = Join-Path $folder $job.Pick
+            if (-not (Get-WallpaperRelativePath $folder $path)) { $failed = $true; continue }
+            $wallpaper = Get-Item -LiteralPath $path -ErrorAction Stop
+            # state.imports is updated after each monitor, so a file shown on several monitors is imported once.
+            $key = "$($job.Pick)|$($wallpaper.Length)"
+            $import = Find-LivelyImport $lively $wallpaper $state.imports[$key]
+            $created = -not $import
+            if ($import) { Write-Log "Reusing Lively import: $import" } else { Write-Log 'No earlier Lively import; passing the file itself' }
+        }
 
         if (-not (Invoke-LivelySetwp $lively $(if ($import) { $import } else { $wallpaper.FullName }) $job.Monitor)) { $failed = $true; continue }
 
@@ -230,9 +247,11 @@ try {
         if (-not $confirmed) { Write-Log "ERROR: Lively did not switch monitor $($job.Monitor) to the wallpaper (current: $current)."; $failed = $true; continue }
 
         if ($perMonitor) { $state.playedByMonitor["$($job.Monitor)"] = $job.Played } else { $state.played = $job.Played }
-        $state.imports[$key] = $import
-        # Only imports Windowseat caused may be deleted on uninstall; reused ones may predate it.
-        if ($created) { $state.createdImports = @($state.createdImports) + $import }
+        if (-not $isLibrary) {
+            $state.imports[$key] = $import
+            # Only imports Windowseat caused may be deleted on uninstall; reused ones may predate it.
+            if ($created) { $state.createdImports = @($state.createdImports) + $import }
+        }
         $changed = $true
         Write-Log "Wallpaper changed (monitor $($job.Monitor)): $($job.Pick)"
     }

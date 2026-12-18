@@ -133,7 +133,7 @@ function Test-WsDailyTime([string]$Value) {
 
 function Get-Config([string]$Path = $WsConfigPath) {
     $config = [ordered]@{ version = 1; mode = 'unlock'; intervalHours = 6; dailyTime = '09:00'; order = 'shuffle'; screens = 'same'
-                          wallpaperFolder = $WsDefaultWallpaperFolder; paused = $false; language = 'auto'; theme = 'dark' }
+                          wallpaperFolder = $WsDefaultWallpaperFolder; paused = $false; language = 'auto'; theme = 'dark'; useLivelyLibrary = $false }
     $file = Read-Json $Path
     if ($file) {
         foreach ($p in $file.PSObject.Properties) {
@@ -149,6 +149,7 @@ function Get-Config([string]$Path = $WsConfigPath) {
                 'paused'          { $v -is [bool] }
                 'language'        { $v -is [string] -and ($v -eq 'auto' -or $v -match '\A[a-z]{2}(-[a-z]{2,4})?\z') }
                 'theme'           { $v -is [string] -and $v -in 'dark', 'light' }
+                'useLivelyLibrary' { $v -is [bool] }
                 default           { $true }
             }
             if ($valid) { $config[$p.Name] = $v }
@@ -241,7 +242,7 @@ function Get-Text([string]$Key, [Parameter(ValueFromRemainingArguments = $true)]
     }
     foreach ($table in $script:WsTexts) {
         $text = $table.$Key
-        if ($text) { return $(if ($Values) { $text -f $Values } else { $text }) }
+        if ($text) { return $(if ($Values.Count) { $text -f $Values } else { $text }) }
     }
     $Key
 }
@@ -373,6 +374,143 @@ function Find-LivelyImport($Lively, [IO.FileInfo]$File, [string]$Cached) {
     }
 }
 
+# Lively's own library: one folder per item, each with a LivelyInfo.json. setwp on such a folder makes no copy (verified on
+# Store Lively 20262.8.1.0, 2026-12-18). Lively's window shows two parts: Gallery = <WallpaperDir>\wallpapers (its samples
+# and downloads) and My Wallpapers = <WallpaperDir>\SaveData\wptmp (what the user adds with "+"; it also holds WindowSeat's
+# own imports). Both are used. Only plain media is used. Type numbers are
+# Lively's WallpaperType enum (web 1 and video 7 confirmed in real files): video 7, gif 8, picture 11. Web is skipped
+# (its sample items are heavy), app/unity/godot/bizhawk run programs, url/videostream need the network.
+function Test-WsLibraryMediaType($Type) {
+    if ($Type -is [string] -and $Type -in 'video', 'gif', 'picture') { return $true }
+    try { [int]$Type -in 7, 8, 11 } catch { $false }
+}
+
+# The two folders that hold Lively's items, with the prefix of their keys.
+function Get-LivelyLibraryRoots($Lively) {
+    @([pscustomobject]@{ Path = [IO.Path]::Combine($Lively.WallpaperDir, 'wallpapers'); Prefix = 'lively:' },
+      [pscustomobject]@{ Path = [IO.Path]::Combine($Lively.WallpaperDir, 'SaveData\wptmp'); Prefix = 'lively:my/' })
+}
+
+# A folder directly under one of those roots that holds a media wallpaper with its file inside it, as
+# @{ Key; Folder; Media; Length; Title; Thumbnail }, else $null. Key is "lively:<folder name>" (Gallery) or
+# "lively:my/<folder name>" (My Wallpapers): a file path can't contain ":", so keys never collide with the relative paths
+# of files in the wallpaper folder.
+function Get-LivelyLibraryItem($Lively, [string]$Path) {
+    if (-not $Lively.WallpaperDir -or -not $Path) { return }
+    $root = $null
+    foreach ($candidate in Get-LivelyLibraryRoots $Lively) {
+        if ($Path.StartsWith($candidate.Path + '\', [StringComparison]::OrdinalIgnoreCase)) { $root = $candidate; break }
+    }
+    if (-not $root) { return }
+    $name = $Path.Substring($root.Path.Length + 1)
+    if ($name.Contains('\') -or $name -match '\A\.*\z') { return }
+    if (-not (Test-WsLocalPath $Path) -or -not [IO.Directory]::Exists($Path)) { return }
+    $info = Read-Json (Join-Path $Path 'LivelyInfo.json')
+    if (-not $info -or -not (Test-WsLibraryMediaType $info.Type)) { return }
+    # A plain file name inside the folder; an absolute path would point outside Lively's library.
+    if ($info.IsAbsolutePath -eq $true -or $info.FileName -isnot [string] -or $info.FileName -match '[\\/:]') { return }
+    if ($WsExtensions -notcontains [IO.Path]::GetExtension($info.FileName)) { return }
+    $media = Join-Path $Path $info.FileName
+    if (-not (Test-WsLocalPath $media) -or -not [IO.File]::Exists($media)) { return }
+    $length = [IO.FileInfo]::new($media).Length
+    if ($length -le 0) { return }
+    # Lively's own preview picture, used for the list. Optional: without it the app draws a frame itself.
+    $thumbnail = $null
+    if ($info.Thumbnail -is [string] -and $info.Thumbnail -notmatch '[\\/:]' -and
+        [IO.Path]::GetExtension($info.Thumbnail) -in '.jpg', '.jpeg', '.png', '.bmp', '.webp') {
+        $candidate = Join-Path $Path $info.Thumbnail
+        if ((Test-WsLocalPath $candidate) -and [IO.File]::Exists($candidate) -and [IO.FileInfo]::new($candidate).Length -gt 0) { $thumbnail = $candidate }
+    }
+    $title = if ($info.Title -is [string] -and $info.Title.Trim()) { $info.Title.Trim() } else { [IO.Path]::GetFileNameWithoutExtension($info.FileName) }
+    if ($title.Length -gt 120) { $title = $title.Substring(0, 120) }
+    [pscustomobject]@{ Key = "$($root.Prefix)$name"; Folder = $Path; Media = $media; Length = $length; Title = $title; Thumbnail = $thumbnail }
+}
+
+function Test-WsLibraryFolder($Lively, [string]$Path) { [bool](Get-LivelyLibraryItem $Lively $Path) }
+
+# SHA-256 of a file as lower-case hex, or $null if it can't be read. Cached for the life of the process by path, size and date.
+function Get-WsFileSha256([string]$Path) {
+    try {
+        if (-not (Test-WsLocalPath $Path)) { return $null }
+        if ($null -eq $script:WsHashCache) { $script:WsHashCache = @{} }
+        $info = [IO.FileInfo]::new($Path)
+        $cacheKey = "$Path|$($info.Length)|$($info.LastWriteTimeUtc.Ticks)"
+        if ($script:WsHashCache.ContainsKey($cacheKey)) { return $script:WsHashCache[$cacheKey] }
+        $stream = [IO.File]::Open($Path, 'Open', 'Read', 'ReadWrite, Delete')
+        try {
+            $sha = [Security.Cryptography.SHA256]::Create()
+            try { $hash = -join ($sha.ComputeHash($stream) | ForEach-Object { $_.ToString('x2') }) } finally { $sha.Dispose() }
+        } finally { $stream.Dispose() }
+        $script:WsHashCache[$cacheKey] = $hash
+        $hash
+    } catch { $null }
+}
+
+# Drops library items whose file is identical (same SHA-256) to a file in $FolderFiles (full paths) or to an earlier item,
+# so the same video is never listed or rotated twice. The wallpaper folder's own copy wins. Sizes are compared first, so
+# only files that could match are read. A file that can't be hashed is kept.
+# ponytail: hashes are cached in memory only, so a scheduled run re-reads identical pairs (about a second per 100 MB).
+function Select-WsUniqueLibraryItems($Items, [string[]]$FolderFiles) {
+    $items = @($Items | Where-Object { $_ })
+    if (-not $items) { return }
+    $wanted = [Collections.Generic.HashSet[long]]::new()
+    foreach ($item in $items) { [void]$wanted.Add([long]$item.Length) }
+    $bySize = @{}
+    foreach ($file in @($FolderFiles)) {
+        try { $length = [long][IO.FileInfo]::new($file).Length } catch { continue }
+        if (-not $wanted.Contains($length)) { continue }
+        if (-not $bySize.ContainsKey($length)) { $bySize[$length] = [Collections.Generic.List[string]]::new() }
+        $bySize[$length].Add($file)
+    }
+    foreach ($item in $items) {
+        $length = [long]$item.Length
+        if ($bySize.ContainsKey($length)) {
+            $hash = Get-WsFileSha256 $item.Media
+            if ($hash -and @($bySize[$length] | Where-Object { (Get-WsFileSha256 $_) -eq $hash }).Count) { continue }
+        } else {
+            $bySize[$length] = [Collections.Generic.List[string]]::new()
+        }
+        $bySize[$length].Add($item.Media)
+        $item
+    }
+}
+
+# Every usable, non-duplicate media item in Lively's library (Gallery, then My Wallpapers), sorted by folder name. Pass the
+# wallpaper folder's files (full paths) as $FolderFiles to drop library items that are copies of them. $SkipFolders are
+# the import folders WindowSeat itself made (state.createdImports): they are copies of files in the wallpaper folder, so
+# once the user deletes that file the wallpaper must stop rotating. Callers wrap the result in @().
+# ponytail: reads one LivelyInfo.json per item (about 6 ms each); a library of thousands would slow a rotation by seconds.
+function Get-LivelyLibraryItems($Lively, [string[]]$FolderFiles = @(), [string[]]$SkipFolders = @()) {
+    $skip = @($SkipFolders | Where-Object { $_ } | ForEach-Object { $_.TrimEnd('\') })
+    $found = foreach ($root in Get-LivelyLibraryRoots $Lively) {
+        if (-not (Test-WsLocalPath $root.Path) -or -not [IO.Directory]::Exists($root.Path)) { continue }
+        foreach ($dir in Get-ChildItem -LiteralPath $root.Path -Directory -ErrorAction SilentlyContinue | Sort-Object Name) {
+            if ($skip -contains $dir.FullName) { continue }
+            Get-LivelyLibraryItem $Lively $dir.FullName
+        }
+    }
+    Select-WsUniqueLibraryItems $found $FolderFiles
+}
+
+# The real folder for a "lively:<name>" or "lively:my/<name>" key if it is still a usable library item, else $null.
+function Get-LivelyLibraryFolder($Lively, [string]$Key) {
+    if ($Key -notmatch '\Alively:(my/)?([^\\/:]+)\z') { return $null }
+    $prefix = if ($Matches[1]) { 'lively:my/' } else { 'lively:' }
+    $root = Get-LivelyLibraryRoots $Lively | Where-Object { $_.Prefix -eq $prefix }
+    $item = Get-LivelyLibraryItem $Lively (Join-Path $root.Path $Matches[2])
+    if ($item) { $item.Folder }
+}
+
+# The "lively:<name>" key for the media file of a library item (the app passes that file's path), else $null.
+function Get-LivelyLibraryKeyForFile($Lively, [string]$File) {
+    try {
+        if (-not (Test-WsLocalPath $File)) { return $null }
+        $full = [IO.Path]::GetFullPath($File)
+        $item = Get-LivelyLibraryItem $Lively ([IO.Path]::GetDirectoryName($full))
+    } catch { return $null }
+    if ($item -and [string]::Equals($item.Media, $full, [StringComparison]::OrdinalIgnoreCase)) { $item.Key }
+}
+
 # Lively monitor numbers for Windows displays, primary first. Lively's number is the one in the display's device name
 # (\\.\DISPLAY2 is monitor 2), checked on a two-screen laptop. Pure, so it can be tested; $Screens are Screen objects.
 function Get-WsMonitorNumbers($Screens) {
@@ -449,7 +587,7 @@ function Invoke-LivelySetwp($Lively, [string]$Target, [int]$Monitor = 0) {
     if (-not (Test-WsLocalPath $Target)) { Write-Log 'Lively setwp target path rejected'; return $false }
     $isImport = [IO.Directory]::Exists($Target)
     if ($isImport) {
-        if (-not (Test-WsImportFolder $Lively $Target)) { Write-Log 'Lively setwp import folder invalid'; return $false }
+        if (-not ((Test-WsImportFolder $Lively $Target) -or (Test-WsLibraryFolder $Lively $Target))) { Write-Log 'Lively setwp import folder invalid'; return $false }
     } elseif ([IO.Path]::GetExtension($Target) -notin $WsExtensions -or -not [IO.File]::Exists($Target)) {
         Write-Log 'Lively setwp file missing or unsupported'
         return $false

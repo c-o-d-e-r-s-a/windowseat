@@ -113,3 +113,10 @@ try {
 } finally {
     Remove-Item -LiteralPath $root -Recurse -Force
 }
+
+# Lively library keys ("lively:<id>") are picked like files; a file path can never look like one
+$pool = @('a.mp4', 'lively:ok.gif', 'lively:ok.pic')
+$seen = @(); $played = @()
+for ($i = 0; $i -lt 3; $i++) { $r = Select-Wallpaper $pool $played 'shuffle'; $played = $r.Played; $seen += $r.Pick }
+Assert (@($seen | Sort-Object -Unique).Count -eq 3) 'library keys are shuffled like files'
+Assert (-not (Get-WallpaperRelativePath $env:TEMP 'lively:ok.gif')) 'a library key is not a wallpaper file path'

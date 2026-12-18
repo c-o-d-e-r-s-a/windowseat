@@ -484,6 +484,11 @@ $xaml = @'
               <RadioButton x:Name="ScreensDifferent"><TextBlock Text="@@screensDifferent@@" TextWrapping="Wrap"/></RadioButton>
               </StackPanel></GroupBox>
             </StackPanel></Border>
+            <Border Style="{StaticResource Card}"><StackPanel>
+              <CheckBox x:Name="UseLibrary" AutomationProperties.Name="@@libraryOption@@" AutomationProperties.HelpText="@@libraryHint@@">
+                <StackPanel><TextBlock Text="@@libraryOption@@" TextWrapping="Wrap"/><TextBlock Style="{StaticResource Note}" Text="@@libraryHint@@"/></StackPanel>
+              </CheckBox>
+            </StackPanel></Border>
             <DockPanel Margin="0,8,0,0">
               <Button x:Name="Save" Style="{StaticResource Primary}" Content="@@saveButton@@" Padding="28,7"/>
               <TextBlock x:Name="SavedText" Style="{StaticResource Note}" VerticalAlignment="Center" Margin="8,0,0,8" AutomationProperties.LiveSetting="Polite"/>
@@ -832,10 +837,27 @@ function Update-WsButtons {
     $ui.ChangeNow.IsEnabled = $ui.WallList.Items.Count -gt 0 -and -not $script:WsBusy
 }
 
+# Lively's library, for the "also use Lively's library" option. $script:WsLively is looked up once per process.
+function Get-WsLibraryRoots {
+    if (-not $script:WsConfig.useLivelyLibrary) { return @() }
+    if (-not $script:WsLively) { $script:WsLively = Find-Lively }
+    if ($script:WsLively) { @(Get-LivelyLibraryRoots $script:WsLively | ForEach-Object { $_.Path }) } else { @() }
+}
+
+# Folder names only: cheap enough for every window activation. The items themselves are read only when this changes.
+function Get-WsLibraryNames {
+    $names = foreach ($root in Get-WsLibraryRoots) {
+        if ((Test-WsLocalPath $root) -and [IO.Directory]::Exists($root)) {
+            Get-ChildItem -LiteralPath $root -Directory -Name -ErrorAction SilentlyContinue | ForEach-Object { "$(Split-Path $root -Leaf)\$_" }
+        }
+    }
+    @($names) -join '|'
+}
+
 function Get-WsListKey {
     $folder = $script:WsConfig.wallpaperFolder
     $found = Get-WallpaperFiles $folder
-    "$folder|$(@($found) -join '|')"
+    "$folder|$(@($found) -join '|')|$(Get-WsLibraryNames)"
 }
 
 # ---------- Thumbnails ----------
@@ -949,7 +971,8 @@ function Update-WsVisibleThumbs {
         $container = $gen.ContainerFromIndex($i)
         if (-not $container) { continue }
         $img = Find-WsChildImage $container
-        if ($img -and $null -eq $img.Source) { Add-WsThumbnail $img $container.DataContext.Path }
+        $entry = $container.DataContext
+        if ($img -and $null -eq $img.Source) { Add-WsThumbnail $img $(if ($entry.Thumb) { $entry.Thumb } else { $entry.Path }) }
     }
 }
 
@@ -963,7 +986,16 @@ function Update-WsWallpaperList {
     } else { $ui.FolderCount.Text = Get-Text 'folderMissing' }
     $ui.FolderPath.Text = $folder
     $ui.FolderPath.ToolTip = $folder
-    $script:WsListKey = "$folder|$($found -join '|')"
+    $script:WsListKey = "$folder|$($found -join '|')|$(Get-WsLibraryNames)"
+    $libraryItems = @()
+    if (@(Get-WsLibraryRoots).Count) {
+        $libraryItems = @(Get-LivelyLibraryItems $script:WsLively @($found | ForEach-Object { Join-Path $folder $_ }) @((Get-State).createdImports))
+    }
+
+    if (@(Get-WsLibraryRoots).Count -and $ui.FolderCount.Text -ne (Get-Text 'folderMissing')) {
+        $total = $found.Count + $libraryItems.Count
+        $ui.FolderCount.Text = if ($total -eq 1) { Get-Text 'folderCountTotalOne' } else { Get-Text 'folderCountTotal' $total }
+    }
 
     $script:WsThumbQueue.Clear()
     $selectedItem = $null
@@ -974,6 +1006,7 @@ function Update-WsWallpaperList {
         $subfolder = Split-Path -Parent $relative
         $entry = [pscustomobject]@{
             Path = $fullPath
+            Thumb = $null
             Name = $fileName
             Subfolder = $subfolder
             SubVisibility = if ($subfolder) { 'Visible' } else { 'Collapsed' }
@@ -982,11 +1015,25 @@ function Update-WsWallpaperList {
         $items.Add($entry)
         if ($fullPath -eq $selected) { $selectedItem = $entry }
     }
+    # Lively library items follow the folder's files. Path is the media file, which "Set as wallpaper now" passes on.
+    $libraryLabel = Get-Text 'libraryItemLabel'
+    foreach ($item in $libraryItems) {
+        $entry = [pscustomobject]@{
+            Path = $item.Media
+            Thumb = $item.Thumbnail
+            Name = $item.Title
+            Subfolder = $libraryLabel
+            SubVisibility = 'Visible'
+            AccessibleName = "$($item.Title), $libraryLabel"
+        }
+        $items.Add($entry)
+        if ($item.Media -eq $selected) { $selectedItem = $entry }
+    }
     $ui.WallList.ItemsSource = $items
     if ($selectedItem) { $ui.WallList.SelectedItem = $selectedItem } else { Show-WsPreview }
     [void]$window.Dispatcher.BeginInvoke([Action]{ Update-WsVisibleThumbs }, [Windows.Threading.DispatcherPriority]::Loaded)
 
-    $empty = $found.Count -eq 0
+    $empty = $items.Count -eq 0
     $ui.EmptyPanel.Visibility = if ($empty) { 'Visible' } else { 'Collapsed' }
     $ui.ListArea.Visibility = if ($empty) { 'Collapsed' } else { 'Visible' }
     $ui.Starter.Visibility = if ($script:WsReleaseMb -and -not (Test-StarterPackComplete $folder)) { 'Visible' } else { 'Collapsed' }
@@ -1115,6 +1162,7 @@ function Update-WsScreensSection {
     }
 }
 Update-WsScreensSection
+$ui.UseLibrary.IsChecked = [bool]$script:WsConfig.useLivelyLibrary
 
 $ui.ThemeDark.IsChecked = $script:WsConfig.theme -ne 'light'
 $ui.ThemeLight.IsChecked = $script:WsConfig.theme -eq 'light'
@@ -1145,6 +1193,7 @@ $ui.Save.Add_Click({
         $config.dailyTime = '{0:D2}:{1:D2}' -f [int]$ui.DailyHour.SelectedItem, [int]$ui.DailyMinute.SelectedItem
         $config.order = if ($ui.OrderSequential.IsChecked) { 'sequential' } else { 'shuffle' }
         if ($ui.ScreensSection.Visibility -eq 'Visible') { $config.screens = if ($ui.ScreensDifferent.IsChecked) { 'different' } else { 'same' } }
+        $config.useLivelyLibrary = [bool]$ui.UseLibrary.IsChecked
         $config.paused = $false
         $newTheme = if ($ui.ThemeLight.IsChecked) { 'light' } else { 'dark' }
         $languageChanged = $config.language -ne $ui.Language.SelectedItem.Tag -or $config.theme -ne $newTheme
@@ -1153,7 +1202,7 @@ $ui.Save.Add_Click({
         Save-Config $config
         $script:WsConfig = $config
         Set-WindowseatSchedule -Mode $config.mode -IntervalHours $config.intervalHours -DailyTime $config.dailyTime
-        Write-Log "App: settings saved: mode=$($config.mode) intervalHours=$($config.intervalHours) dailyTime=$($config.dailyTime) order=$($config.order) screens=$($config.screens) language=$($config.language)"
+        Write-Log "App: settings saved: mode=$($config.mode) intervalHours=$($config.intervalHours) dailyTime=$($config.dailyTime) order=$($config.order) screens=$($config.screens) useLivelyLibrary=$($config.useLivelyLibrary) language=$($config.language)"
         if ($languageChanged) {
             # Every text was filled in once at startup, so reopen in the new language; the shortcut names follow it too.
             $script:WsTexts = $null
