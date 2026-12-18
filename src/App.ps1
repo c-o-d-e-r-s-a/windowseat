@@ -763,7 +763,11 @@ function Set-WsFocus([Windows.UIElement[]]$Candidates) {
 }
 function Move-WsFocusFirst { [void]$window.MoveFocus((New-Object Windows.Input.TraversalRequest ([Windows.Input.FocusNavigationDirection]::First))) }
 
-function Update-WsLivelyBanner { $ui.LivelyBanner.Visibility = if (Find-Lively) { 'Collapsed' } else { 'Visible' } }
+function Update-WsLivelyBanner {
+    $vis = if (Find-LivelyInstall) { 'Collapsed' } else { 'Visible' }
+    $ui.LivelyBanner.Visibility = $vis
+    $ui.WelcomeLively.Visibility = $vis
+}
 
 # WPF does not tell screen readers when a TextBlock's text changes, so every status line announces itself (the XAML marks them as live regions).
 $textChanged = [ComponentModel.DependencyPropertyDescriptor]::FromProperty([Windows.Controls.TextBlock]::TextProperty, [Windows.Controls.TextBlock])
@@ -1025,8 +1029,8 @@ $window.Add_StateChanged({
 })
 # Files added or removed in Explorer show up when the user comes back to the window.
 $window.Add_Activated({
-    if ($ui.MainView.Visibility -ne 'Visible') { return }
     Update-WsLivelyBanner
+    if ($ui.MainView.Visibility -ne 'Visible') { return }
     if ($ui.PageSettings.Visibility -eq 'Visible') { Update-WsScreensSection }
     if ($ui.PageWallpapers.Visibility -eq 'Visible' -and (Get-WsListKey) -ne $script:WsListKey) { Update-WsWallpaperList }
 })
@@ -1374,7 +1378,7 @@ if ($script:WsReleaseMb -and -not (Test-StarterPackComplete $script:WsConfig.wal
     $ui.WelcomeStarterBox.Visibility = 'Collapsed'
     $ui.WelcomeStarter.IsChecked = $false
 }
-if (-not (Find-LivelyInstall)) { $ui.WelcomeLively.Visibility = 'Visible' }
+Update-WsLivelyBanner
 $ui.WelcomeGetLively.Add_Click({ Open-WsWebPage $WsLivelyDownloadPage })
 
 # welcomeDone is saved before the rotation starts, because Rotate.ps1 rewrites state.json when it finishes.
