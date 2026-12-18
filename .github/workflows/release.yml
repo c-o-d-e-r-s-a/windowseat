@@ -1,5 +1,5 @@
 # Builds Windowseat-Setup.exe and publishes a GitHub Release when a tag like v1.2.3 is pushed.
-# Zero cost: public repo, GitHub-hosted runner, free Inno Setup. No signing step (see docs/SIGNING.md).
+# Zero cost: public repo, GitHub-hosted runner, free Inno Setup. No code-signing step (AGENTS.md).
 name: release
 
 on:
