@@ -54,6 +54,7 @@
   "previewFailed": "Bu dosya burada gösterilemiyor. Yine de duvar kağıdınız olabilir.",
   "saveButton": "Kaydet",
   "settingsSaved": "Kaydedildi. Duvar kağıdınız planlanan bir sonraki zamanda değişecek.",
+  "saveFailed": "Ayarlarınız kaydedilemedi. Kullanıcı klasörünüzün dolu veya salt okunur olmadığını kontrol edin.",
   "openLogLink": "Günlüğü aç",
   "noLogYet": "Henüz gösterilecek bir şey yok. Günlük, duvar kağıdınız ilk kez değiştiğinde oluşturulur.",
   "aboutLink": "Hakkında",

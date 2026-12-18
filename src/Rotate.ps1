@@ -22,14 +22,15 @@ function Test-RotationDue($Config, [string]$LastRotation, [datetime]$Now) {
 
 # Relative paths of every supported file under $Folder, sorted.
 function Get-WallpaperFiles([string]$Folder) {
-    if (-not (Test-WsWallpaperFolder $Folder)) { return ,@() }
+    if (-not (Test-WsWallpaperFolder $Folder) -or -not [IO.Directory]::Exists($Folder)) { return ,@() }
     $root = $Folder.TrimEnd('\')
-    # PS 5.1 recursion can follow directory links. Inspect each level before descending.
+    # PS 5.1 recursion can follow directory links. Inspect each level before descending, checking leaf rules once per item.
+    $badLeaf = '[:/*?"<>|\x00-\x1f]|[. ]\z|\A(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|\z)'
     $pending = [Collections.Generic.Stack[string]]::new()
     $pending.Push($root)
     [string[]]$files = while ($pending.Count) {
         foreach ($item in Get-ChildItem -LiteralPath $pending.Pop() -ErrorAction SilentlyContinue) {
-            if (-not (Test-WsLocalPath $item.FullName)) { continue }
+            if ($item.FullName.Length -ge 260 -or ([int]$item.Attributes -band $WsSkipAttributes) -or $item.Name -match $badLeaf) { continue }
             if ($item.PSIsContainer) { $pending.Push($item.FullName); continue }
             if ($WsExtensions -contains $item.Extension -and $item.Length -gt 0) {
                 $item.FullName.Substring($root.Length + 1)
@@ -59,6 +60,7 @@ function Get-WallpaperRelativePath([string]$Folder, [string]$Path) {
 
 # Returns @{ Pick; Played; CycleReset }. Played is what state.played becomes once Pick is confirmed.
 function Select-Wallpaper([string[]]$Files, [string[]]$Played, [string]$Order) {
+    if ($null -eq $Files -or $Files.Count -eq 0) { return $null }
     $Played = @($Played | Where-Object { $_ })
     $last = if ($Played) { $Played[-1] } else { $null }
     $reset = $false
@@ -84,6 +86,7 @@ function Select-Wallpaper([string[]]$Files, [string[]]$Played, [string]$Order) {
 # One @{ Monitor; Pick; Played; CycleReset } per monitor. Not $PerMonitor: one pick for every monitor, sharing $Played.
 # $PerMonitor: each monitor picks for itself from its own list in $PlayedByMonitor (keyed by monitor number).
 function Select-MonitorWallpapers([string[]]$Files, [int[]]$Monitors, [bool]$PerMonitor, [string]$Order, [string[]]$Played, $PlayedByMonitor) {
+    if ($null -eq $Files -or $Files.Count -eq 0 -or $null -eq $Monitors -or $Monitors.Count -eq 0) { return ,@() }
     if (-not $PerMonitor) {
         $r = Select-Wallpaper $Files $Played $Order
         return @($Monitors | ForEach-Object { [pscustomobject]@{ Monitor = $_; Pick = $r.Pick; Played = $r.Played; CycleReset = $r.CycleReset } })
@@ -94,7 +97,8 @@ function Select-MonitorWallpapers([string[]]$Files, [int[]]$Monitors, [bool]$Per
     foreach ($m in $Monitors) {
         $pool = @($Files | Where-Object { $taken -notcontains $_ })
         if (-not $pool) { $pool = $Files }
-        $r = Select-Wallpaper $pool @($PlayedByMonitor["$m"]) $Order
+        $prev = if ($PlayedByMonitor) { $PlayedByMonitor["$m"] } else { @() }
+        $r = Select-Wallpaper $pool @($prev) $Order
         $taken += $r.Pick
         [pscustomobject]@{ Monitor = $m; Pick = $r.Pick; Played = $r.Played; CycleReset = $r.CycleReset }
     }
@@ -102,7 +106,15 @@ function Select-MonitorWallpapers([string[]]$Files, [int[]]$Monitors, [bool]$Per
 
 if ($MyInvocation.InvocationName -eq '.') { return }
 
+$rotateMutex = New-Object System.Threading.Mutex($false, 'Local\WindowseatRotate')
+$mutexOwned = $false
 try {
+    $waitMs = if ($Auto) { 0 } else { 3000 }
+    try { $mutexOwned = $rotateMutex.WaitOne($waitMs) } catch [System.Threading.AbandonedMutexException] { $mutexOwned = $true }
+    if (-not $mutexOwned) {
+        Write-Log 'Another rotation is already running; skipping'
+        exit $(if ($Auto) { 0 } else { 1 })
+    }
     Write-Log "----- Run started (Auto=$Auto) -----"
     $config = Get-Config
     $state = Get-State
@@ -136,8 +148,27 @@ try {
     }
 
     $lively = Find-Lively
+    if (-not $lively) {
+        $install = Find-LivelyInstall
+        if ($install -and -not [IO.File]::Exists((Join-Path $install.DataDir 'Settings.json'))) {
+            Write-Log 'Lively is installed but not initialized yet; starting it'
+            Start-Lively $install
+            $settingsPath = Join-Path $install.DataDir 'Settings.json'
+            for ($i = 0; $i -lt 20 -and -not [IO.File]::Exists($settingsPath); $i++) { Start-Sleep -Seconds 1 }
+            $lively = Find-Lively
+        }
+    }
     if (-not $lively) { Write-Log 'ERROR: Lively not found. Nothing changed.'; exit 1 }
     Write-Log "Lively: $($lively.Exe)"
+
+    $prunedCount = 0
+    foreach ($k in @($state.imports.Keys)) {
+        if (-not (Test-WsImportFolder $lively $state.imports[$k])) {
+            $state.imports.Remove($k)
+            $prunedCount++
+        }
+    }
+    if ($prunedCount -gt 0) { Write-Log "Cleared $prunedCount stale Lively import entries" }
 
     $folder = $config.wallpaperFolder
     if (-not (Test-WsWallpaperFolder $folder) -or -not [IO.Directory]::Exists($folder)) { Write-Log "ERROR: Wallpaper folder unavailable: $folder"; exit 1 }
@@ -168,7 +199,11 @@ try {
         }
     }
 
-    Wait-LivelyStartup
+    if (-not (Wait-LivelyStartup $lively)) {
+        if ($prunedCount -gt 0) { Save-State $state }
+        Write-Log 'ERROR: Lively could not be started.'
+        exit 1
+    }
     $failed = $false
     $changed = $false
     foreach ($job in $jobs) {
@@ -183,7 +218,7 @@ try {
 
         if (-not (Invoke-LivelySetwp $lively $(if ($import) { $import } else { $wallpaper.FullName }) $job.Monitor)) { $failed = $true; continue }
 
-        $deadline = (Get-Date).AddSeconds(15)
+        $deadline = (Get-Date).AddSeconds($(if ($created) { 30 } else { 15 }))
         $confirmed = $false
         do {
             if (-not $import) { $import = Find-LivelyImport $lively $wallpaper }
@@ -202,9 +237,13 @@ try {
         Write-Log "Wallpaper changed (monitor $($job.Monitor)): $($job.Pick)"
     }
     # State only records what was confirmed; a failed monitor keeps its old played list.
-    if ($changed) { $state.lastRotation = (Get-Date).ToString('s', [cultureinfo]::InvariantCulture); Save-State $state }
+    if ($changed) { $state.lastRotation = (Get-Date).ToString('s', [cultureinfo]::InvariantCulture) }
+    if ($changed -or $prunedCount -gt 0) { Save-State $state }
     exit $(if ($failed) { 1 } else { 0 })
 } catch {
     Write-Log "ERROR: $($_.Exception.Message)"
     exit 1
+} finally {
+    if ($mutexOwned) { $rotateMutex.ReleaseMutex() }
+    $rotateMutex.Dispose()
 }

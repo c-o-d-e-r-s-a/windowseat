@@ -72,6 +72,7 @@
   "previewFailed": "This file cannot be shown here. It can still be your wallpaper.",
   "saveButton": "Save",
   "settingsSaved": "Saved. Your wallpaper will change at the next planned time.",
+  "saveFailed": "Could not save your settings. Check that your user folder is not full or read-only.",
   "openLogLink": "Open log",
   "_comment_openLogLink": "Opens a text file that lists what the app did. Keep it short.",
   "noLogYet": "There is nothing to show yet. The log is created the first time your wallpaper changes.",

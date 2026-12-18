@@ -115,9 +115,12 @@ foreach ($assembly in 'PresentationFramework','PresentationCore','WindowsBase') 
 # else (once per process, not once per window rebuild). Package identity is dropped by the time PowerShell starts (Task 11),
 # so detection is by path, not by the running process. A copy outside the package (Inno/winget) finds no matching package
 # here and skips this entirely.
-try { $script:WsPackage = Get-WsPackage } catch {
-    $script:WsPackage = $null
-    Write-Log 'App: package lookup unavailable; skipped sync'
+# Check package sync only when not already running from the stable %LOCALAPPDATA%\Programs\Windowseat copy.
+$script:WsPackage = $null
+if ([IO.Path]::GetFullPath($PSScriptRoot).TrimEnd('\') -ne $WsInstallDir) {
+    try { $script:WsPackage = Get-WsPackage } catch {
+        Write-Log 'App: package lookup unavailable; skipped sync'
+    }
 }
 if (Test-WsRunningFromPackage $PSScriptRoot $script:WsPackage) {
     Write-Log "App: running from the MSIX package ($($script:WsPackage.PackageFamilyName) $($script:WsPackage.Version)); syncing program files"
@@ -139,7 +142,7 @@ $script:WsReleaseMb = if ($release -and $release.size_bytes -gt 0) { '{0:N0}' -f
 $xaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="@@appName@@" Width="1060" Height="720" MinWidth="780" MinHeight="560"
+        Title="@@appName@@" Width="1060" Height="720" MinWidth="640" MinHeight="440"
         WindowStartupLocation="CenterScreen" FontSize="14" Background="#FFFFFF" UseLayoutRounding="True">
   <Window.Resources>
     <!--THEME-->
@@ -158,7 +161,7 @@ $xaml = @'
           <ControlTemplate TargetType="Button">
             <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="{TemplateBinding Padding}">
-              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="False"/>
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.85"/></Trigger>
@@ -260,8 +263,51 @@ $xaml = @'
       <Setter Property="Padding" Value="16,12"/>
       <Setter Property="Margin" Value="0,0,0,12"/>
     </Style>
+    <Style x:Key="CardButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="#FBFCFD"/>
+      <Setter Property="BorderBrush" Value="#E3E6EB"/>
+      <Setter Property="Padding" Value="14,10"/>
+      <Setter Property="Margin" Value="0,0,0,6"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#EEF0F4"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="ChipButton" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Padding" Value="12,3"/>
+      <Setter Property="Margin" Value="0,0,8,6"/>
+      <Setter Property="BorderThickness" Value="2"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="14" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Opacity" Value="0.85"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
     <Style x:Key="RowItem" TargetType="ListBoxItem">
-      <Setter Property="Padding" Value="12,9"/>
+      <Setter Property="Padding" Value="10,7"/>
+      <Setter Property="AutomationProperties.Name" Value="{Binding AccessibleName}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ListBoxItem">
@@ -271,6 +317,7 @@ $xaml = @'
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="#EEF0F4"/></Trigger>
               <Trigger Property="IsSelected" Value="True"><Setter TargetName="Bd" Property="Background" Value="#FFE8D4"/></Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource Accent}"/><Setter TargetName="Bd" Property="BorderThickness" Value="1"/></Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
         </Setter.Value>
@@ -299,7 +346,7 @@ $xaml = @'
             <TextBlock Text="@@appName@@" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"/>
           </StackPanel>
           <ListBox x:Name="Nav" Background="Transparent" BorderThickness="0" ItemContainerStyle="{StaticResource NavItem}"
-                   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="@@appName@@">
             <ListBoxItem Content="@@navWallpapers@@"/>
             <ListBoxItem Content="@@navSettings@@"/>
             <ListBoxItem Content="@@findMoreButton@@"/>
@@ -341,7 +388,21 @@ $xaml = @'
               <ColumnDefinition Width="20"/>
               <ColumnDefinition Width="3*"/>
             </Grid.ColumnDefinitions>
-            <ListBox x:Name="WallList" BorderBrush="#E3E6EB" ItemContainerStyle="{StaticResource RowItem}" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+            <ListBox x:Name="WallList" BorderBrush="#E3E6EB" ItemContainerStyle="{StaticResource RowItem}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="@@navWallpapers@@"
+                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Standard">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <DockPanel>
+                    <Image Width="80" Height="45" Stretch="UniformToFill" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                      <TextBlock Style="{StaticResource Note}" FontSize="12" Text="{Binding Subfolder}" Visibility="{Binding SubVisibility}"/>
+                    </StackPanel>
+                  </DockPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
             <Border x:Name="PreviewBox" Grid.Column="2" Background="#1F1F1F" CornerRadius="6" ClipToBounds="True">
               <Grid>
                 <MediaElement x:Name="Player" LoadedBehavior="Manual" UnloadedBehavior="Close" IsMuted="True" Stretch="Uniform" FlowDirection="LeftToRight"/>
@@ -375,12 +436,12 @@ $xaml = @'
             <StackPanel x:Name="ModeList">
               <StackPanel x:Name="DailyTimeRow" Orientation="Horizontal" Margin="26,2,0,4">
                 <TextBlock Text="@@modeDailyAt@@" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                <ComboBox x:Name="DailyHour" MinWidth="56"/>
+                <ComboBox x:Name="DailyHour" MinWidth="56" AutomationProperties.Name="@@modeDailyAt@@"/>
                 <TextBlock Text=":" VerticalAlignment="Center" Margin="4,0"/>
-                <ComboBox x:Name="DailyMinute" MinWidth="56"/>
+                <ComboBox x:Name="DailyMinute" MinWidth="56" AutomationProperties.Name="@@modeDailyAt@@"/>
               </StackPanel>
               <StackPanel x:Name="HoursRow" Orientation="Horizontal" Margin="26,2,0,4">
-                <ComboBox x:Name="Hours" MinWidth="70"/>
+                <ComboBox x:Name="Hours" MinWidth="70" AutomationProperties.Name="@@modeHoursUnit@@"/>
                 <TextBlock Text="@@modeHoursUnit@@" VerticalAlignment="Center" Margin="8,0,0,0"/>
               </StackPanel>
             </StackPanel>
@@ -399,7 +460,7 @@ $xaml = @'
             </StackPanel></Border>
             <Border Style="{StaticResource Card}" Grid.Column="2" Margin="6,0,0,12"><StackPanel>
             <TextBlock Style="{StaticResource SubHeading}" Text="@@languageGroupTitle@@" Margin="0,0,0,8"/>
-            <ComboBox x:Name="Language"/>
+            <ComboBox x:Name="Language" AutomationProperties.Name="@@languageGroupTitle@@"/>
             </StackPanel></Border>
             </Grid>
             <Border x:Name="ScreensSection" Style="{StaticResource Card}" Visibility="Collapsed"><StackPanel>
@@ -457,11 +518,11 @@ $xaml = @'
             <StackPanel x:Name="StarterCredits" Visibility="Collapsed">
               <TextBlock Text="@@aboutCreditStarter@@" FontWeight="SemiBold" Margin="0,16,0,6"/>
               <TextBox x:Name="StarterCreditsBox" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="180"
-                       VerticalScrollBarVisibility="Auto" FlowDirection="LeftToRight" Padding="6"/>
+                       VerticalScrollBarVisibility="Auto" FlowDirection="LeftToRight" Padding="6" AutomationProperties.Name="@@aboutCreditStarter@@"/>
             </StackPanel>
             <Expander Header="@@aboutLicense@@" FontSize="17" FontWeight="SemiBold" Margin="0,24,0,0">
             <TextBox x:Name="LicenseBox" FontWeight="Normal" Margin="0,8,0,0" IsReadOnly="True" Height="280" FontFamily="Consolas" FontSize="12" Padding="6"
-                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FlowDirection="LeftToRight"/>
+                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" FlowDirection="LeftToRight" AutomationProperties.Name="@@aboutLicense@@"/>
             </Expander>
           </StackPanel>
         </ScrollViewer>
@@ -521,9 +582,32 @@ $xaml = $xamlSource
 
 # Dark is the default; config.theme = light keeps the colours above. Applied when the window is built, so changing it rebuilds the window. Dark = the light hex colours above mapped to these.
 # ponytail: ComboBox and tab headers stay light in dark mode, because their default templates hard-code light colours.
-$script:WsDark = $script:WsConfig.theme -ne 'light'
+$script:WsHighContrast = [Windows.SystemParameters]::HighContrast
+$script:WsDark = (-not $script:WsHighContrast) -and ($script:WsConfig.theme -ne 'light')
 $script:WsRuleColor = '#EEEEEE'
-if ($script:WsDark) {
+if ($script:WsHighContrast) {
+    $hcMap = @{
+        '#FFFFFF' = '{DynamicResource {x:Static SystemColors.WindowBrushKey}}'
+        '#FBFCFD' = '{DynamicResource {x:Static SystemColors.ControlBrushKey}}'
+        '#F1F3F6' = '{DynamicResource {x:Static SystemColors.ControlBrushKey}}'
+        '#F9FAFC' = '{DynamicResource {x:Static SystemColors.ControlBrushKey}}'
+        '#F5F6F9' = '{DynamicResource {x:Static SystemColors.ControlBrushKey}}'
+        '#FFF4CE' = '{DynamicResource {x:Static SystemColors.ControlBrushKey}}'
+        '#E6E9EE' = '{DynamicResource {x:Static SystemColors.HighlightBrushKey}}'
+        '#EEF0F4' = '{DynamicResource {x:Static SystemColors.HighlightBrushKey}}'
+        '#FFE8D4' = '{DynamicResource {x:Static SystemColors.HighlightBrushKey}}'
+        '#E3E6EB' = '{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}'
+        '#CDD1D8' = '{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}'
+        '#F0D58C' = '{DynamicResource {x:Static SystemColors.ControlDarkBrushKey}}'
+        '#1A1A1A' = '{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}'
+        '#0B5CAD' = '{DynamicResource {x:Static SystemColors.HotTrackBrushKey}}'
+        'Color="#5F5F5F"' = 'Color="{DynamicResource {x:Static SystemColors.GrayTextColorKey}}"'
+        'Color="#E85D04"' = 'Color="{DynamicResource {x:Static SystemColors.HighlightColorKey}}"'
+    }
+    foreach ($k in $hcMap.Keys) { $xaml = $xaml.Replace($k, $hcMap[$k]) }
+    $xaml = $xaml.Replace('UseLayoutRounding="True">', 'UseLayoutRounding="True" Foreground="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}">')
+    $xaml = $xaml.Replace('<!--THEME-->', '<Style TargetType="ComboBoxItem"><Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}"/></Style>')
+} elseif ($script:WsDark) {
     $map = @{
         '#FFFFFF' = '#202228'; '#FBFCFD' = '#2A2D34'; '#F1F3F6' = '#1A1C21'; '#E3E6EB' = '#3A3E47'
         '#F9FAFC' = '#2D3037'; '#1A1A1A' = '#F0F0F0'; '#CDD1D8' = '#50555F'; '#E6E9EE' = '#2C2F36'
@@ -554,6 +638,10 @@ if ($script:WsGeometry) {
     $window.WindowStartupLocation = 'Manual'
     $window.Left = $g.Left; $window.Top = $g.Top; $window.Width = $g.Width; $window.Height = $g.Height
     if ($g.State -eq 'Maximized') { $window.WindowState = 'Maximized' }
+} else {
+    $wa = [Windows.SystemParameters]::WorkArea
+    $window.Width = [Math]::Min(1060, [Math]::Max(640, $wa.Width - 24))
+    $window.Height = [Math]::Min(720, [Math]::Max(440, $wa.Height - 24))
 }
 $ui = @{}
 foreach ($m in [regex]::Matches($xaml, 'x:Name="(\w+)"')) { $ui[$m.Groups[1].Value] = $window.FindName($m.Groups[1].Value) }
@@ -657,12 +745,15 @@ function Update-WsLivelyBanner { $ui.LivelyBanner.Visibility = if (Find-Lively) 
 
 # ---------- navigation ----------
 
+$script:WsFindMoreBuilt = $false
 $pages = $ui.PageWallpapers, $ui.PageSettings, $ui.PageFindMore, $ui.PageAbout
 function Show-WsPage([int]$Index) {
     for ($i = 0; $i -lt $pages.Count; $i++) { $pages[$i].Visibility = if ($i -eq $Index) { 'Visible' } else { 'Collapsed' } }
     $ui.SavedText.Text = ''
     $ui.AboutStatus.Text = ''
     if ($Index -eq 0) { Update-WsWallpaperList } else { Stop-WsPreview }
+    if ($Index -eq 1) { Update-WsScreensSection }
+    if ($Index -eq 2 -and -not $script:WsFindMoreBuilt) { Initialize-WsFindMore }
     if ($Index -eq 3) { Update-WsStarterCredits }
 }
 $ui.Nav.Add_SelectionChanged({ Show-WsPage $ui.Nav.SelectedIndex })
@@ -682,8 +773,8 @@ function Show-WsPreview {
     $ui.PreviewNote.Text = if ($item) { '' } else { Get-Text 'previewNone' }
     if (-not $item) { return }
     try {
-        $uri = Get-WsPreviewUri $item.Tag
-        if ($WsVideoExtensions -contains [IO.Path]::GetExtension($item.Tag)) {
+        $uri = Get-WsPreviewUri $item.Path
+        if ($WsVideoExtensions -contains [IO.Path]::GetExtension($item.Path)) {
             $ui.Player.Source = $uri
             $ui.Player.Play()
         } else {
@@ -807,9 +898,29 @@ function Start-WsNextThumb {
     }
 }
 
+function Find-WsChildImage($Node) {
+    if ($Node -is [Windows.Controls.Image]) { return $Node }
+    $count = [Windows.Media.VisualTreeHelper]::GetChildrenCount($Node)
+    for ($i = 0; $i -lt $count; $i++) {
+        $found = Find-WsChildImage ([Windows.Media.VisualTreeHelper]::GetChild($Node, $i))
+        if ($found) { return $found }
+    }
+}
+
+function Update-WsVisibleThumbs {
+    if (-not $ui.WallList.Items.Count) { return }
+    $gen = $ui.WallList.ItemContainerGenerator
+    for ($i = 0; $i -lt $ui.WallList.Items.Count; $i++) {
+        $container = $gen.ContainerFromIndex($i)
+        if (-not $container) { continue }
+        $img = Find-WsChildImage $container
+        if ($img -and $null -eq $img.Source) { Add-WsThumbnail $img $container.DataContext.Path }
+    }
+}
+
 function Update-WsWallpaperList {
     $folder = $script:WsConfig.wallpaperFolder
-    $selected = if ($ui.WallList.SelectedItem) { $ui.WallList.SelectedItem.Tag }
+    $selected = if ($ui.WallList.SelectedItem) { $ui.WallList.SelectedItem.Path }
     $found = @()
     if ((Test-WsWallpaperFolder $folder) -and [IO.Directory]::Exists($folder)) {
         $found = Get-WallpaperFiles $folder   # always an array; @() around it would wrap an empty one into one item
@@ -819,39 +930,26 @@ function Update-WsWallpaperList {
     $ui.FolderPath.ToolTip = $folder
     $script:WsListKey = "$folder|$($found -join '|')"
 
-    $ui.WallList.Items.Clear()
     $script:WsThumbQueue.Clear()
+    $selectedItem = $null
+    $items = [Collections.Generic.List[object]]::new($found.Count)
     foreach ($relative in $found) {
-        $item = New-Object Windows.Controls.ListBoxItem
-        $item.Tag = Join-Path $folder $relative
-        $item.Padding = '10,7'
-        $thumb = New-Object Windows.Controls.Image
-        $thumb.Width = 80; $thumb.Height = 45
-        $thumb.Stretch = 'UniformToFill'
-        $thumb.Margin = '0,0,10,0'
-        $thumb.VerticalAlignment = 'Center'
-        Add-WsThumbnail $thumb $item.Tag
-        $lines = New-Object Windows.Controls.StackPanel
-        $name = New-WsText ([IO.Path]::GetFileName($relative))
-        $name.TextWrapping = 'NoWrap'
-        $name.TextTrimming = 'CharacterEllipsis'
-        [void]$lines.Children.Add($name)
+        $fullPath = Join-Path $folder $relative
+        $fileName = [IO.Path]::GetFileName($relative)
         $subfolder = Split-Path -Parent $relative
-        if ($subfolder) {
-            $sub = New-WsText $subfolder 'Note'
-            $sub.FontSize = 12
-            [void]$lines.Children.Add($sub)
+        $entry = [pscustomobject]@{
+            Path = $fullPath
+            Name = $fileName
+            Subfolder = $subfolder
+            SubVisibility = if ($subfolder) { 'Visible' } else { 'Collapsed' }
+            AccessibleName = if ($subfolder) { "$fileName, $subfolder" } else { $fileName }
         }
-        $lines.VerticalAlignment = 'Center'
-        $row = New-Object Windows.Controls.DockPanel
-        [Windows.Controls.DockPanel]::SetDock($thumb, 'Left')
-        [void]$row.Children.Add($thumb)
-        [void]$row.Children.Add($lines)
-        $item.Content = $row
-        [void]$ui.WallList.Items.Add($item)
-        if ($item.Tag -eq $selected) { $ui.WallList.SelectedItem = $item }
+        $items.Add($entry)
+        if ($fullPath -eq $selected) { $selectedItem = $entry }
     }
-    if (-not $ui.WallList.SelectedItem) { Show-WsPreview }
+    $ui.WallList.ItemsSource = $items
+    if ($selectedItem) { $ui.WallList.SelectedItem = $selectedItem } else { Show-WsPreview }
+    [void]$window.Dispatcher.BeginInvoke([Action]{ Update-WsVisibleThumbs }, [Windows.Threading.DispatcherPriority]::Loaded)
 
     $empty = $found.Count -eq 0
     $ui.EmptyPanel.Visibility = if ($empty) { 'Visible' } else { 'Collapsed' }
@@ -870,10 +968,17 @@ function Invoke-WsRotation([string]$Path) {
         $script:WsBusy = $false
         Update-WsButtons
         $ui.WallStatus.Text = if ($code -eq 0) { Get-Text 'changeDone' } else { Get-Text 'changeFailed' (Get-Text 'aboutLink') (Get-Text 'openLogLink') }
+        if ($code -ne 0 -and $Path -and -not [IO.File]::Exists($Path)) { Update-WsWallpaperList }
     }
 }
 
 $ui.WallList.Add_SelectionChanged({ Show-WsPreview; Update-WsButtons })
+$ui.WallList.Add_SizeChanged({ Update-WsVisibleThumbs })
+$ui.WallList.Add_KeyDown({
+    param($s, $e)
+    if ($e.Key -eq 'Return' -and $ui.SetNow.IsEnabled) { Invoke-WsRotation $ui.WallList.SelectedItem.Path; $e.Handled = $true }
+})
+$ui.WallList.AddHandler([Windows.Controls.ScrollViewer]::ScrollChangedEvent, [Windows.Controls.ScrollChangedEventHandler]{ Update-WsVisibleThumbs })
 $ui.Player.Add_MediaEnded({ $ui.Player.Position = [TimeSpan]::Zero; $ui.Player.Play() })
 $ui.Player.Add_MediaFailed({
     param($s, $e)
@@ -889,16 +994,22 @@ $window.Add_StateChanged({
 $window.Add_Activated({
     if ($ui.MainView.Visibility -ne 'Visible') { return }
     Update-WsLivelyBanner
+    if ($ui.PageSettings.Visibility -eq 'Visible') { Update-WsScreensSection }
     if ($ui.PageWallpapers.Visibility -eq 'Visible' -and (Get-WsListKey) -ne $script:WsListKey) { Update-WsWallpaperList }
 })
 
-$ui.SetNow.Add_Click({ Invoke-WsRotation $ui.WallList.SelectedItem.Tag })
+$ui.SetNow.Add_Click({ if ($ui.WallList.SelectedItem) { Invoke-WsRotation $ui.WallList.SelectedItem.Path } })
 $ui.ChangeNow.Add_Click({ Invoke-WsRotation })
 $ui.EmptyFindMore.Add_Click({ $ui.Nav.SelectedIndex = 2 })
 $ui.OpenFolder.Add_Click({
-    if (-not (Test-WsWallpaperFolder $script:WsConfig.wallpaperFolder)) { return }
-    [void][IO.Directory]::CreateDirectory($script:WsConfig.wallpaperFolder)
-    Start-Process -FilePath $script:WsConfig.wallpaperFolder
+    if (-not (Test-WsWallpaperFolder $script:WsConfig.wallpaperFolder)) { $ui.WallStatus.Text = Get-Text 'folderMissing'; return }
+    try {
+        [void][IO.Directory]::CreateDirectory($script:WsConfig.wallpaperFolder)
+        Start-Process -FilePath $script:WsConfig.wallpaperFolder
+    } catch {
+        Write-Log "App: open folder failed: $($_.Exception.Message)"
+        $ui.WallStatus.Text = Get-Text 'folderMissing'
+    }
 })
 $ui.ChooseFolder.Add_Click({
     $dialog = New-Object Windows.Forms.FolderBrowserDialog
@@ -914,13 +1025,18 @@ $ui.ChooseFolder.Add_Click({
         $ui.WallStatus.Text = Get-Text 'chooseLocalFolder'
         return
     }
-    $config = Get-Config
-    $config.wallpaperFolder = $dialog.SelectedPath
-    Save-Config $config
-    $script:WsConfig = $config
-    Set-WsShortcuts $config.wallpaperFolder
-    Write-Log "App: wallpaper folder changed to $($config.wallpaperFolder)"
-    Update-WsWallpaperList
+    try {
+        $config = Get-Config
+        $config.wallpaperFolder = $dialog.SelectedPath
+        Save-Config $config
+        $script:WsConfig = $config
+        Set-WsShortcuts $config.wallpaperFolder
+        Write-Log "App: wallpaper folder changed to $($config.wallpaperFolder)"
+        Update-WsWallpaperList
+    } catch {
+        Write-Log "App: choose folder failed: $($_.Exception.Message)"
+        $ui.WallStatus.Text = Get-Text 'saveFailed'
+    }
 })
 if ($script:WsReleaseMb) { $ui.Starter.Content = Get-Text 'starterButton' $script:WsReleaseMb }
 $ui.Starter.Add_Click({
@@ -953,11 +1069,15 @@ foreach ($radio in $script:ModeRadios.Values) { $radio.Add_Checked($syncModeRows
 
 $ui.OrderShuffle.IsChecked = $script:WsConfig.order -eq 'shuffle'
 $ui.OrderSequential.IsChecked = $script:WsConfig.order -eq 'sequential'
-if ([Windows.Forms.Screen]::AllScreens.Length -gt 1) {
-    $ui.ScreensSection.Visibility = 'Visible'
-    $ui.ScreensSame.IsChecked = $script:WsConfig.screens -eq 'same'
-    $ui.ScreensDifferent.IsChecked = $script:WsConfig.screens -eq 'different'
+function Update-WsScreensSection {
+    $multi = [Windows.Forms.Screen]::AllScreens.Length -gt 1
+    $ui.ScreensSection.Visibility = if ($multi) { 'Visible' } else { 'Collapsed' }
+    if ($multi) {
+        $ui.ScreensSame.IsChecked = $script:WsConfig.screens -eq 'same'
+        $ui.ScreensDifferent.IsChecked = $script:WsConfig.screens -eq 'different'
+    }
 }
+Update-WsScreensSection
 
 $ui.ThemeDark.IsChecked = $script:WsConfig.theme -ne 'light'
 $ui.ThemeLight.IsChecked = $script:WsConfig.theme -eq 'light'
@@ -981,30 +1101,35 @@ foreach ($l in $languages) {
 if (-not $ui.Language.SelectedItem) { $ui.Language.SelectedIndex = 0 }
 
 $ui.Save.Add_Click({
-    $config = Get-Config
-    $config.mode = Get-WsCheckedMode $script:ModeRadios
-    $config.intervalHours = [int]$ui.Hours.SelectedItem
-    $config.dailyTime = '{0:D2}:{1:D2}' -f [int]$ui.DailyHour.SelectedItem, [int]$ui.DailyMinute.SelectedItem
-    $config.order = if ($ui.OrderSequential.IsChecked) { 'sequential' } else { 'shuffle' }
-    if ($ui.ScreensSection.Visibility -eq 'Visible') { $config.screens = if ($ui.ScreensDifferent.IsChecked) { 'different' } else { 'same' } }
-    $config.paused = $false
-    $newTheme = if ($ui.ThemeLight.IsChecked) { 'light' } else { 'dark' }
-    $languageChanged = $config.language -ne $ui.Language.SelectedItem.Tag -or $config.theme -ne $newTheme
-    $config.theme = $newTheme
-    $config.language = $ui.Language.SelectedItem.Tag
-    Save-Config $config
-    $script:WsConfig = $config
-    Set-WindowseatSchedule -Mode $config.mode -IntervalHours $config.intervalHours -DailyTime $config.dailyTime
-    Write-Log "App: settings saved: mode=$($config.mode) intervalHours=$($config.intervalHours) dailyTime=$($config.dailyTime) order=$($config.order) screens=$($config.screens) language=$($config.language)"
-    if ($languageChanged) {
-        # Every text was filled in once at startup, so reopen in the new language; the shortcut names follow it too.
-        $script:WsTexts = $null
-        Set-WsShortcuts $config.wallpaperFolder
-        $script:WsRestart = $true
-        $window.Close()
-        return
+    try {
+        $config = Get-Config
+        $config.mode = Get-WsCheckedMode $script:ModeRadios
+        $config.intervalHours = [int]$ui.Hours.SelectedItem
+        $config.dailyTime = '{0:D2}:{1:D2}' -f [int]$ui.DailyHour.SelectedItem, [int]$ui.DailyMinute.SelectedItem
+        $config.order = if ($ui.OrderSequential.IsChecked) { 'sequential' } else { 'shuffle' }
+        if ($ui.ScreensSection.Visibility -eq 'Visible') { $config.screens = if ($ui.ScreensDifferent.IsChecked) { 'different' } else { 'same' } }
+        $config.paused = $false
+        $newTheme = if ($ui.ThemeLight.IsChecked) { 'light' } else { 'dark' }
+        $languageChanged = $config.language -ne $ui.Language.SelectedItem.Tag -or $config.theme -ne $newTheme
+        $config.theme = $newTheme
+        $config.language = $ui.Language.SelectedItem.Tag
+        Save-Config $config
+        $script:WsConfig = $config
+        Set-WindowseatSchedule -Mode $config.mode -IntervalHours $config.intervalHours -DailyTime $config.dailyTime
+        Write-Log "App: settings saved: mode=$($config.mode) intervalHours=$($config.intervalHours) dailyTime=$($config.dailyTime) order=$($config.order) screens=$($config.screens) language=$($config.language)"
+        if ($languageChanged) {
+            # Every text was filled in once at startup, so reopen in the new language; the shortcut names follow it too.
+            $script:WsTexts = $null
+            Set-WsShortcuts $config.wallpaperFolder
+            $script:WsRestart = $true
+            $window.Close()
+            return
+        }
+        $ui.SavedText.Text = Get-Text 'settingsSaved'
+    } catch {
+        Write-Log "App: settings save failed: $($_.Exception.Message)"
+        $ui.SavedText.Text = Get-Text 'saveFailed'
     }
-    $ui.SavedText.Text = Get-Text 'settingsSaved'
 })
 
 # ---------- Find more wallpapers page ----------
@@ -1018,152 +1143,145 @@ function Add-WsOnlineButton($Panel, [string]$DocName) {
     [void]$Panel.Children.Add($button)
 }
 
-$markdown = Read-WsPage (Find-WsFile 'wallpaper-sites.md' 'docs\wallpaper-sites.md')
-if ($markdown) {
-    $intro = New-WsText (Get-Text 'findMoreSitesIntro')
-    $intro.Margin = '0,0,0,16'
-    [void]$ui.SitesPanel.Children.Add($intro)
-    $safe = New-Object Windows.Controls.Border
-    $safe.Style = $window.FindResource('Banner')
-    $safe.Margin = '0,0,0,20'
-    $safeLines = New-Object Windows.Controls.StackPanel
-    $safeTitle = New-WsText (Get-Text 'findMoreStaySafe')
-    $safeTitle.FontWeight = 'SemiBold'
-    $safeTitle.Margin = '0,0,0,6'
-    [void]$safeLines.Children.Add($safeTitle)
-    foreach ($bullet in Get-WsMarkdownBullets $markdown 'Stay safe') { [void]$safeLines.Children.Add((New-WsText "•  $bullet")) }
-    $safe.Child = $safeLines
-    [void]$ui.SitesPanel.Children.Add($safe)
-    foreach ($row in @(Get-WsMarkdownRows $markdown)) {
-        $link = Get-WsMarkdownLink $row[0]
-        if (-not $link) { continue }
-        $card = New-Object Windows.Controls.Border
-        $card.BorderBrush = if ($script:WsDark) { '#3A3E47' } else { '#E3E6EB' }
-        $card.BorderThickness = '1'
-        $card.CornerRadius = '6'
-        $card.Padding = '16,12'
-        $card.Margin = '0,0,0,10'
-        $lines = New-Object Windows.Controls.StackPanel
-        $title = New-Object Windows.Controls.TextBlock
-        $title.FontSize = 16
-        $title.FontWeight = 'SemiBold'
-        [void]$title.Inlines.Add((New-WsLink $link.Text $link.Url))
-        [void]$lines.Children.Add($title)
-        if ($row.Count -gt 1) { [void]$lines.Children.Add((New-WsText ($row[1] -replace '\*\*', ''))) }
-        if ($row.Count -gt 2) { [void]$lines.Children.Add((New-WsText ($row[2] -replace '\*\*', '') 'Note')) }
-        $card.Child = $lines
-        [void]$ui.SitesPanel.Children.Add($card)
-    }
-} else { Add-WsOnlineButton $ui.SitesPanel 'wallpaper-sites.md' }
-
-$recsDoc = Read-WsPage (Find-WsFile 'my-recommendations.md' 'docs\my-recommendations.md')
-if ($recsDoc) {
-    $intro = New-WsText (Get-Text 'findMoreRecsIntro')
-    $intro.Margin = '0,0,0,16'
-    [void]$ui.RecsPanel.Children.Add($intro)
-    $cardColor = if ($script:WsDark) { '#2A2D34' } else { '#FBFCFD' }
-    $hoverColor = if ($script:WsDark) { '#363A42' } else { '#EEF0F4' }
-    $chipColor = if ($script:WsDark) { '#3A3E47' } else { '#E6E9EE' }
-    $accentColor = if ($script:WsDark) { '#4A2E21' } else { '#FFE8D4' }
-    $borderColor = if ($script:WsDark) { '#3A3E47' } else { '#E3E6EB' }
-    # Same site, same colour.
-    function Get-WsSiteColor([string]$Site) {
-        $light = @(('#DCEBFA', '#0B4F8A'), ('#DFF3E3', '#1E6B34'), ('#FFE8D4', '#8A4310'), ('#EBDDF7', '#5B2A86'), ('#FADCE3', '#8A1F3D'), ('#D9F0F0', '#14606A'))
-        $dark = @(('#1F3A52', '#9CCBF5'), ('#1F3F2A', '#9BDDAE'), ('#4A2A14', '#F2B98A'), ('#38274D', '#CDB0EA'), ('#4D2230', '#F0A6BA'), ('#1B4044', '#8ED6DB'))
-        # The current sites are pinned so they never share a colour; other names fall back to a name-based pick.
-        $pinned = @{ 'motionbgs.com' = 0; 'pixabay.com' = 1; 'pexels.com' = 2; 'moewalls.com' = 3 }
-        $index = $pinned[$Site]
-        if ($null -eq $index) {
-            $sum = 0
-            foreach ($c in $Site.ToCharArray()) { $sum += [int]$c }
-            $index = $sum % 6
+function Initialize-WsFindMore {
+    $script:WsFindMoreBuilt = $true
+    $markdown = Read-WsPage (Find-WsFile 'wallpaper-sites.md' 'docs\wallpaper-sites.md')
+    if ($markdown) {
+        $intro = New-WsText (Get-Text 'findMoreSitesIntro')
+        $intro.Margin = '0,0,0,16'
+        [void]$ui.SitesPanel.Children.Add($intro)
+        $safe = New-Object Windows.Controls.Border
+        $safe.Style = $window.FindResource('Banner')
+        $safe.Margin = '0,0,0,20'
+        $safeLines = New-Object Windows.Controls.StackPanel
+        $safeTitle = New-WsText (Get-Text 'findMoreStaySafe')
+        $safeTitle.FontWeight = 'SemiBold'
+        $safeTitle.Margin = '0,0,0,6'
+        [void]$safeLines.Children.Add($safeTitle)
+        foreach ($bullet in Get-WsMarkdownBullets $markdown 'Stay safe') { [void]$safeLines.Children.Add((New-WsText "•  $bullet")) }
+        $safe.Child = $safeLines
+        [void]$ui.SitesPanel.Children.Add($safe)
+        foreach ($row in @(Get-WsMarkdownRows $markdown)) {
+            $link = Get-WsMarkdownLink $row[0]
+            if (-not $link) { continue }
+            $card = New-Object Windows.Controls.Border
+            $card.BorderBrush = if ($script:WsHighContrast) { [Windows.SystemColors]::ControlDarkBrush } elseif ($script:WsDark) { '#3A3E47' } else { '#E3E6EB' }
+            $card.BorderThickness = '1'
+            $card.CornerRadius = '6'
+            $card.Padding = '16,12'
+            $card.Margin = '0,0,0,10'
+            $lines = New-Object Windows.Controls.StackPanel
+            $title = New-Object Windows.Controls.TextBlock
+            $title.FontSize = 16
+            $title.FontWeight = 'SemiBold'
+            [void]$title.Inlines.Add((New-WsLink $link.Text $link.Url))
+            [void]$lines.Children.Add($title)
+            if ($row.Count -gt 1) { [void]$lines.Children.Add((New-WsText ($row[1] -replace '\*\*', ''))) }
+            if ($row.Count -gt 2) { [void]$lines.Children.Add((New-WsText ($row[2] -replace '\*\*', '') 'Note')) }
+            $card.Child = $lines
+            [void]$ui.SitesPanel.Children.Add($card)
         }
-        $pair = if ($script:WsDark) { $dark[$index] } else { $light[$index] }
-        @{ Bg = $pair[0]; Fg = $pair[1] }
-    }
-    $script:RecRows = @()
-    $script:RecFilters = @()
-    $filterBar = New-Object Windows.Controls.WrapPanel
-    $filterBar.Margin = '0,0,0,12'
-    [void]$ui.RecsPanel.Children.Add($filterBar)
-    $listPanel = New-Object Windows.Controls.StackPanel
-    [void]$ui.RecsPanel.Children.Add($listPanel)
+    } else { Add-WsOnlineButton $ui.SitesPanel 'wallpaper-sites.md' }
 
-    foreach ($row in @(Get-WsMarkdownRows $recsDoc)) {
-        $link = if ($row.Count -gt 1) { Get-WsMarkdownLink $row[1] }
-        if (-not $link) { continue }
-        $card = New-Object Windows.Controls.Border
-        $card.Background = $cardColor
-        $card.BorderBrush = $borderColor
-        $card.BorderThickness = '1'
-        $card.CornerRadius = '6'
-        $card.Padding = '14,10'
-        $card.Margin = '0,0,0,6'
-        $card.Cursor = 'Hand'
-        $card.ToolTip = $link.Url
-        $card.Tag = @{ Url = $link.Url; Site = $link.Text; Hover = $hoverColor; Normal = $cardColor }
-        $card.Add_MouseEnter({ param($s) $s.Background = $s.Tag.Hover })
-        $card.Add_MouseLeave({ param($s) $s.Background = $s.Tag.Normal })
-        $card.Add_MouseLeftButtonUp({ param($s) Open-WsWebPage $s.Tag.Url })
-        $line = New-Object Windows.Controls.DockPanel
-        $open = New-Object Windows.Controls.Button
-        $open.Content = (Get-Text 'findMoreOpen') + ' ↗'
-        $open.Padding = '12,4'
-        $open.IsHitTestVisible = $false
-        [Windows.Controls.DockPanel]::SetDock($open, 'Right')
-        [void]$line.Children.Add($open)
-        $chip = New-Object Windows.Controls.Border
-        $siteColor = Get-WsSiteColor $link.Text
-        $chip.Background = $siteColor.Bg
-        $chip.CornerRadius = '10'
-        $chip.Padding = '8,2'
-        $chip.Margin = '12,0'
-        $chip.VerticalAlignment = 'Center'
-        $chipText = New-WsText $link.Text
-        $chipText.Foreground = $siteColor.Fg
-        $chipText.FontSize = 12
-        $chip.Child = $chipText
-        [Windows.Controls.DockPanel]::SetDock($chip, 'Right')
-        [void]$line.Children.Add($chip)
-        $title = New-WsText $row[0]
-        $title.VerticalAlignment = 'Center'
-        [void]$line.Children.Add($title)
-        $card.Child = $line
-        [void]$listPanel.Children.Add($card)
-        $script:RecRows += $card
-    }
-
-    function Update-WsRecFilter([string]$Site) {
-        foreach ($card in $script:RecRows) {
-            $card.Visibility = if (-not $Site -or $card.Tag.Site -eq $Site) { 'Visible' } else { 'Collapsed' }
+    $recsDoc = Read-WsPage (Find-WsFile 'my-recommendations.md' 'docs\my-recommendations.md')
+    if ($recsDoc) {
+        $intro = New-WsText (Get-Text 'findMoreRecsIntro')
+        $intro.Margin = '0,0,0,16'
+        [void]$ui.RecsPanel.Children.Add($intro)
+        $chipColor = if ($script:WsDark) { '#3A3E47' } else { '#E6E9EE' }
+        function Get-WsSiteColor([string]$Site) {
+            if ($script:WsHighContrast) { return @{ Bg = [Windows.SystemColors]::ControlBrush; Fg = [Windows.SystemColors]::ControlTextBrush } }
+            $light = @(('#DCEBFA', '#0B4F8A'), ('#DFF3E3', '#1E6B34'), ('#FFE8D4', '#8A4310'), ('#EBDDF7', '#5B2A86'), ('#FADCE3', '#8A1F3D'), ('#D9F0F0', '#14606A'))
+            $dark = @(('#1F3A52', '#9CCBF5'), ('#1F3F2A', '#9BDDAE'), ('#4A2A14', '#F2B98A'), ('#38274D', '#CDB0EA'), ('#4D2230', '#F0A6BA'), ('#1B4044', '#8ED6DB'))
+            $pinned = @{ 'motionbgs.com' = 0; 'pixabay.com' = 1; 'pexels.com' = 2; 'moewalls.com' = 3 }
+            $index = $pinned[$Site]
+            if ($null -eq $index) {
+                $sum = 0
+                foreach ($c in $Site.ToCharArray()) { $sum += [int]$c }
+                $index = $sum % 6
+            }
+            $pair = if ($script:WsDark) { $dark[$index] } else { $light[$index] }
+            @{ Bg = $pair[0]; Fg = $pair[1] }
         }
-        foreach ($b in $script:RecFilters) {
-            $on = $b.Tag.Site -eq $Site
-            $b.BorderBrush = if ($on) { $b.Tag.Fg } else { 'Transparent' }
-            $b.Child.FontWeight = if ($on) { 'SemiBold' } else { 'Normal' }
-        }
-    }
+        $script:RecRows = @()
+        $script:RecFilters = @()
+        $filterBar = New-Object Windows.Controls.WrapPanel
+        $filterBar.Margin = '0,0,0,12'
+        [void]$ui.RecsPanel.Children.Add($filterBar)
+        $listPanel = New-Object Windows.Controls.StackPanel
+        [void]$ui.RecsPanel.Children.Add($listPanel)
+        $cardStyle = $window.FindResource('CardButton')
+        $chipStyle = $window.FindResource('ChipButton')
 
-    $sites = @('') + @($script:RecRows | ForEach-Object { $_.Tag.Site } | Sort-Object -Unique)
-    foreach ($site in $sites) {
-        $siteColor = if ($site) { Get-WsSiteColor $site } else { @{ Bg = $chipColor; Fg = if ($script:WsDark) { '#F0F0F0' } else { '#1A1A1A' } } }
-        $b = New-Object Windows.Controls.Border
-        $b.Background = $siteColor.Bg
-        $b.BorderThickness = '2'
-        $b.CornerRadius = '14'
-        $b.Padding = '12,3'
-        $b.Margin = '0,0,8,6'
-        $b.Cursor = 'Hand'
-        $label = New-WsText $(if ($site) { $site } else { Get-Text 'findMoreAll' })
-        $label.Foreground = $siteColor.Fg
-        $b.Child = $label
-        $b.Tag = @{ Site = $site; Fg = $siteColor.Fg }
-        $b.Add_MouseLeftButtonUp({ param($s) Update-WsRecFilter $s.Tag.Site })
-        [void]$filterBar.Children.Add($b)
-        $script:RecFilters += $b
-    }
-    Update-WsRecFilter ''
-} else { Add-WsOnlineButton $ui.RecsPanel 'my-recommendations.md' }
+        foreach ($row in @(Get-WsMarkdownRows $recsDoc)) {
+            $link = if ($row.Count -gt 1) { Get-WsMarkdownLink $row[1] }
+            if (-not $link) { continue }
+            $card = New-Object Windows.Controls.Button
+            $card.Style = $cardStyle
+            $card.ToolTip = $link.Url
+            $card.Tag = @{ Url = $link.Url; Site = $link.Text }
+            [Windows.Automation.AutomationProperties]::SetName($card, "$($row[0]), $($link.Text)")
+            $card.Add_Click({ param($s) Open-WsWebPage $s.Tag.Url })
+            $line = New-Object Windows.Controls.DockPanel
+            $openBadge = New-Object Windows.Controls.Border
+            $openBadge.BorderBrush = if ($script:WsHighContrast) { [Windows.SystemColors]::ControlDarkBrush } elseif ($script:WsDark) { '#50555F' } else { '#CDD1D8' }
+            $openBadge.BorderThickness = '1'
+            $openBadge.CornerRadius = '6'
+            $openBadge.Padding = '12,4'
+            $openBadge.Child = New-WsText ((Get-Text 'findMoreOpen') + ' ↗')
+            [Windows.Controls.DockPanel]::SetDock($openBadge, 'Right')
+            [void]$line.Children.Add($openBadge)
+            $chip = New-Object Windows.Controls.Border
+            $siteColor = Get-WsSiteColor $link.Text
+            $chip.Background = $siteColor.Bg
+            $chip.CornerRadius = '10'
+            $chip.Padding = '8,2'
+            $chip.Margin = '12,0'
+            $chip.VerticalAlignment = 'Center'
+            $chipText = New-WsText $link.Text
+            $chipText.Foreground = $siteColor.Fg
+            $chipText.FontSize = 12
+            $chip.Child = $chipText
+            [Windows.Controls.DockPanel]::SetDock($chip, 'Right')
+            [void]$line.Children.Add($chip)
+            $title = New-WsText $row[0]
+            $title.VerticalAlignment = 'Center'
+            [void]$line.Children.Add($title)
+            $card.Content = $line
+            [void]$listPanel.Children.Add($card)
+            $script:RecRows += $card
+        }
+
+        function Update-WsRecFilter([string]$Site) {
+            foreach ($card in $script:RecRows) {
+                $card.Visibility = if (-not $Site -or $card.Tag.Site -eq $Site) { 'Visible' } else { 'Collapsed' }
+            }
+            foreach ($b in $script:RecFilters) {
+                $on = $b.Tag.Site -eq $Site
+                $b.BorderBrush = if ($on) { $b.Tag.Fg } else { 'Transparent' }
+                $b.Content.FontWeight = if ($on) { 'SemiBold' } else { 'Normal' }
+            }
+        }
+
+        $sites = @('') + @($script:RecRows | ForEach-Object { $_.Tag.Site } | Sort-Object -Unique)
+        foreach ($site in $sites) {
+            $siteColor = if ($site) { Get-WsSiteColor $site } elseif ($script:WsHighContrast) { @{ Bg = [Windows.SystemColors]::ControlBrush; Fg = [Windows.SystemColors]::ControlTextBrush } } else { @{ Bg = $chipColor; Fg = if ($script:WsDark) { '#F0F0F0' } else { '#1A1A1A' } } }
+            $b = New-Object Windows.Controls.Button
+            $b.Style = $chipStyle
+            $b.Background = $siteColor.Bg
+            $labelText = if ($site) { $site } else { Get-Text 'findMoreAll' }
+            $label = New-WsText $labelText
+            $label.Foreground = $siteColor.Fg
+            $b.Content = $label
+            $b.Tag = @{ Site = $site; Fg = $siteColor.Fg }
+            [Windows.Automation.AutomationProperties]::SetName($b, $labelText)
+            $b.Add_Click({ param($s) Update-WsRecFilter $s.Tag.Site })
+            [void]$filterBar.Children.Add($b)
+            $script:RecFilters += $b
+        }
+        Update-WsRecFilter ''
+    } else { Add-WsOnlineButton $ui.RecsPanel 'my-recommendations.md' }
+}
 
 # ---------- About page ----------
 
@@ -1205,10 +1323,15 @@ $changeTheme = {
     $config = Get-Config
     if ($config.theme -eq $newTheme) { return }
     $config.theme = $newTheme
-    Save-Config $config
-    Write-Log "App: welcome: theme=$newTheme"
-    $script:WsRestart = $true
-    $window.Close()
+    try {
+        Save-Config $config
+        Write-Log "App: welcome: theme=$newTheme"
+        $script:WsRestart = $true
+        $window.Close()
+    } catch {
+        Write-Log "App: welcome theme save failed: $($_.Exception.Message)"
+        $ui.WelcomeStatus.Text = Get-Text 'saveFailed'
+    }
 }
 $ui.WelcomeThemeDark.Add_Click($changeTheme)
 $ui.WelcomeThemeLight.Add_Click($changeTheme)
@@ -1244,9 +1367,17 @@ $ui.WelcomeInstallLively.Add_Click({
 
 # welcomeDone is saved before the rotation starts, because Rotate.ps1 rewrites state.json when it finishes.
 function Complete-WsWelcome {
-    $state = Get-State
-    $state.welcomeDone = $true
-    Save-State $state
+    try {
+        $state = Get-State
+        $state.welcomeDone = $true
+        Save-State $state
+    } catch {
+        Write-Log "App: welcome state save failed: $($_.Exception.Message)"
+        $ui.WelcomeStatus.Text = Get-Text 'saveFailed'
+        $ui.WelcomeStart.IsEnabled = $true
+        $ui.WelcomeInstallLively.IsEnabled = $true
+        return
+    }
     Write-Log 'App: welcome finished'
     $ui.WelcomeView.Visibility = 'Collapsed'
     $ui.MainView.Visibility = 'Visible'
@@ -1259,15 +1390,22 @@ $ui.WelcomeStart.Add_Click({
     $ui.WelcomeStart.IsEnabled = $false
     $ui.WelcomeInstallLively.IsEnabled = $false
     $ui.WelcomeStatus.Text = Get-Text 'welcomeWorking'
-    $config = Get-Config
-    $config.mode = Get-WsCheckedMode $script:WelcomeRadios
-    $config.paused = $false
-    Save-Config $config
-    $script:WsConfig = $config
-    foreach ($m in $script:ModeRadios.Keys) { $script:ModeRadios[$m].IsChecked = $m -eq $config.mode }
-    Set-WindowseatSchedule -Mode $config.mode -IntervalHours $config.intervalHours -DailyTime $config.dailyTime
-    Write-Log "App: welcome: mode=$($config.mode) dailyTime=$($config.dailyTime) starterPack=$($ui.WelcomeStarter.IsChecked)"
-    if ($ui.WelcomeStarter.IsChecked) { Wait-WsProcess (Start-WsStarterPack) { Complete-WsWelcome } } else { Complete-WsWelcome }
+    try {
+        $config = Get-Config
+        $config.mode = Get-WsCheckedMode $script:WelcomeRadios
+        $config.paused = $false
+        Save-Config $config
+        $script:WsConfig = $config
+        foreach ($m in $script:ModeRadios.Keys) { $script:ModeRadios[$m].IsChecked = $m -eq $config.mode }
+        Set-WindowseatSchedule -Mode $config.mode -IntervalHours $config.intervalHours -DailyTime $config.dailyTime
+        Write-Log "App: welcome: mode=$($config.mode) dailyTime=$($config.dailyTime) starterPack=$($ui.WelcomeStarter.IsChecked)"
+        if ($ui.WelcomeStarter.IsChecked) { Wait-WsProcess (Start-WsStarterPack) { Complete-WsWelcome } } else { Complete-WsWelcome }
+    } catch {
+        Write-Log "App: welcome start failed: $($_.Exception.Message)"
+        $ui.WelcomeStatus.Text = Get-Text 'saveFailed'
+        $ui.WelcomeStart.IsEnabled = $true
+        $ui.WelcomeInstallLively.IsEnabled = $true
+    }
 })
 
 # ---------- run ----------
@@ -1284,8 +1422,10 @@ if ((Get-State).welcomeDone -eq $true -and (Test-Path -LiteralPath $WsConfigPath
 }
 
 $window.Add_SourceInitialized({
-    $hwnd = (New-Object Windows.Interop.WindowInteropHelper $window).Handle
-    Set-WsWindowCaptionTheme -Handle $hwnd -Dark $script:WsDark
+    if (-not $script:WsHighContrast) {
+        $hwnd = (New-Object Windows.Interop.WindowInteropHelper $window).Handle
+        Set-WsWindowCaptionTheme -Handle $hwnd -Dark $script:WsDark
+    }
 })
 
 $window.Add_Closed({

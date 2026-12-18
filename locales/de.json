@@ -54,6 +54,7 @@
   "previewFailed": "Diese Datei kann hier nicht angezeigt werden. Sie kann trotzdem Ihr Hintergrund sein.",
   "saveButton": "Speichern",
   "settingsSaved": "Gespeichert. Ihr Hintergrund wechselt zum nächsten geplanten Zeitpunkt.",
+  "saveFailed": "Ihre Einstellungen konnten nicht gespeichert werden. Prüfen Sie, ob Ihr Benutzerordner nicht voll oder schreibgeschützt ist.",
   "openLogLink": "Protokoll öffnen",
   "noLogYet": "Es gibt noch nichts anzuzeigen. Das Protokoll wird beim ersten Wechsel Ihres Hintergrunds erstellt.",
   "aboutLink": "Info",

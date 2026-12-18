@@ -60,7 +60,8 @@ Assert (@(Get-WsMonitorNumbers @(Fake-Screen 'weird' $true)).Count -eq 0) 'monit
 $files = 'a.mp4', 'b.mp4', 'c.mp4'
 $jobs = Select-MonitorWallpapers $files @(1, 2) $false 'shuffle' @() @{}
 Assert ($jobs.Count -eq 2 -and $jobs[0].Pick -eq $jobs[1].Pick -and $jobs[0].Monitor -eq 1 -and $jobs[1].Monitor -eq 2) 'same: one pick on every monitor'
-Assert (@(Select-MonitorWallpapers $files @(0) $false 'shuffle' @() @{}).Count -eq 1) 'one monitor: one job'
+$oneJob = @(Select-MonitorWallpapers $files @(0) $false 'shuffle' @() @{})
+Assert ($oneJob.Count -eq 1 -and $oneJob[0].Monitor -eq 0 -and $oneJob[0].Pick -in $files) 'one monitor: one valid job'
 $byMonitor = @{ '1' = @('a.mp4'); '2' = @('b.mp4', 'c.mp4') }
 $jobs = Select-MonitorWallpapers $files @(1, 2) $true 'sequential' @('c.mp4') $byMonitor
 Assert ($jobs[0].Pick -eq 'b.mp4' -and $jobs[1].Pick -eq 'a.mp4' -and $jobs[1].CycleReset) 'different sequential: each monitor follows its own list, ignoring played'

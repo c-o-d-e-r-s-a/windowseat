@@ -54,6 +54,7 @@
   "previewFailed": "Este arquivo não pode ser exibido aqui. Ele ainda pode ser seu papel de parede.",
   "saveButton": "Salvar",
   "settingsSaved": "Salvo. Seu papel de parede vai mudar na próxima hora prevista.",
+  "saveFailed": "Não foi possível salvar suas configurações. Verifique se a sua pasta de usuário não está cheia nem somente leitura.",
   "openLogLink": "Abrir registro",
   "noLogYet": "Ainda não há nada para mostrar. O registro é criado na primeira vez que o papel de parede muda.",
   "aboutLink": "Sobre",

@@ -54,6 +54,7 @@
   "previewFailed": "此文件无法在这里显示，但仍可以用作壁纸。",
   "saveButton": "保存",
   "settingsSaved": "已保存。壁纸会在下一个计划时间更换。",
+  "saveFailed": "无法保存你的设置。请检查用户文件夹是否已满或为只读。",
   "openLogLink": "打开日志",
   "noLogYet": "暂时没有内容可显示。日志会在壁纸第一次更换时创建。",
   "aboutLink": "关于",

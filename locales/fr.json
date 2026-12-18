@@ -54,6 +54,7 @@
   "previewFailed": "Ce fichier ne peut pas être affiché ici. Il peut quand même devenir votre fond d'écran.",
   "saveButton": "Enregistrer",
   "settingsSaved": "Enregistré. Votre fond changera à la prochaine heure prévue.",
+  "saveFailed": "Impossible d'enregistrer vos paramètres. Vérifiez que votre dossier utilisateur n'est pas plein ou en lecture seule.",
   "openLogLink": "Ouvrir le journal",
   "noLogYet": "Il n'y a encore rien à afficher. Le journal est créé la première fois que votre fond change.",
   "aboutLink": "À propos",

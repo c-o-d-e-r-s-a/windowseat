@@ -48,33 +48,79 @@ function Write-Log([string]$Message) {
         if ($Message.Length -gt 4096) { $Message = $Message.Substring(0, 4096) }
         $Message = $Message -replace '[\p{Cc}\u2028\u2029\u202a-\u202e\u2066-\u2069]', ' '
         $stamp = (Get-Date).ToString('yyyy-MM-dd HH:mm:ss', [cultureinfo]::InvariantCulture)
-        $log = Get-Item -LiteralPath $WsLogPath -ErrorAction SilentlyContinue
-        if ($log -and $log.Length -gt 1MB) {
-            if (-not (Test-WsLocalPath $WsOldLogPath -AllowMissing)) { return }
-            Move-Item -LiteralPath $WsLogPath -Destination $WsOldLogPath -Force -ErrorAction Stop
+        for ($try = 0; $try -lt 2; $try++) {
+            try {
+                $log = Get-Item -LiteralPath $WsLogPath -ErrorAction SilentlyContinue
+                if ($log -and $log.Length -gt 1MB) {
+                    if (-not (Test-WsLocalPath $WsOldLogPath -AllowMissing)) { return }
+                    Move-Item -LiteralPath $WsLogPath -Destination $WsOldLogPath -Force -ErrorAction Stop
+                }
+                Add-Content -LiteralPath $WsLogPath -Value "$stamp  $Message" -Encoding UTF8 -ErrorAction Stop
+                return
+            } catch [IO.IOException] {
+                if ($try -eq 0) { Start-Sleep -Milliseconds 30 }
+            }
         }
-        Add-Content -LiteralPath $WsLogPath -Value "$stamp  $Message" -Encoding UTF8 -ErrorAction Stop
     } catch {}
+}
+
+function Get-WsJsonMutex([string]$FullPath) {
+    $keyBytes = [Text.Encoding]::UTF8.GetBytes($FullPath.ToLowerInvariant())
+    $keyHash = -join ([Security.Cryptography.SHA1]::Create().ComputeHash($keyBytes) | ForEach-Object { $_.ToString('x2') })
+    New-Object System.Threading.Mutex($false, "Local\WindowseatJson_$keyHash")
 }
 
 # Returns the parsed object, or $null if the file is missing, unreadable, or not a JSON object.
 function Read-Json([string]$Path) {
+    $mutex = $null
+    $owned = $false
     try {
         $Path = [IO.Path]::GetFullPath($Path)
+        $mutex = Get-WsJsonMutex $Path
+        try { $owned = $mutex.WaitOne(5000) } catch [System.Threading.AbandonedMutexException] { $owned = $true }
+        if (-not $owned) { return $null }
         if (-not (Test-WsLocalPath $Path) -or [IO.FileInfo]::new($Path).Length -gt 4MB) { return $null }
-        $text = Get-Content -LiteralPath $Path -Raw -Encoding UTF8 -ErrorAction Stop
+        $stream = [IO.File]::Open($Path, 'Open', 'Read', 'ReadWrite, Delete')
+        try {
+            $reader = [IO.StreamReader]::new($stream, [Text.Encoding]::UTF8, $true)
+            try { $text = $reader.ReadToEnd() } finally { $reader.Dispose() }
+        } finally { $stream.Dispose() }
         if ($text -notmatch '\A\s*\{') { return $null }
         $o = $text | ConvertFrom-Json -ErrorAction Stop
-    } catch { return $null }
+    } catch { return $null } finally {
+        if ($owned) { $mutex.ReleaseMutex() }
+        if ($mutex) { $mutex.Dispose() }
+    }
     if ($o -is [System.Management.Automation.PSCustomObject]) { $o }
 }
 
-# Writes to a temp file first so a crash mid-write never leaves a half-written file.
+# Writes to a unique temp file in the same folder, then replaces atomically under a per-path mutex.
 function Save-Json($Object, [string]$Path) {
-    if (-not (Test-WsLocalPath $Path -AllowMissing) -or -not (Test-WsLocalPath "$Path.tmp" -AllowMissing)) { throw 'Invalid JSON location' }
-    [void][IO.Directory]::CreateDirectory((Split-Path $Path))
-    $Object | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath "$Path.tmp" -Encoding UTF8
-    Move-Item -LiteralPath "$Path.tmp" -Destination $Path -Force
+    $full = [IO.Path]::GetFullPath($Path)
+    $tmp = "$full.$([guid]::NewGuid().ToString('N')).tmp"
+    if (-not (Test-WsLocalPath $full -AllowMissing) -or -not (Test-WsLocalPath $tmp -AllowMissing)) { throw 'Invalid JSON location' }
+    [void][IO.Directory]::CreateDirectory((Split-Path $full))
+    $mutex = Get-WsJsonMutex $full
+    $owned = $false
+    try {
+        try { $owned = $mutex.WaitOne(5000) } catch [System.Threading.AbandonedMutexException] { $owned = $true }
+        if (-not $owned) { throw 'Timed out waiting to save JSON' }
+        $json = $Object | ConvertTo-Json -Depth 5
+        [IO.File]::WriteAllText($tmp, $json, (New-Object Text.UTF8Encoding $true))
+        for ($try = 0; $try -lt 5; $try++) {
+            try {
+                if ([IO.File]::Exists($full)) { [IO.File]::Replace($tmp, $full, [NullString]::Value, $true) }
+                else { [IO.File]::Move($tmp, $full) }
+                return
+            } catch [IO.IOException], [UnauthorizedAccessException] {
+                if ($try -lt 4) { Start-Sleep -Milliseconds 25 } else { throw }
+            }
+        }
+    } finally {
+        if ([IO.File]::Exists($tmp)) { try { [IO.File]::Delete($tmp) } catch {} }
+        if ($owned) { $mutex.ReleaseMutex() }
+        $mutex.Dispose()
+    }
 }
 
 function Test-WsDailyTime([string]$Value) {
@@ -254,7 +300,7 @@ $WsLivelyDownloadPage = 'https://livelywallpaper.net/'
 
 # Returns @{ Exe; DataDir; Store } or $null. Works before Lively's first run, when Settings.json doesn't exist yet.
 # The Microsoft Store version keeps its data in its package's LocalCache, but sees (and expects in commands) %LOCALAPPDATA%\Lively Wallpaper.
-# ponytail: Store paths come from Lively's author (wiki and issues #1691, #1872); not tested on a real Store install yet.
+# Verified on Microsoft Store Lively 20262.7.1.0 (2026-12-16): setwp, WallpaperLayout.json, wptmp import reuse, and app --startup true all work.
 function Find-LivelyInstall {
     $exe = "$env:LOCALAPPDATA\Programs\Lively Wallpaper\Lively.exe",
            "$env:LOCALAPPDATA\Lively Wallpaper\Lively.exe",
@@ -291,9 +337,10 @@ function ConvertTo-LivelyPath($Lively, [string]$Path) { Switch-PathRoot $Path $L
 # The Store exe must be started through its app entry to run inside its package.
 function Start-Lively($Lively) {
     if (-not $Lively.Store) { Start-Process -FilePath $Lively.Exe; return }
-    $pkg = Get-AppxPackage -Name '12030rocksdanister.LivelyWallpaper' | Select-Object -First 1
+    $pkg = Get-AppxPackage -Name '12030rocksdanister.LivelyWallpaper' -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $pkg) { return }
     $appId = @((Get-AppxPackageManifest $pkg).Package.Applications.Application)[0].Id
-    Start-Process "shell:AppsFolder\$($pkg.PackageFamilyName)!$appId"
+    if ($appId) { Start-Process "shell:AppsFolder\$($pkg.PackageFamilyName)!$appId" }
 }
 
 # setwp with a raw file copies it into wptmp every time, so find an earlier copy by file name and size.
@@ -314,9 +361,16 @@ function Find-LivelyImport($Lively, [IO.FileInfo]$File, [string]$Cached) {
         if ((Test-WsLocalPath $copy) -and [IO.File]::Exists($copy) -and [IO.FileInfo]::new($copy).Length -eq $File.Length) { return $Cached }
     }
     foreach ($dir in Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue) {
+        if ($dir.FullName.Length -ge 260 -or ([int]$dir.Attributes -band $WsSkipAttributes)) { continue }
         $copy = Join-Path $dir.FullName $File.Name
-        if ((Test-WsLocalPath $copy) -and [IO.File]::Exists($copy) -and
-            [IO.FileInfo]::new($copy).Length -eq $File.Length -and (Test-WsImportFolder $Lively $dir.FullName)) { return $dir.FullName }
+        $info = Join-Path $dir.FullName 'LivelyInfo.json'
+        if ($copy.Length -ge 260 -or $info.Length -ge 260) { continue }
+        try {
+            if (-not [IO.File]::Exists($copy) -or -not [IO.File]::Exists($info)) { continue }
+            if (([int][IO.File]::GetAttributes($copy) -band $WsSkipAttributes) -or
+                ([int][IO.File]::GetAttributes($info) -band $WsSkipAttributes)) { continue }
+            if ([IO.FileInfo]::new($copy).Length -eq $File.Length) { return $dir.FullName }
+        } catch {}
     }
 }
 
@@ -346,7 +400,11 @@ function Get-LivelyWallpaper($Lively, [int]$Monitor = 0, [switch]$All) {
     try {
         $path = Join-Path $Lively.DataDir 'WallpaperLayout.json'
         if (-not (Test-WsLocalPath $path) -or [IO.FileInfo]::new($path).Length -gt 4MB) { throw 'Lively layout unavailable' }
-        $json = Get-Content -LiteralPath $path -Raw -Encoding UTF8 -ErrorAction Stop
+        $stream = [IO.File]::Open($path, 'Open', 'Read', 'ReadWrite, Delete')
+        try {
+            $reader = [IO.StreamReader]::new($stream, [Text.Encoding]::UTF8, $true)
+            try { $json = $reader.ReadToEnd() } finally { $reader.Dispose() }
+        } finally { $stream.Dispose() }
         if ($json -notmatch '\A\s*\[') { throw 'Lively layout is not an array' }
         $layout = $json | ConvertFrom-Json -ErrorAction Stop
     } catch { if ($All) { throw }; return $null }
@@ -357,29 +415,55 @@ function Get-LivelyWallpaper($Lively, [int]$Monitor = 0, [switch]$All) {
     if ($entry) { ConvertFrom-LivelyPath $Lively $entry.LivelyInfoPath.TrimEnd('\') }
 }
 
-# Lively restores its last wallpaper while starting and would overwrite ours. Call once per rotation, before the first setwp.
-function Wait-LivelyStartup {
+# Lively must be running before setwp (calling setwp with no Lively running launches it as the tray app and hangs),
+# and restores its last wallpaper while starting. Call once per rotation, before the first setwp.
+function Wait-LivelyStartup($Lively) {
     $proc = Get-Process Lively -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $proc) {
+        if (-not $Lively) { return $false }
+        Write-Log 'Lively is not running; starting it'
+        Start-Lively $Lively
+        for ($i = 0; $i -lt 30 -and -not $proc; $i++) {
+            Start-Sleep -Milliseconds 500
+            $proc = Get-Process Lively -ErrorAction SilentlyContinue | Select-Object -First 1
+        }
+        if (-not $proc) {
+            Write-Log 'Lively did not start within 15 s'
+            return $false
+        }
+        Write-Log 'Lively started; waiting 20 s for startup restore'
+        Start-Sleep -Seconds 20
+        return $true
+    }
     $started = $null
-    if ($proc) { try { $started = $proc.StartTime } catch {} }
-    if (-not $proc -or ($started -and $started -gt (Get-Date).AddSeconds(-60))) {
-        Write-Log 'Lively is not running or started less than 60 s ago; waiting 20 s'
+    try { $started = $proc.StartTime } catch {}
+    if ($started -and $started -gt (Get-Date).AddSeconds(-60)) {
+        Write-Log 'Lively started less than 60 s ago; waiting 20 s'
         Start-Sleep -Seconds 20
     }
+    $true
 }
 
 # Returns $true if setwp exited in time. Lively.exe always exits 0, so callers confirm with Get-LivelyWallpaper.
 # -Monitor is a Lively monitor number; 0 passes no --monitor, which targets the primary screen.
 function Invoke-LivelySetwp($Lively, [string]$Target, [int]$Monitor = 0) {
-    if (-not (Test-WsLocalPath $Target)) { return $false }
-    if ([IO.Directory]::Exists($Target)) {
-        if (-not (Test-WsImportFolder $Lively $Target)) { return $false }
-    } elseif ([IO.Path]::GetExtension($Target) -notin $WsExtensions -or -not [IO.File]::Exists($Target)) { return $false }
+    if (-not (Test-WsLocalPath $Target)) { Write-Log 'Lively setwp target path rejected'; return $false }
+    $isImport = [IO.Directory]::Exists($Target)
+    if ($isImport) {
+        if (-not (Test-WsImportFolder $Lively $Target)) { Write-Log 'Lively setwp import folder invalid'; return $false }
+    } elseif ([IO.Path]::GetExtension($Target) -notin $WsExtensions -or -not [IO.File]::Exists($Target)) {
+        Write-Log 'Lively setwp file missing or unsupported'
+        return $false
+    }
     $arguments = @('setwp', '--file', "`"$(ConvertTo-LivelyPath $Lively $Target)`"")
     if ($Monitor -gt 0) { $arguments += '--monitor', "$Monitor" }
+    $timeoutMs = if ($isImport) { 15000 } else { 60000 }
     $setwp = Start-Process -FilePath $Lively.Exe -ArgumentList $arguments -PassThru -WindowStyle Hidden
-    if ($setwp.WaitForExit(15000)) { return $true }
-    Write-Log 'Lively setwp did not exit within 15 s; killing it'
-    Stop-Process -Id $setwp.Id -Force -ErrorAction SilentlyContinue
-    $false
+    if (-not $setwp) { Write-Log 'Could not start Lively setwp'; return $false }
+    try {
+        if ($setwp.WaitForExit($timeoutMs)) { return $true }
+        Write-Log "Lively setwp did not exit within $($timeoutMs / 1000) s; killing it"
+        Stop-Process -Id $setwp.Id -Force -ErrorAction SilentlyContinue
+        $false
+    } finally { if ($setwp -is [IDisposable]) { $setwp.Dispose() } }
 }

@@ -54,6 +54,7 @@
   "previewFailed": "Este archivo no se puede mostrar aquí. Aun así puede ser tu fondo.",
   "saveButton": "Guardar",
   "settingsSaved": "Guardado. Tu fondo cambiará la próxima vez que corresponda.",
+  "saveFailed": "No se pudo guardar la configuración. Comprueba que tu carpeta de usuario no esté llena ni sea de solo lectura.",
   "openLogLink": "Abrir registro",
   "noLogYet": "Todavía no hay nada que mostrar. El registro se crea la primera vez que cambia tu fondo.",
   "aboutLink": "Acerca de",

@@ -94,7 +94,8 @@ if (Test-WsLocalPath $thumbs) {
     $cache = Get-ChildItem -LiteralPath $thumbs -File | Where-Object { $_.Name -match '\A[0-9a-f]{40}\.png\z' }
     Remove-WsFiles $thumbs $cache.Name
 }
-Remove-WsFiles $WsDataDir @('config.json','state.json','windowseat.log','windowseat.old.log','config.json.tmp','state.json.tmp')
+$leftoverTmp = @(Get-ChildItem -LiteralPath $WsDataDir -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '\A(config|state)\.json(\.[0-9a-f]{32})?\.tmp\z' }).Name
+Remove-WsFiles $WsDataDir (@('config.json','state.json','windowseat.log','windowseat.old.log') + $leftoverTmp)
 Remove-WsProgramFiles
 
 if (-not $Silent) { [void](Show-WsMessage $message) }

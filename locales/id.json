@@ -54,6 +54,7 @@
   "previewFailed": "File ini tidak dapat ditampilkan di sini. File ini tetap bisa menjadi wallpaper Anda.",
   "saveButton": "Simpan",
   "settingsSaved": "Tersimpan. Wallpaper Anda akan berganti pada waktu terjadwal berikutnya.",
+  "saveFailed": "Pengaturan Anda tidak dapat disimpan. Periksa apakah folder pengguna Anda tidak penuh atau hanya-baca.",
   "openLogLink": "Buka log",
   "noLogYet": "Belum ada yang bisa ditampilkan. Log dibuat saat wallpaper Anda berganti untuk pertama kali.",
   "aboutLink": "Tentang",
