@@ -33,7 +33,7 @@ Anda tidak perlu kata sandi administrator.
 Saat pertama kali Anda membuka WindowSeat, layar sambutan menanyakan dua hal:
 
 1. **Kapan wallpaper harus berganti?**
-2. **Unduh paket wallpaper awal?** Ini koleksi gratis wallpaper domain publik (ukurannya ditampilkan di samping kotak). Hapus centangnya jika Anda hanya ingin memakai video sendiri.
+2. **Unduh paket wallpaper awal?** Ini koleksi gratis wallpaper domain publik (ukurannya ditampilkan di samping kotak). Kotak ini awalnya tidak dicentang: centang jika Anda ingin wallpaper ini. Jika Anda hanya ingin memakai video sendiri, biarkan kosong.
 
 Klik **Mulai**, dan wallpaper pertama Anda muncul.
 
@@ -83,6 +83,15 @@ Unduh sebuah video, lalu masukkan ke folder wallpaper Anda. Itu saja.
 - Klik **Ganti wallpaper sekarang** di aplikasi atau di menu Start, atau
 - tekan **Ctrl + Alt + W**.
 
+## Aksesibilitas
+
+- Anda bisa memakai seluruh WindowSeat dengan keyboard.
+- Aplikasi ini berfungsi dengan Windows Narrator dan pembaca layar lain. Hanya Narrator yang diuji.
+- Aplikasi ini mengikuti kontras tinggi Windows dan mendukung bahasa dari kanan ke kiri. Bahasa Arab yang diuji.
+- Tersedia dalam 13 bahasa.
+- Pratinjau video hanya untuk dilihat. Semua yang ditampilkannya bisa Anda lakukan dari daftar dan tombol.
+- Tekan **Ctrl + Alt + W** dari mana saja untuk mengganti wallpaper.
+
 ## Mencopot pemasangan
 
 Buka **Settings → Apps → Installed apps** di Windows, cari **WindowSeat**, lalu klik **Uninstall**. WindowSeat menghapus semua yang ditambahkannya. Lively Wallpaper tetap terpasang; Anda bisa menghapusnya dengan cara yang sama jika mau.
@@ -109,6 +118,10 @@ Anda bisa menampilkan wallpaper yang sama di semua layar, atau yang berbeda di s
 
 **Bisakah saya memakai foto sendiri?**
 Bisa. Gambar dan GIF juga berfungsi, selama Lively dapat memutarnya.
+
+## Berkontribusi
+
+Terjemahan, saran wallpaper, dan laporan bug sangat disambut. Lihat [CONTRIBUTING.md](../CONTRIBUTING.md) (dalam bahasa Inggris). Cara termudah untuk membantu adalah memeriksa terjemahan bahasa Anda sendiri.
 
 ## Kredit
 

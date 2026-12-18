@@ -32,7 +32,7 @@ You do not need an administrator password.
 The first time you open WindowSeat, a welcome screen asks two things:
 
 1. **When should your wallpaper change?**
-2. **Download the starter wallpaper pack?** It's a free collection of public-domain wallpapers (the size is shown next to the box). Untick it if you only want to use your own videos.
+2. **Download the starter wallpaper pack?** It's a free collection of public-domain wallpapers (the size is shown next to the box). The box is not ticked at first: tick it if you want these wallpapers. You can also download them later. If you only want to use your own videos, leave it empty.
 
 Click **Start**, and your first wallpaper appears.
 
@@ -51,7 +51,7 @@ The result must match the fingerprint in `SHA256SUMS.txt` (capital or small lett
 Open **WindowSeat** from the Start menu. Everything is in one place:
 
 - **Wallpapers**: see every wallpaper in your folder, preview it, and set the one you like right now.
-- **Settings**: choose when and how wallpapers change.
+- **Settings**: choose when wallpapers change, in what order, what happens on several screens, the language, and light or dark.
 - **Find more wallpapers**: good websites and my own recommendations.
 - **About**: version, credits, and license.
 
@@ -114,6 +114,7 @@ Open Windows **Settings → Apps → Installed apps**, find **WindowSeat**, and 
 - The starter pack is checked against a fingerprint (SHA256) before it's unpacked. If it doesn't match exactly, it's deleted, so you only ever get the files we published.
 - Your wallpapers and settings stay on your computer.
 - It runs only as your user account, never as administrator.
+- Found a security problem? Please read [SECURITY.md](SECURITY.md) and report it privately.
 - If you install from the Microsoft Store or winget, they may update WindowSeat for you. That's the Store or winget, not WindowSeat.
 - Lively Wallpaper is a separate app with its own update check. See [Lively's page](https://github.com/rocksdanister/lively) for details.
 

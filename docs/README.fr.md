@@ -33,7 +33,7 @@ Vous n'avez pas besoin de mot de passe administrateur.
 La première fois que vous ouvrez WindowSeat, un écran d'accueil vous pose deux questions :
 
 1. **Quand votre fond doit-il changer ?**
-2. **Télécharger le pack de fonds d'écran de départ ?** C'est une collection gratuite de fonds dans le domaine public (la taille est indiquée à côté de la case). Décochez-la si vous ne voulez utiliser que vos propres vidéos.
+2. **Télécharger le pack de fonds d'écran de départ ?** C'est une collection gratuite de fonds dans le domaine public (la taille est indiquée à côté de la case). La case n'est pas cochée au départ : cochez-la si vous voulez ces fonds. Si vous ne voulez utiliser que vos propres vidéos, laissez-la vide.
 
 Cliquez sur **Commencer** : votre premier fond apparaît.
 
@@ -83,6 +83,15 @@ Téléchargez une vidéo, puis déposez-la dans votre dossier de fonds d'écran.
 - Cliquez sur **Changer le fond maintenant** dans l'application ou dans le menu Démarrer, ou
 - appuyez sur **Ctrl + Alt + W**.
 
+## Accessibilité
+
+- Vous pouvez utiliser tout WindowSeat au clavier.
+- Il fonctionne avec le Narrateur de Windows et d'autres lecteurs d'écran. Il n'a été testé qu'avec le Narrateur.
+- Il respecte le contraste élevé de Windows et prend en charge les langues qui s'écrivent de droite à gauche. L'arabe est la langue testée.
+- Il existe en 13 langues.
+- L'aperçu vidéo sert seulement à regarder. Vous pouvez tout faire depuis la liste et les boutons.
+- Appuyez sur **Ctrl + Alt + W** depuis n'importe où pour changer le fond d'écran.
+
 ## Désinstaller
 
 Ouvrez **Paramètres → Applications → Applications installées** de Windows, trouvez **WindowSeat** et cliquez sur **Désinstaller**. WindowSeat supprime tout ce qu'il a ajouté. Lively Wallpaper reste installé ; vous pouvez le supprimer de la même façon si vous le souhaitez.
@@ -109,6 +118,10 @@ Vous pouvez afficher le même fond sur chaque écran, ou un fond différent sur 
 
 **Puis-je utiliser mes propres photos ?**
 Oui. Les images et les GIF fonctionnent aussi, tant que Lively peut les lire.
+
+## Contribuer
+
+Les traductions, les suggestions de fonds d'écran et les rapports de bogues sont les bienvenus. Voir [CONTRIBUTING.md](../CONTRIBUTING.md) (en anglais). Le plus simple pour aider est de relire la traduction de votre langue.
 
 ## Crédits
 

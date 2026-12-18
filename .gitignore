@@ -22,3 +22,5 @@ free wallpapers/
 TASKS.md
 # Setup build output
 dist/
+# Build output (tools/Build-WsCaption.ps1 makes it; CI builds it for releases)
+src/WsCaption.dll

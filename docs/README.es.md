@@ -33,7 +33,7 @@ No necesitas contraseña de administrador.
 La primera vez que abres WindowSeat, una pantalla de bienvenida te pregunta dos cosas:
 
 1. **¿Cuándo debe cambiar tu fondo?**
-2. **¿Descargar el paquete de fondos inicial?** Es una colección gratuita de fondos de dominio público (el tamaño aparece junto a la casilla). Desmárcala si solo quieres usar tus propios videos.
+2. **¿Descargar el paquete de fondos inicial?** Es una colección gratuita de fondos de dominio público (el tamaño aparece junto a la casilla). La casilla viene sin marcar: márcala si quieres estos fondos. Si solo quieres usar tus propios videos, déjala vacía.
 
 Haz clic en **Comenzar** y aparecerá tu primer fondo.
 
@@ -83,6 +83,15 @@ Descarga un video y colócalo en tu carpeta de fondos. Eso es todo.
 - Haz clic en **Cambiar fondo ahora** en la aplicación o en el menú Inicio, o
 - pulsa **Ctrl + Alt + W**.
 
+## Accesibilidad
+
+- Puedes usar todo WindowSeat con el teclado.
+- Funciona con el Narrador de Windows y otros lectores de pantalla. Solo se probó con el Narrador.
+- Respeta el alto contraste de Windows y admite idiomas de derecha a izquierda. El árabe es el que se probó.
+- Tiene 13 idiomas.
+- La vista previa del video es solo para mirar. Todo lo que muestra puedes hacerlo desde la lista y los botones.
+- Pulsa **Ctrl + Alt + W** desde cualquier lugar para cambiar el fondo.
+
 ## Desinstalar
 
 Abre **Configuración → Aplicaciones → Aplicaciones instaladas** de Windows, busca **WindowSeat** y haz clic en **Desinstalar**. WindowSeat quita todo lo que añadió. Lively Wallpaper sigue instalado; puedes quitarlo de la misma forma si quieres.
@@ -109,6 +118,10 @@ Puedes mostrar el mismo fondo en todas las pantallas, o uno distinto en cada una
 
 **¿Puedo usar mis propias fotos?**
 Sí. También funcionan imágenes y GIF, siempre que Lively pueda reproducirlos.
+
+## Colaborar
+
+Se agradecen las traducciones, las sugerencias de fondos y los informes de errores. Consulta [CONTRIBUTING.md](../CONTRIBUTING.md) (en inglés). La forma más fácil de ayudar es revisar la traducción de tu propio idioma.
 
 ## Créditos
 

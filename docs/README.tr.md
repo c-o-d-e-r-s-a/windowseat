@@ -33,7 +33,7 @@ Yönetici parolasına ihtiyacınız yok.
 WindowSeat'i ilk kez açtığınızda bir karşılama ekranı iki şey sorar:
 
 1. **Duvar kağıdı ne zaman değişsin?**
-2. **Başlangıç duvar kağıdı paketi indirilsin mi?** Kamu malı duvar kağıtlarından oluşan ücretsiz bir koleksiyondur (boyutu kutunun yanında yazar). Yalnızca kendi videolarınızı kullanacaksanız işareti kaldırın.
+2. **Başlangıç duvar kağıdı paketi indirilsin mi?** Kamu malı duvar kağıtlarından oluşan ücretsiz bir koleksiyondur (boyutu kutunun yanında yazar). Kutu başta işaretli değildir: bu duvar kağıtlarını istiyorsanız işaretleyin. Yalnızca kendi videolarınızı kullanacaksanız boş bırakın.
 
 **Başla**'ya tıklayın; ilk duvar kağıdınız görünür.
 
@@ -83,6 +83,15 @@ Bir video indirin ve duvar kağıdı klasörünüze bırakın. Bu kadar.
 - Uygulamada veya Başlat menüsünde **Duvar kağıdını şimdi değiştir**'e tıklayın veya
 - **Ctrl + Alt + W** tuşlarına basın.
 
+## Erişilebilirlik
+
+- WindowSeat'in tamamını klavyeyle kullanabilirsiniz.
+- Windows Narrator ve diğer ekran okuyucularla çalışır. Yalnızca Narrator ile denendi.
+- Windows yüksek karşıtlık ayarına uyar ve sağdan sola yazılan dilleri destekler. Denenen dil Arapça'dır.
+- 13 dilde kullanılabilir.
+- Video önizlemesi yalnızca bakmak içindir. Gösterdiği her şeyi liste ve düğmelerden yapabilirsiniz.
+- Duvar kağıdını değiştirmek için herhangi bir yerden **Ctrl + Alt + W** tuşlarına basın.
+
 ## Kaldırma
 
 Windows'ta **Ayarlar → Uygulamalar → Yüklü uygulamalar**'ı açın, **WindowSeat**'i bulun ve **Kaldır**'a tıklayın. WindowSeat, eklediği her şeyi kaldırır. Lively Wallpaper yüklü kalır; isterseniz onu da aynı şekilde kaldırabilirsiniz.
@@ -109,6 +118,10 @@ Tüm ekranlarda aynı duvar kağıdını ya da her ekranda farklı bir tane gös
 
 **Kendi fotoğraflarımı kullanabilir miyim?**
 Evet. Lively oynatabildiği sürece resimler ve GIF'ler de çalışır.
+
+## Katkıda bulunma
+
+Çeviriler, duvar kağıdı önerileri ve hata bildirimleri çok değerlidir. [CONTRIBUTING.md](../CONTRIBUTING.md) dosyasına bakın (İngilizce). Yardım etmenin en kolay yolu kendi dilinizdeki çeviriyi kontrol etmektir.
 
 ## Katkı verenler
 

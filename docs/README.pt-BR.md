@@ -33,7 +33,7 @@ Você não precisa de senha de administrador.
 Na primeira vez que você abre o WindowSeat, uma tela de boas-vindas pergunta duas coisas:
 
 1. **Quando o papel de parede deve mudar?**
-2. **Baixar o pacote inicial de papéis de parede?** É uma coleção gratuita de papéis de parede de domínio público (o tamanho aparece ao lado da caixa). Desmarque se quiser usar só seus próprios vídeos.
+2. **Baixar o pacote inicial de papéis de parede?** É uma coleção gratuita de papéis de parede de domínio público (o tamanho aparece ao lado da caixa). A caixa começa desmarcada: marque-a se quiser esses papéis de parede. Se quiser usar só seus próprios vídeos, deixe-a vazia.
 
 Clique em **Começar** e o seu primeiro papel de parede aparece.
 
@@ -83,6 +83,15 @@ Baixe um vídeo e coloque na sua pasta de papéis de parede. É só isso.
 - Clique em **Trocar papel de parede agora** no aplicativo ou no menu Iniciar, ou
 - pressione **Ctrl + Alt + W**.
 
+## Acessibilidade
+
+- Você pode usar todo o WindowSeat com o teclado.
+- Funciona com o Narrador do Windows e outros leitores de tela. Foi testado apenas com o Narrador.
+- Segue o alto contraste do Windows e aceita idiomas escritos da direita para a esquerda. O árabe foi o testado.
+- Tem 13 idiomas.
+- A visualização do vídeo serve só para olhar. Tudo o que ela mostra pode ser feito pela lista e pelos botões.
+- Pressione **Ctrl + Alt + W** de qualquer lugar para trocar o papel de parede.
+
 ## Desinstalar
 
 Abra **Configurações → Aplicativos → Aplicativos instalados** do Windows, encontre **WindowSeat** e clique em **Desinstalar**. O WindowSeat remove tudo o que adicionou. O Lively Wallpaper continua instalado; você pode removê-lo do mesmo jeito, se quiser.
@@ -109,6 +118,10 @@ Você pode mostrar o mesmo papel de parede em todas as telas ou um diferente em 
 
 **Posso usar minhas próprias fotos?**
 Sim. Imagens e GIFs também funcionam, desde que o Lively consiga reproduzi-los.
+
+## Contribuir
+
+Traduções, sugestões de papéis de parede e relatos de erros são bem-vindos. Veja [CONTRIBUTING.md](../CONTRIBUTING.md) (em inglês). A forma mais fácil de ajudar é revisar a tradução do seu próprio idioma.
 
 ## Créditos
 

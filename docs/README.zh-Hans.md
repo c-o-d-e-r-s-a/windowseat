@@ -33,7 +33,7 @@ WindowSeat 使用免费应用 [Lively Wallpaper](https://github.com/rocksdaniste
 第一次打开 WindowSeat 时，欢迎界面会问你两件事：
 
 1. **壁纸应该何时更换？**
-2. **下载入门壁纸包吗？** 这是一套免费的公有领域壁纸（大小显示在复选框旁边）。如果只想使用自己的视频，请取消勾选。
+2. **下载入门壁纸包吗？** 这是一套免费的公有领域壁纸（大小显示在复选框旁边）。该复选框默认不勾选。如果想要这些壁纸，请勾选。如果只想使用自己的视频，请保持不勾选。
 
 点击**开始**，你的第一张壁纸就会出现。
 
@@ -83,6 +83,15 @@ WindowSeat 使用免费应用 [Lively Wallpaper](https://github.com/rocksdaniste
 - 在应用中或“开始”菜单中点击**立即更换壁纸**，或
 - 按 **Ctrl + Alt + W**。
 
+## 无障碍
+
+- 你可以只用键盘使用 WindowSeat 的全部功能。
+- 它可与 Windows 讲述人和其他屏幕阅读器配合使用。只用讲述人测试过。
+- 它遵循 Windows 高对比度设置，并支持从右到左书写的语言。测试过的是阿拉伯语。
+- 它支持 13 种语言。
+- 视频预览只用于观看。预览显示的内容都可以通过列表和按钮完成。
+- 在任何地方按 **Ctrl + Alt + W** 即可更换壁纸。
+
 ## 卸载
 
 打开 Windows 的**设置 → 应用 → 已安装的应用**，找到 **WindowSeat**，点击**卸载**。WindowSeat 会删除它添加的所有内容。Lively Wallpaper 会保留；如果你想删除它，可以用同样的方法。
@@ -109,6 +118,10 @@ WindowSeat 使用免费应用 [Lively Wallpaper](https://github.com/rocksdaniste
 
 **可以使用我自己的照片吗？**
 可以。只要 Lively 能播放，图片和 GIF 也可以使用。
+
+## 参与贡献
+
+欢迎提交翻译、壁纸建议和错误报告。请参阅 [CONTRIBUTING.md](../CONTRIBUTING.md)（英文）。最简单的帮助方式是检查你自己语言的翻译。
 
 ## 致谢
 

@@ -33,7 +33,7 @@ Sie brauchen kein Administrator-Kennwort.
 Wenn Sie WindowSeat zum ersten Mal öffnen, fragt ein Willkommensbildschirm zwei Dinge:
 
 1. **Wann soll Ihr Hintergrund wechseln?**
-2. **Starter-Paket mit Hintergründen herunterladen?** Es ist eine kostenlose Sammlung gemeinfreier Hintergründe (die Größe steht neben dem Kästchen). Entfernen Sie den Haken, wenn Sie nur Ihre eigenen Videos nutzen wollen.
+2. **Starter-Paket mit Hintergründen herunterladen?** Es ist eine kostenlose Sammlung gemeinfreier Hintergründe (die Größe steht neben dem Kästchen). Das Kästchen ist zuerst nicht angehakt: Setzen Sie den Haken, wenn Sie diese Hintergründe möchten. Wenn Sie nur Ihre eigenen Videos nutzen wollen, lassen Sie es leer.
 
 Klicken Sie auf **Starten**, und Ihr erster Hintergrund erscheint.
 
@@ -83,6 +83,15 @@ Laden Sie ein Video herunter und legen Sie es in Ihren Hintergrund-Ordner. Mehr 
 - Klicken Sie in der App oder im Startmenü auf **Hintergrund jetzt wechseln**, oder
 - drücken Sie **Strg + Alt + W**.
 
+## Barrierefreiheit
+
+- Sie können WindowSeat vollständig mit der Tastatur bedienen.
+- Es funktioniert mit der Windows-Sprachausgabe (Narrator) und anderen Screenreadern. Getestet wurde nur mit Narrator.
+- Es folgt dem Hochkontrast-Modus von Windows und unterstützt Sprachen mit Schreibrichtung von rechts nach links. Getestet wurde Arabisch.
+- Es gibt 13 Sprachen.
+- Die Videovorschau dient nur zum Ansehen. Alles, was sie zeigt, können Sie auch über die Liste und die Schaltflächen tun.
+- Drücken Sie überall **Strg + Alt + W**, um den Hintergrund zu wechseln.
+
 ## Deinstallieren
 
 Öffnen Sie in Windows **Einstellungen → Apps → Installierte Apps**, suchen Sie **WindowSeat** und klicken Sie auf **Deinstallieren**. WindowSeat entfernt alles, was es hinzugefügt hat. Lively Wallpaper bleibt installiert; Sie können es auf dieselbe Weise entfernen, wenn Sie möchten.
@@ -109,6 +118,10 @@ Sie können auf jedem Bildschirm denselben Hintergrund zeigen oder auf jedem ein
 
 **Kann ich meine eigenen Fotos verwenden?**
 Ja. Bilder und GIFs funktionieren auch, solange Lively sie abspielen kann.
+
+## Mitmachen
+
+Übersetzungen, Hintergrund-Vorschläge und Fehlerberichte sind willkommen. Siehe [CONTRIBUTING.md](../CONTRIBUTING.md) (auf Englisch). Am einfachsten helfen Sie, indem Sie die Übersetzung Ihrer eigenen Sprache prüfen.
 
 ## Danksagung
 
