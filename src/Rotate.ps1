@@ -23,7 +23,8 @@ function Test-RotationDue($Config, [string]$LastRotation, [datetime]$Now) {
 # Relative paths of every supported file under $Folder, sorted.
 function Get-WallpaperFiles([string]$Folder) {
     if (-not (Test-WsWallpaperFolder $Folder) -or -not [IO.Directory]::Exists($Folder)) { return ,@() }
-    $root = $Folder.TrimEnd('\')
+    # GetFullPath expands 8.3 short names (RUNNER~1); Get-ChildItem returns long names, so the root must match them.
+    try { $root = [IO.Path]::GetFullPath($Folder).TrimEnd('\') } catch { return ,@() }
     # PS 5.1 recursion can follow directory links. Inspect each level before descending, checking leaf rules once per item.
     $badLeaf = '[:/*?"<>|\x00-\x1f]|[. ]\z|\A(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|\z)'
     $pending = [Collections.Generic.Stack[string]]::new()
