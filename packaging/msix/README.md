@@ -52,6 +52,53 @@ upload the unsigned MSIX as a workflow artifact or release asset. The package la
 The Store signs the package. If Partner Center asks for `.msixupload` instead, check its current packaging
 requirements before submitting.
 
+## Before submitting
+
+Two checks, both free and both worth doing on every release:
+
+1. `tools\Test-MsixSideload.ps1` walks the whole lifecycle on this machine: it moves any existing install aside,
+   signs a copy of the package with a throwaway certificate, installs it, launches it, checks the program-file
+   sync, `package.json`, the Start menu shortcuts and the scheduled task, installs a higher version and confirms
+   `Rotate.ps1 -Auto` refreshes the copy, removes the package and confirms the cleanup, then puts the earlier
+   install back. It pauses once for the welcome screen, and needs an administrator twice (trusting and deleting
+   the test certificate). The packages in `dist\` are left unsigned; only copies are signed.
+
+   ```powershell
+   .\tools\Build-Msix.ps1 -Version 1.0.0
+   Copy-Item dist\Windowseat.msix dist\Windowseat-1.0.0.msix
+   .\tools\Build-Msix.ps1 -Version 1.0.1
+   Copy-Item dist\Windowseat.msix dist\Windowseat-1.0.1.msix
+   .\tools\Test-MsixSideload.ps1 -Package dist\Windowseat-1.0.0.msix -UpdatePackage dist\Windowseat-1.0.1.msix
+   ```
+
+   An existing install is deliberately moved aside rather than installed over: a Store user has no `unins000.exe`,
+   and `Rotate.ps1`'s package guards stand down when they find one, so testing on top of an Inno install would
+   skip the update and cleanup paths entirely.
+
+2. The **Windows App Certification Kit** runs many of the tests Store certification runs. It is deprecated but
+   still works, and it ships only inside the Windows SDK:
+
+   ```powershell
+   winsdksetup.exe /features OptionId.WindowsSoftwareLogoToolkit /quiet /norestart
+   # elevated, against a test-signed copy:
+   & 'C:\Program Files (x86)\Windows Kits\10\App Certification Kit\appcert.exe' reset
+   & 'C:\Program Files (x86)\Windows Kits\10\App Certification Kit\appcert.exe' test `
+       -appxpackagepath <signed msix> -reportoutputpath report.xml
+   ```
+
+   WACK installs and launches the app itself, so move any real install aside first, as the harness does.
+
+   Two results are expected and neither blocks certification:
+   - **Blocked executables: FAIL**, flagging `powershell.exe` references in `WindowSeat.exe`, `App.ps1`,
+     `Common.ps1`, `Schedule.ps1` and `Uninstall.ps1`. The report marks this test `OPTIONAL="TRUE"`, and
+     Microsoft states optional Desktop Bridge tests "are informational only and will not be used to evaluate your
+     app during Microsoft Store onboarding". It is the Windows 10 S limitation already known from Task 11:
+     S mode blocks `powershell.exe`, so WindowSeat cannot run there.
+   - **DPIAwarenessValidation: WARNING**, because `WindowSeat.exe` has no PerMonitorV2 manifest. The launcher
+     creates no window at all; the UI is WPF inside `powershell.exe`, which is DPI aware through its own
+     manifest. A warning does not fail certification, and manifesting a process that draws nothing would only
+     change a compiled binary for no user-visible gain.
+
 ## Sideload test
 
 A self-signed test certificate must be trusted **machine-wide** (`LocalMachine\TrustedPeople`, one UAC prompt);
