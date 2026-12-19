@@ -387,8 +387,11 @@ function Test-WsLibraryMediaType($Type) {
 
 # The two folders that hold Lively's items, with the prefix of their keys.
 function Get-LivelyLibraryRoots($Lively) {
-    @([pscustomobject]@{ Path = [IO.Path]::Combine($Lively.WallpaperDir, 'wallpapers'); Prefix = 'lively:' },
-      [pscustomobject]@{ Path = [IO.Path]::Combine($Lively.WallpaperDir, 'SaveData\wptmp'); Prefix = 'lively:my/' })
+    # Long form, to match the long names Get-ChildItem and GetFullPath return for paths under it.
+    $dir = $Lively.WallpaperDir
+    try { $dir = [IO.Path]::GetFullPath($dir) } catch { }
+    @([pscustomobject]@{ Path = [IO.Path]::Combine($dir, 'wallpapers'); Prefix = 'lively:' },
+      [pscustomobject]@{ Path = [IO.Path]::Combine($dir, 'SaveData\wptmp'); Prefix = 'lively:my/' })
 }
 
 # A folder directly under one of those roots that holds a media wallpaper with its file inside it, as
@@ -397,6 +400,7 @@ function Get-LivelyLibraryRoots($Lively) {
 # of files in the wallpaper folder.
 function Get-LivelyLibraryItem($Lively, [string]$Path) {
     if (-not $Lively.WallpaperDir -or -not $Path) { return }
+    try { $Path = [IO.Path]::GetFullPath($Path).TrimEnd('\') } catch { return }
     $root = $null
     foreach ($candidate in Get-LivelyLibraryRoots $Lively) {
         if ($Path.StartsWith($candidate.Path + '\', [StringComparison]::OrdinalIgnoreCase)) { $root = $candidate; break }
@@ -481,7 +485,7 @@ function Select-WsUniqueLibraryItems($Items, [string[]]$FolderFiles) {
 # once the user deletes that file the wallpaper must stop rotating. Callers wrap the result in @().
 # ponytail: reads one LivelyInfo.json per item (about 6 ms each); a library of thousands would slow a rotation by seconds.
 function Get-LivelyLibraryItems($Lively, [string[]]$FolderFiles = @(), [string[]]$SkipFolders = @()) {
-    $skip = @($SkipFolders | Where-Object { $_ } | ForEach-Object { $_.TrimEnd('\') })
+    $skip = @($SkipFolders | Where-Object { $_ } | ForEach-Object { $p = $_; try { [IO.Path]::GetFullPath($p).TrimEnd('\') } catch { $p.TrimEnd('\') } })
     $found = foreach ($root in Get-LivelyLibraryRoots $Lively) {
         if (-not (Test-WsLocalPath $root.Path) -or -not [IO.Directory]::Exists($root.Path)) { continue }
         foreach ($dir in Get-ChildItem -LiteralPath $root.Path -Directory -ErrorAction SilentlyContinue | Sort-Object Name) {

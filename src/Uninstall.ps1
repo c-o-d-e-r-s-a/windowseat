@@ -36,7 +36,7 @@ function Remove-WsStarterFiles($State) {
     $pack = Join-Path $WsDefaultWallpaperFolder 'Starter pack'
     $children = @(Get-ChildItem -LiteralPath $WsDefaultWallpaperFolder -Force -ErrorAction Stop)
     if ($children.Count) {
-        if ($children.Count -ne 1 -or $children[0].FullName -ne $pack -or -not (Test-WsLocalPath $pack) -or
+        if ($children.Count -ne 1 -or $children[0].Name -ne 'Starter pack' -or -not (Test-WsLocalPath $pack) -or
             -not [IO.Directory]::Exists($pack) -or -not $State.starterPack -or -not $State.starterHashes) { return }
         $allowed = @((Import-Csv -LiteralPath (Get-WsStarterPackManifestPath) -Encoding UTF8 -ErrorAction Stop).file) + 'credits.txt'
         $files = @(Get-ChildItem -LiteralPath $pack -Force -ErrorAction Stop)

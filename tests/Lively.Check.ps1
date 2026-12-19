@@ -21,7 +21,7 @@ foreach ($bad in 0, 1, 2, 3, 4, 5, 6, 9, 10, 12, 'web', 'app', 'url', 'unity', '
     Assert (-not (Test-WsLibraryMediaType $bad)) "library type rejected: $bad"
 }
 
-$base = Join-Path $env:TEMP "Lively Lib Tëst 张 $([guid]::NewGuid())"
+$base = Join-Path ([IO.Path]::GetFullPath($env:TEMP)) "Lively Lib Tëst 张 $([guid]::NewGuid())"
 $lib = [pscustomobject]@{ WallpaperDir = Join-Path $base 'Library' }
 $walls = Join-Path $lib.WallpaperDir 'wallpapers'
 function New-Item-Lib([string]$Id, [string]$Json, [string]$Media = 'clip.mp4') {
