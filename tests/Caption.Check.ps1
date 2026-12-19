@@ -11,3 +11,7 @@ $m = $t.GetMethod('Apply')
 Assert ($null -ne $m) 'Apply method not found'
 [void]$m.Invoke($null, @([IntPtr]::Zero, $true))
 [void]$m.Invoke($null, @([IntPtr]::Zero, $false))
+Assert ($null -ne $t.GetMethod('SetAppId')) 'SetAppId method not found'
+Assert ($null -ne $t.GetMethod('ClearAppId')) 'ClearAppId method not found'
+[void]$t.GetMethod('SetAppId').Invoke($null, @([IntPtr]::Zero, 'x', 'x', 'x', 'x'))
+[void]$t.GetMethod('ClearAppId').Invoke($null, @([IntPtr]::Zero))
