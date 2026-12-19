@@ -699,20 +699,6 @@ function Set-WsWindowCaptionTheme([IntPtr]$Handle, [bool]$Dark) {
     }
 }
 
-# Own taskbar button with the WindowSeat icon (not PowerShell's); a pinned button relaunches the app like the Start shortcut.
-function Set-WsTaskbarId([IntPtr]$Handle, [switch]$Clear) {
-    $dll = Join-Path $PSScriptRoot 'WsCaption.dll'
-    if (-not (Test-WsLocalPath $dll)) { return }
-    try {
-        $type = [Reflection.Assembly]::LoadFrom($dll).GetType('Windowseat.WsCaption')
-        if ($Clear) { [void]$type.GetMethod('ClearAppId').Invoke($null, @($Handle)); return }
-        $command = "`"$(Join-Path $WsSystemDir 'conhost.exe')`" --headless `"$WsPowerShell`" -NoProfile -ExecutionPolicy Bypass -File `"$WsInstallDir\App.ps1`""
-        [void]$type.GetMethod('SetAppId').Invoke($null, @($Handle, 'SaadAgaria.WindowSeat', $command, (Get-Text 'appName'), "$WsInstallDir\windowseat.ico,0"))
-    } catch {
-        Write-Log "App: taskbar id: $($_.Exception.Message)"
-    }
-}
-
 # Calls $OnExit with the exit code once $Process ends, without blocking the window.
 function Wait-WsProcess([Diagnostics.Process]$Process, [scriptblock]$OnExit) {
     $timer = New-Object Windows.Threading.DispatcherTimer
@@ -1501,15 +1487,13 @@ if ((Get-State).welcomeDone -eq $true -and (Test-Path -LiteralPath $WsConfigPath
 # Keyboard and screen-reader users start on the first control, not on nothing.
 $window.Add_ContentRendered({ Move-WsFocusFirst })
 $window.Add_SourceInitialized({
-    $script:WsHwnd = (New-Object Windows.Interop.WindowInteropHelper $window).Handle
-    Set-WsTaskbarId -Handle $script:WsHwnd
     if (-not $script:WsHighContrast) {
-        Set-WsWindowCaptionTheme -Handle $script:WsHwnd -Dark $script:WsDark
+        $hwnd = (New-Object Windows.Interop.WindowInteropHelper $window).Handle
+        Set-WsWindowCaptionTheme -Handle $hwnd -Dark $script:WsDark
     }
 })
 
 $window.Add_Closed({
-    Set-WsTaskbarId -Handle $script:WsHwnd -Clear
     Stop-WsPreview
     $b = $window.RestoreBounds
     $script:WsGeometry = @{ Left = $b.Left; Top = $b.Top; Width = $b.Width; Height = $b.Height; State = [string]$window.WindowState; Page = [Math]::Max(0, $ui.Nav.SelectedIndex) }
