@@ -205,6 +205,8 @@ Verified on the owner's machine in December 2026 with Lively 2.2.1.0 (installer 
 
 ## Status log
 
+**Project status: development complete.** v1 is published on GitHub; the Microsoft Store and winget submissions are waiting for review.
+
 Each agent appends one entry when it finishes: date, task number, what was done, what was verified and how, new facts learned, and open questions. Keep entries short.
 
 - 2026-12-12: Task 0 (planning). Repo folder, README, AGENTS, TASKS created. No code yet. Starter-pack licensing undecided (see TASKS.md, task 0).
@@ -262,3 +264,4 @@ Each agent appends one entry when it finishes: date, task number, what was done,
 - 2026-12-22: Fixed the site buttons on **My recommendations** doing nothing: `Update-WsRecFilter` was local to `Initialize-WsFindMore`, so the click handler could not find it (now `script:` scope). Verified on a temp copy with the Store page filter: old code 22+10 cards for every button, fixed 22/0, 0/10, 22/10. Added a check to `tests/Accessibility.Check.ps1`, not yet run (the app was open, so it skipped). The public v1.0.0 installer has this bug.
 - 2026-12-22: Built the Store package `dist\Windowseat.msix` 1.0.0.0 (unsigned, not committed source changes included). `tests\Accessibility.Check.ps1` ran and passed, new filter check included. Unpacked package: no listing for MotionBGs, MoeWalls or Wikimedia Commons (only the two domain names in `App.ps1`'s colour map); its app showed 4 sites, 32 recommendations, filters 22/0 and 0/10, no log errors. Not done: sideload install test, VirusTotal scan.
 - 2026-12-22: Fixed Ctrl+Alt+W doing nothing. `Set-WsShortcuts` deleted and recreated every shortcut, and Explorer intermittently dropped the hotkey although the .lnk still showed it (seen on Windows 11 build 26300; Explorer's behaviour is inferred, not documented). Now only old-named shortcuts are deleted and an unchanged hotkey shortcut is not rewritten (`Test-WsShortcutCurrent`). Check for registration with `RegisterHotKey` (it fails when Explorer holds the key); the .lnk alone proves nothing. Verified: `tests\run.ps1` 12/12; 10 real runs and a switch to Spanish and back kept the hotkey. Not verified: a second PC, upgrade from the v1.0.0 installer, repair of an already dropped hotkey by the new code. The installed copy and `dist\` still have the old code.
+- 2026-12-23: Development complete. Status updated in README.md and the 12 translated READMEs (machine-translated). Secret scan of every commit reachable from refs: no tokens, keys or passwords found. Removing the three `cursoragent` co-author trailers was dry-run on a scratch clone (58 commits, same trees, authors and dates; `starter-pack-v1` unchanged) and left for the owner to run.

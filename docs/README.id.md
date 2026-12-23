@@ -8,7 +8,7 @@
 
 WindowSeat memberi desktop Windows Anda wallpaper yang bergerak (video pendek yang berulang, seperti kereta yang lewat saat matahari terbenam atau salju yang turun di danau) dan menggantinya secara otomatis. Setiap wallpaper ditampilkan satu kali sebelum ada yang diulang.
 
-> **Status: dalam pengembangan.** Belum siap dipasang. Halaman ini menjelaskan cara kerja WindowSeat nantinya.
+> **Status: pengembangan selesai.** Versi 1 tersedia di [halaman rilis](../../../releases). Versi Microsoft Store dan winget sedang menunggu peninjauan.
 
 ---
 
@@ -23,8 +23,8 @@ WindowSeat memakai aplikasi gratis [Lively Wallpaper](https://github.com/rocksda
 
 Pilih satu cara. Ketiganya gratis dan memberi aplikasi yang sama.
 
-- **Microsoft Store** (paling mudah): buka WindowSeat di Microsoft Store dan klik **Get**. *(Tautan akan tersedia bersama rilis pertama.)*
-- **winget**: buka Terminal dan ketik `winget install WindowSeat`. *(Perintah pastinya akan tersedia bersama rilis pertama.)*
+- **Microsoft Store** (paling mudah): buka WindowSeat di Microsoft Store dan klik **Get**. *(Menunggu peninjauan Microsoft. Belum tersedia.)*
+- **winget**: buka Terminal dan ketik `winget install SaadAgaria.WindowSeat`. *(Menunggu peninjauan. Belum tersedia.)*
 - **Unduh**: ambil **`Windowseat-Setup.exe`** dari [halaman Releases](../../../releases) lalu klik dua kali file tersebut.
   - Jika Windows menampilkan *"Windows protected your PC"*, klik **More info**, lalu **Run anyway**. Pesan ini muncul untuk aplikasi baru yang belum banyak dikenal. Anda bisa membaca seluruh kode WindowSeat di halaman ini.
 

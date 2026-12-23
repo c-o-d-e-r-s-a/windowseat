@@ -8,7 +8,7 @@
 
 WindowSeat 为你的 Windows 桌面设置动态壁纸（一段循环播放的短视频，例如日落时驶过的火车，或落在湖面上的雪），并自动为你更换。每张壁纸都会先各显示一次，然后才会重复。
 
-> **状态：开发中。** 现在还不能安装。本页介绍 WindowSeat 将如何工作。
+> **状态：开发完成。** 版本 1 可在[发布页面](../../../releases)下载。Microsoft Store 和 winget 版本正在等待审核。
 
 ---
 
@@ -23,8 +23,8 @@ WindowSeat 使用免费应用 [Lively Wallpaper](https://github.com/rocksdaniste
 
 任选一种方式。三种方式都免费，安装的是同一个应用。
 
-- **Microsoft Store**（最简单）：在 Microsoft Store 中打开 WindowSeat，点击**获取**。*（链接将随首个版本提供。）*
-- **winget**：打开终端，输入 `winget install WindowSeat`。*（确切命令将随首个版本提供。）*
+- **Microsoft Store**（最简单）：在 Microsoft Store 中打开 WindowSeat，点击**获取**。*（正在等待 Microsoft 审核，暂不可用。）*
+- **winget**：打开终端，输入 `winget install SaadAgaria.WindowSeat`。*（正在等待审核，暂不可用。）*
 - **下载**：在[发布页面](../../../releases)下载 **`Windowseat-Setup.exe`**，然后双击运行。
   - 如果 Windows 显示“Windows 已保护你的电脑”，请点击**更多信息**，再点击**仍要运行**。新的、还不太知名的应用会出现这个提示。你可以在本页阅读 WindowSeat 的全部代码。
 

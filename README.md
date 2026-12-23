@@ -6,7 +6,7 @@ English · [Español](docs/README.es.md) · [Português (Brasil)](docs/README.pt
 
 WindowSeat gives your Windows desktop a moving wallpaper (a short, looping video, like a train passing at sunset or snow falling on a lake) and changes it for you automatically. Every wallpaper is shown once before any repeats.
 
-> **Status: in development.** Not ready to install yet. This page describes how WindowSeat will work.
+> **Status: development complete.** Version 1 is available on the [Releases page](../../releases). The Microsoft Store and winget versions are waiting for review.
 
 ---
 
@@ -21,8 +21,8 @@ WindowSeat uses the free app [Lively Wallpaper](https://github.com/rocksdanister
 
 Pick one way. All three are free and give you the same app.
 
-- **Microsoft Store** (easiest): open WindowSeat in the Microsoft Store and click **Get**. *(Link coming with the first release.)*
-- **winget**: open Terminal and type `winget install WindowSeat`. *(Exact command coming with the first release.)*
+- **Microsoft Store** (easiest): open WindowSeat in the Microsoft Store and click **Get**. *(Waiting for Microsoft's review. Not available yet.)*
+- **winget**: open Terminal and type `winget install SaadAgaria.WindowSeat`. *(Waiting for review. Not available yet.)*
 - **Download**: get **`Windowseat-Setup.exe`** from the [Releases page](../../releases) and double-click it.
   - If Windows says *"Windows protected your PC"*, click **More info**, then **Run anyway**. This message appears for new apps that are not yet widely known. You can read every line of WindowSeat's code on this page.
   - If Windows says *"An Application Control policy has blocked this file"* (Smart App Control is on), there is no **Run anyway** button. Install WindowSeat from the Microsoft Store instead.

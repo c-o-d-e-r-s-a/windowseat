@@ -8,7 +8,7 @@
 
 O WindowSeat dá à sua área de trabalho do Windows um papel de parede em movimento (um vídeo curto em loop, como um trem passando ao pôr do sol ou neve caindo sobre um lago) e troca para você automaticamente. Cada papel de parede aparece uma vez antes de qualquer repetição.
 
-> **Status: em desenvolvimento.** Ainda não está pronto para instalar. Esta página descreve como o WindowSeat vai funcionar.
+> **Status: desenvolvimento concluído.** A versão 1 está disponível na [página de versões](../../../releases). As versões da Microsoft Store e do winget aguardam análise.
 
 ---
 
@@ -23,8 +23,8 @@ O WindowSeat usa o aplicativo gratuito [Lively Wallpaper](https://github.com/roc
 
 Escolha uma forma. As três são gratuitas e dão o mesmo aplicativo.
 
-- **Microsoft Store** (a mais fácil): abra o WindowSeat na Microsoft Store e clique em **Obter**. *(O link virá com a primeira versão.)*
-- **winget**: abra o Terminal e digite `winget install WindowSeat`. *(O comando exato virá com a primeira versão.)*
+- **Microsoft Store** (a mais fácil): abra o WindowSeat na Microsoft Store e clique em **Obter**. *(Aguardando a análise da Microsoft. Ainda não está disponível.)*
+- **winget**: abra o Terminal e digite `winget install SaadAgaria.WindowSeat`. *(Aguardando análise. Ainda não está disponível.)*
 - **Download**: baixe o **`Windowseat-Setup.exe`** na [página de versões](../../../releases) e clique duas vezes nele.
   - Se o Windows disser *"O Windows protegeu o computador"*, clique em **Mais informações** e depois em **Executar assim mesmo**. Essa mensagem aparece para aplicativos novos que ainda não são muito conhecidos. Você pode ler todo o código do WindowSeat nesta página.
 

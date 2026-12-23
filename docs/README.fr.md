@@ -8,7 +8,7 @@
 
 WindowSeat donne à votre bureau Windows un fond d'écran animé (une courte vidéo en boucle, comme un train au coucher du soleil ou de la neige sur un lac) et le change automatiquement pour vous. Chaque fond est affiché une fois avant qu'un seul ne se répète.
 
-> **État : en développement.** Pas encore prêt à être installé. Cette page décrit le fonctionnement prévu de WindowSeat.
+> **État : développement terminé.** La version 1 est disponible sur la [page des versions](../../../releases). Les versions Microsoft Store et winget sont en attente de validation.
 
 ---
 
@@ -23,8 +23,8 @@ WindowSeat utilise l'application gratuite [Lively Wallpaper](https://github.com/
 
 Choisissez une méthode. Les trois sont gratuites et donnent la même application.
 
-- **Microsoft Store** (le plus simple) : ouvrez WindowSeat dans le Microsoft Store et cliquez sur **Obtenir**. *(Lien disponible avec la première version.)*
-- **winget** : ouvrez le Terminal et tapez `winget install WindowSeat`. *(Commande exacte disponible avec la première version.)*
+- **Microsoft Store** (le plus simple) : ouvrez WindowSeat dans le Microsoft Store et cliquez sur **Obtenir**. *(En attente de la validation de Microsoft. Pas encore disponible.)*
+- **winget** : ouvrez le Terminal et tapez `winget install SaadAgaria.WindowSeat`. *(En attente de validation. Pas encore disponible.)*
 - **Téléchargement** : téléchargez **`Windowseat-Setup.exe`** depuis la [page des versions](../../../releases) et double-cliquez dessus.
   - Si Windows affiche *« Windows a protégé votre ordinateur »*, cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**. Ce message apparaît pour les nouvelles applications qui ne sont pas encore très connues. Vous pouvez lire tout le code de WindowSeat sur cette page.
 

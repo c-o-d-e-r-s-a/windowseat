@@ -8,7 +8,7 @@
 
 WindowSeat は、Windows のデスクトップに動く壁紙 (夕暮れに通り過ぎる電車や、湖に降る雪のような、短くてループする動画) を設定し、自動で変更します。どの壁紙も、1 回ずつ表示してから繰り返されます。
 
-> **状況: 開発中。** まだインストールできません。このページでは、WindowSeat がどのように動く予定かを説明します。
+> **状況: 開発完了。** バージョン 1 は[リリースページ](../../../releases)で公開しています。Microsoft Store 版と winget 版は審査待ちです。
 
 ---
 
@@ -23,8 +23,8 @@ WindowSeat は、動画の再生に無料アプリ [Lively Wallpaper](https://gi
 
 次のどれか 1 つを選びます。どれも無料で、同じアプリが入ります。
 
-- **Microsoft Store** (いちばん簡単): Microsoft Store で WindowSeat を開き、**入手**をクリックします。*(リンクは最初のリリースで公開します。)*
-- **winget**: ターミナルを開き、`winget install WindowSeat` と入力します。*(正確なコマンドは最初のリリースで公開します。)*
+- **Microsoft Store** (いちばん簡単): Microsoft Store で WindowSeat を開き、**入手**をクリックします。*(Microsoft の審査待ちです。まだ利用できません。)*
+- **winget**: ターミナルを開き、`winget install SaadAgaria.WindowSeat` と入力します。*(審査待ちです。まだ利用できません。)*
 - **ダウンロード**: [リリースページ](../../../releases)から **`Windowseat-Setup.exe`** をダウンロードし、ダブルクリックします。
   - Windows に *「Windows によって PC が保護されました」* と表示されたら、**詳細情報**、**実行**の順にクリックします。このメッセージは、まだ広く知られていない新しいアプリに表示されます。WindowSeat のコードはすべてこのページで読めます。
 

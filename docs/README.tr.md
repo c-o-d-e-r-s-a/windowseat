@@ -8,7 +8,7 @@
 
 WindowSeat, Windows masaüstünüze hareketli bir duvar kağıdı (gün batımında geçen bir tren ya da bir gölün üzerine yağan kar gibi kısa, döngülü bir video) verir ve bunu sizin için otomatik olarak değiştirir. Her duvar kağıdı, herhangi biri tekrar etmeden önce bir kez gösterilir.
 
-> **Durum: geliştirme aşamasında.** Henüz yüklenmeye hazır değil. Bu sayfa WindowSeat'in nasıl çalışacağını anlatır.
+> **Durum: geliştirme tamamlandı.** Sürüm 1, [sürümler sayfasında](../../../releases) mevcut. Microsoft Store ve winget sürümleri inceleme bekliyor.
 
 ---
 
@@ -23,8 +23,8 @@ WindowSeat, videoları oynatmak için ücretsiz [Lively Wallpaper](https://githu
 
 Bir yol seçin. Üçü de ücretsizdir ve aynı uygulamayı verir.
 
-- **Microsoft Store** (en kolayı): Microsoft Store'da WindowSeat'i açın ve **Al**'a tıklayın. *(Bağlantı ilk sürümle birlikte gelecek.)*
-- **winget**: Terminal'i açın ve `winget install WindowSeat` yazın. *(Tam komut ilk sürümle birlikte gelecek.)*
+- **Microsoft Store** (en kolayı): Microsoft Store'da WindowSeat'i açın ve **Al**'a tıklayın. *(Microsoft incelemesi bekleniyor. Henüz mevcut değil.)*
+- **winget**: Terminal'i açın ve `winget install SaadAgaria.WindowSeat` yazın. *(İnceleme bekleniyor. Henüz mevcut değil.)*
 - **İndirme**: **`Windowseat-Setup.exe`** dosyasını [Sürümler sayfasından](../../../releases) indirin ve üzerine çift tıklayın.
   - Windows *"Windows bilgisayarınızı korudu"* derse **Ek bilgi**'ye, ardından **Yine de çalıştır**'a tıklayın. Bu ileti, henüz yaygın olarak tanınmayan yeni uygulamalar için çıkar. WindowSeat'in tüm kodunu bu sayfada okuyabilirsiniz.
 
