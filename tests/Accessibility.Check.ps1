@@ -167,6 +167,17 @@ try {
                     $problems += Get-UiaProblems $controls | ForEach-Object { "${page} / ${tab}: $_" }
                     $order = Get-TabOrder $process $nav
                     $problems += Get-Unreachable $controls $order | ForEach-Object { "${page} / ${tab}: not reachable by Tab: $_" }
+                    if ($tab -eq 'My recommendations') {
+                        # Each site button must leave only that site's cards (a card is named "<title>, <site>").
+                        foreach ($site in 'pixabay.com', 'pexels.com') {
+                            $chip = $controls | Where-Object { $_.Type -eq 'Button' -and $_.Name -eq $site } | Select-Object -First 1
+                            Assert $chip "no button named '$site'"
+                            $chip.Element.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke()
+                            Start-Sleep -Milliseconds 700
+                            $cards = @(Get-UiaControls $window | Where-Object { $_.Type -eq 'Button' -and $_.Name -match ', \S+\.\w+$' })
+                            if (-not $cards.Count -or @($cards | Where-Object { $_.Name -notlike "*, $site" }).Count) { $problems += "the $site button does not filter the recommendations" }
+                        }
+                    }
                 }
                 continue
             }

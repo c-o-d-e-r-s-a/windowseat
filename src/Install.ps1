@@ -30,6 +30,18 @@ function Save-WsShortcut([string]$Path, [string]$Target, [string]$Arguments, [st
     $link.Save()
 }
 
+# Reads the file bytes: the shell's getters cut long arguments short, and two identical saves are not byte-identical.
+function Test-WsShortcutCurrent([string]$Path, [string]$Arguments, [int]$Hotkey, [string]$Icon) {
+    if (-not [IO.File]::Exists($Path)) { return $false }
+    $bytes = [IO.File]::ReadAllBytes($Path)
+    if ($bytes.Length -lt 76 -or [BitConverter]::ToUInt16($bytes, 64) -ne $Hotkey) { return $false }
+    $stored = [BitConverter]::ToString($bytes)
+    foreach ($text in $Arguments, $Icon) {
+        if ($text -and -not $stored.Contains([BitConverter]::ToString([Text.Encoding]::Unicode.GetBytes($text)))) { return $false }
+    }
+    $true
+}
+
 # Copies src/, locales/ and the other shipped files into $WsInstallDir. A no-op when already running from there (plain
 # Inno/winget upgrades). Shared by the normal install flow and -FromPackage (the MSIX build has no other way to run).
 function Copy-WsProgramFiles {
@@ -49,7 +61,7 @@ function Copy-WsProgramFiles {
     Write-Log "Copied program files to $WsInstallDir"
 }
 
-function Remove-WsShortcuts {
+function Remove-WsShortcuts([string[]]$Keep) {
     if (-not (Test-WsLocalPath $WsStartMenuDir)) { return }
     $localeDir = "$PSScriptRoot\locales", "$PSScriptRoot\..\locales" | Where-Object { [IO.Directory]::Exists($_) } | Select-Object -First 1
     if (-not $localeDir) { return }
@@ -58,7 +70,7 @@ function Remove-WsShortcuts {
         foreach ($name in $locale.shortcutSettings, $locale.shortcutChangeNow, $locale.shortcutMyWallpapers) {
             if ($name -isnot [string] -or -not $name -or $name.IndexOfAny([IO.Path]::GetInvalidFileNameChars()) -ge 0) { continue }
             $path = Join-Path $WsStartMenuDir "$name.lnk"
-            if ((Test-WsLocalPath $path) -and [IO.File]::Exists($path)) { [IO.File]::Delete($path) }
+            if ($Keep -notcontains $path -and (Test-WsLocalPath $path) -and [IO.File]::Exists($path)) { [IO.File]::Delete($path) }
         }
     }
 }
@@ -76,23 +88,28 @@ function Set-WsShortcuts([string]$WallpaperFolder, [switch]$NoAppShortcut) {
         Rename-Item -LiteralPath (Join-Path $parent 'WindowSeat.tmp') -NewName (Split-Path -Leaf $WsStartMenuDir)
     }
     [void][IO.Directory]::CreateDirectory($WsStartMenuDir)
-    # Shortcut names are translated, so an earlier install may have used other names.
-    Remove-WsShortcuts
     $conhost = Join-Path $WsSystemDir 'conhost.exe'
     $ps = "--headless `"$WsPowerShell`" -NoProfile -ExecutionPolicy Bypass -File"
     $ctrlAltW = 0x0657   # HOTKEYF_CONTROL|HOTKEYF_ALT (0x06) in the high byte, VK 'W' in the low byte
     $ico = Join-Path $WsInstallDir 'windowseat.ico'
     if (-not (Test-Path -LiteralPath $ico)) { $ico = $null }
-    foreach ($s in @(
+    $shortcuts = @(
         @{ Name = 'shortcutSettings';     Target = $conhost; Arguments = "$ps `"$WsInstallDir\App.ps1`""; Icon = $ico }
         @{ Name = 'shortcutChangeNow';    Target = $conhost; Arguments = "$ps `"$WsInstallDir\Rotate.ps1`""; Hotkey = $ctrlAltW; Icon = $ico }
         @{ Name = 'shortcutMyWallpapers'; Target = $WallpaperFolder }
-    ) | Where-Object { -not ($NoAppShortcut -and $_.Name -eq 'shortcutSettings') }) {
-        $name = (Get-Text $s.Name).Split([IO.Path]::GetInvalidFileNameChars()) -join ''
-        if (-not (Test-WsLocalPath "$WsStartMenuDir\$name.lnk" -AllowMissing)) { continue }
+    ) | Where-Object { -not ($NoAppShortcut -and $_.Name -eq 'shortcutSettings') }
+    foreach ($s in $shortcuts) {
+        $s.Path = Join-Path $WsStartMenuDir "$((Get-Text $s.Name).Split([IO.Path]::GetInvalidFileNameChars()) -join '').lnk"
+    }
+    # Shortcut names are translated, so an earlier install may have used other names.
+    Remove-WsShortcuts -Keep ($shortcuts | ForEach-Object { $_.Path })
+    foreach ($s in $shortcuts) {
+        if (-not (Test-WsLocalPath $s.Path -AllowMissing)) { continue }
+        # Explorer can drop a hotkey when its shortcut is deleted or rewritten, so an unchanged one is left alone.
+        if ($s.Hotkey -and (Test-WsShortcutCurrent $s.Path $s.Arguments $s.Hotkey $s.Icon)) { continue }
         # No working directory on purpose: every program the app starts (Notepad, a browser, Lively) inherits it, and
         # one left running in the install folder would stop Uninstall from removing that folder.
-        Save-WsShortcut (Join-Path $WsStartMenuDir "$name.lnk") $s.Target $s.Arguments '' $s.Hotkey $s.Icon
+        Save-WsShortcut $s.Path $s.Target $s.Arguments '' $s.Hotkey $s.Icon
     }
 }
 

@@ -1338,7 +1338,8 @@ function Initialize-WsFindMore {
             $script:RecRows += $card
         }
 
-        function Update-WsRecFilter([string]$Site) {
+        # script: scope, because the buttons call it after this function has returned.
+        function script:Update-WsRecFilter([string]$Site) {
             foreach ($card in $script:RecRows) {
                 $card.Visibility = if (-not $Site -or $card.Tag.Site -eq $Site) { 'Visible' } else { 'Collapsed' }
             }
