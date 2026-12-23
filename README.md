@@ -129,6 +129,17 @@ You can show the same wallpaper on every screen, or a different one on each (in 
 **Can I use my own photos?**
 Yes. Pictures and GIFs work too, as long as Lively can play them.
 
+## Contributing
+
+Translations, wallpaper suggestions, and bug reports are welcome.
+
+- [CONTRIBUTING.md](CONTRIBUTING.md) — how to help (translations, starter pack, pull requests).
+- [GitHub Discussions](https://github.com/c-o-d-e-r-s-a/windowseat/discussions) — questions, tips, and ideas. Not sure it is a bug? Start here.
+- [Code of Conduct](CODE_OF_CONDUCT.md) — how we treat each other in issues, pull requests, and Discussions.
+- [SECURITY.md](SECURITY.md) — report security problems privately, not in a public issue.
+
+The easiest way to help is to review the translation for your own language in [`locales/`](locales/).
+
 ## Credits
 
 - Made by **Saad Agaria**.
