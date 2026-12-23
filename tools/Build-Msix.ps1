@@ -32,6 +32,12 @@ try {
     Copy-Item assets\windowseat.ico "$stage\assets"
     Copy-Item assets\store\*.png "$stage\assets\store"
     Copy-Item docs\wallpaper-sites.md, docs\my-recommendations.md "$stage\docs"
+    # Store build only: leave out sites that can raise the age rating (Store policy 11.11.3).
+    foreach ($doc in "$stage\docs\wallpaper-sites.md", "$stage\docs\my-recommendations.md") {
+        $lines = Get-Content -LiteralPath $doc -Encoding UTF8 |
+            Where-Object { $_ -notmatch 'motionbgs\.com|moewalls\.com|commons\.wikimedia\.org' }
+        Set-Content -LiteralPath $doc -Value $lines -Encoding UTF8
+    }
     Copy-Item packs\starter\release.json, packs\starter\pack.csv "$stage\packs\starter"
     Copy-Item LICENSE, NOTICE "$stage"
     Set-Content -LiteralPath "$stage\VERSION" -Value $Version -Encoding UTF8 -NoNewline
