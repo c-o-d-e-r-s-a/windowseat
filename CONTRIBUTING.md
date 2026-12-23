@@ -2,6 +2,8 @@
 
 Thank you for helping. You do not need to be a programmer: translations, wallpaper suggestions and bug reports are all very welcome.
 
+Everyone participating is expected to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
+
 ## Translate WindowSeat (the easiest way to help)
 
 WindowSeat speaks 13 languages today, and most of them are machine-translated and need a native speaker to check them. If your language is missing or the wording sounds odd, you can fix it.
