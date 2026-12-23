@@ -1,6 +1,6 @@
 # MSIX package (Microsoft Store)
 
-Task 12's real Store build, started as a proof of concept in Task 11. The package is only a delivery vehicle: `App.ps1`
+The package is only a delivery vehicle: `App.ps1`
 detects it is running from the package (`Test-WsRunningFromPackage` in `Common.ps1`) and on every launch runs
 `Install.ps1 -FromPackage`, which copies the package's files to `%LOCALAPPDATA%\Programs\Windowseat\` and writes
 `package.json` (package family name, version) there; everything else (schedule, Lively, starter pack) is the app's normal
@@ -92,7 +92,7 @@ Two checks, both free and both worth doing on every release:
    - **Blocked executables: FAIL**, flagging `powershell.exe` references in `WindowSeat.exe`, `App.ps1`,
      `Common.ps1`, `Schedule.ps1` and `Uninstall.ps1`. The report marks this test `OPTIONAL="TRUE"`, and
      Microsoft states optional Desktop Bridge tests "are informational only and will not be used to evaluate your
-     app during Microsoft Store onboarding". It is the Windows 10 S limitation already known from Task 11:
+     app during Microsoft Store onboarding". It is the known Windows 10 S limitation:
      S mode blocks `powershell.exe`, so WindowSeat cannot run there.
    - **DPIAwarenessValidation: WARNING**, because `WindowSeat.exe` has no PerMonitorV2 manifest. The launcher
      creates no window at all; the UI is WPF inside `powershell.exe`, which is DPI aware through its own

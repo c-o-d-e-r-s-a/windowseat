@@ -93,7 +93,7 @@ function Select-MonitorWallpapers([string[]]$Files, [int[]]$Monitors, [bool]$Per
         return @($Monitors | ForEach-Object { [pscustomobject]@{ Monitor = $_; Pick = $r.Pick; Played = $r.Played; CycleReset = $r.CycleReset } })
     }
     # Monitors never share a file in one rotation, unless there are fewer files than monitors.
-    # ponytail: sequential skips over a file another monitor just took; it comes round again next cycle.
+    # Sequential skips over a file another monitor just took; it comes round again next cycle.
     $taken = @()
     foreach ($m in $Monitors) {
         $pool = @($Files | Where-Object { $taken -notcontains $_ })

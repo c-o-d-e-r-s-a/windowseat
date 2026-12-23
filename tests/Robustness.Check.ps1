@@ -1,4 +1,4 @@
-﻿# Part B robustness checks: stale imports, Lively missing/uninitialized, concurrency, clock edge cases,
+﻿# Robustness checks: stale imports, Lively missing/uninitialized, concurrency, clock edge cases,
 # disk/file failures, 200-round config/state fuzzing, 500-wallpaper performance, and negative controls.
 $ErrorActionPreference = 'Stop'
 

@@ -63,7 +63,7 @@ These come first, in this order. When two conflict, the higher one wins.
 
 - **Windows PowerShell 5.1 only.** No PowerShell 7 syntax, no `Add-Type` or runtime compiling, no extra modules. Save every `.ps1` as UTF-8 **with BOM**.
 - **No admin.** Everything is per user. If something seems to need admin, stop and ask.
-- **No network calls** in the scripts, except the two cases in [AGENTS.md](AGENTS.md) (installing Lively with winget, and the starter pack download), both only after the user agrees.
+- **No network calls** in the scripts, except one case in [AGENTS.md](AGENTS.md): the starter pack download, only after the user agrees.
 - **No user-facing text in code.** Every text a user can see comes from `locales/` through `Get-Text`.
 - **Never delete user files.** WindowSeat may delete only what it created itself.
 - **No wallpaper files in git.** Videos and images (apart from the logo, store images and screenshots) are blocked by `.gitignore`.

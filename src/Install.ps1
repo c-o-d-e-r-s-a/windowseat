@@ -75,7 +75,7 @@ function Remove-WsShortcuts([string[]]$Keep) {
     }
 }
 
-# ponytail: "My wallpapers" points at the folder chosen at install time; the app must call this again when the folder changes.
+# "My wallpapers" points at the folder chosen at install time; the app must call this again when the folder changes.
 # -NoAppShortcut: the MSIX build (-FromPackage below). The Store's Start entry is already WindowSeat, so skip that one shortcut.
 function Set-WsShortcuts([string]$WallpaperFolder, [switch]$NoAppShortcut) {
     if (-not (Test-WsLocalPath $WsStartMenuDir -AllowMissing) -or -not (Test-WsWallpaperFolder $WallpaperFolder)) { return }

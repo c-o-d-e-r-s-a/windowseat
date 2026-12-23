@@ -36,7 +36,7 @@ function Find-WsFile([string]$Name, [string]$RepoPath) {
 }
 
 # The cells of each Markdown table row in $Text, without the header and separator rows.
-# ponytail: assumes one table per file and no "|" inside cells, which holds for docs/*.md.
+# Assumes one table per file and no "|" inside cells, which holds for docs/*.md.
 function Get-WsMarkdownRows([string]$Text) {
     if ($Text.Length -gt 256KB) { return }
     $Text -split "`r?`n" | Where-Object { $_.Length -le 4096 -and $_ -match '^\|.*\|\s*$' } | Select-Object -Skip 2 -First 256 |
@@ -112,7 +112,7 @@ foreach ($assembly in 'PresentationFramework','PresentationCore','WindowsBase') 
 [void][Reflection.Assembly]::Load('System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089')
 
 # MSIX (Store) build: App.ps1 runs from the package every launch, so sync %LOCALAPPDATA%\Programs\Windowseat before anything
-# else (once per process, not once per window rebuild). Package identity is dropped by the time PowerShell starts (Task 11),
+# else (once per process, not once per window rebuild). Package identity is dropped by the time PowerShell starts,
 # so detection is by path, not by the running process. A copy outside the package (Inno/winget) finds no matching package
 # here and skips this entirely.
 # Check package sync only when not already running from the stable %LOCALAPPDATA%\Programs\Windowseat copy.
@@ -598,7 +598,7 @@ if ($lang -eq 'auto') { $lang = (Get-UICulture).Name }
 $xaml = $xamlSource
 
 # Dark is the default; config.theme = light keeps the colours above. Applied when the window is built, so changing it rebuilds the window. Dark = the light hex colours above mapped to these.
-# ponytail: ComboBox and tab headers stay light in dark mode, because their default templates hard-code light colours.
+# ComboBox and tab headers stay light in dark mode, because their default templates hard-code light colours.
 $script:WsHighContrast = [Windows.SystemParameters]::HighContrast
 $script:WsDark = (-not $script:WsHighContrast) -and ($script:WsConfig.theme -ne 'light')
 $script:WsRuleColor = '#EEEEEE'
@@ -631,7 +631,7 @@ if ($script:WsHighContrast) {
         '#EEF0F4' = '#2C2F36'; '#FFE8D4' = '#4A2E21'; '#FBE6D4' = '#4A2E21'; '#F5F6F9' = '#2A2D34'; '#FFF4CE' = '#3D3515'
         '#F0D58C' = '#6B5B1E'; '#5F5F5F' = '#A8A8A8'; '#0B5CAD' = '#6CB6FF'
     }
-    # Fixed light-control colours are kept for ComboBox and TabItem (see the ponytail note above).
+    # Fixed light-control colours are kept for ComboBox and TabItem (see the note above).
     $xaml = $xaml.Replace('<Style TargetType="ComboBox"><Setter Property="Foreground" Value="#1A1A1A"/>', '<Style TargetType="ComboBox"><Setter Property="Foreground" Value="@@KEEP1@@"/>').Replace('<Style TargetType="TabItem"><Setter Property="Foreground" Value="#1A1A1A"/>', '<Style TargetType="TabItem"><Setter Property="Foreground" Value="@@KEEP1@@"/>')
     foreach ($k in $map.Keys) { $xaml = $xaml.Replace($k, $map[$k]) }
     $xaml = $xaml.Replace('@@KEEP1@@', '#1A1A1A')
@@ -862,7 +862,7 @@ function Get-WsListKey {
 
 # ---------- Thumbnails ----------
 # Images decode small. A video frame is grabbed once with MediaPlayer, one video at a time, and cached as a PNG.
-# ponytail: files are keyed by path+size+date, so old cache files are never pruned (a few KB each); Uninstall removes the folder.
+# Files are keyed by path+size+date, so old cache files are never pruned (a few KB each); Uninstall removes the folder.
 $WsThumbDir = Join-Path $WsDataDir 'Thumbnails'
 $script:WsThumbQueue = New-Object Collections.Queue
 $script:WsThumbBusy = $false
@@ -1481,7 +1481,7 @@ if ((Get-State).welcomeDone -eq $true -and (Test-Path -LiteralPath $WsConfigPath
     $ui.Nav.SelectedIndex = if ($script:WsGeometry) { $script:WsGeometry.Page } else { 0 }
 } else {
     $ui.WelcomeView.Visibility = 'Visible'
-    # ponytail: first-run only; later launches stay 1060x720 until we save bounds in state.json
+    # First-run only; later launches stay 1060x720 until we save bounds in state.json
     $window.WindowState = 'Maximized'
 }
 

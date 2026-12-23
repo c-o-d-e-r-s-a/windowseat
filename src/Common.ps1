@@ -295,7 +295,7 @@ function Test-WsRunningFromPackage([string]$ScriptRoot, $Package) {
 # ---------- Lively: every interaction with Lively lives below this line ----------
 
 $WsLivelyView = Join-Path $env:LOCALAPPDATA 'Lively Wallpaper'
-# User-facing "get Lively" link (banner, welcome, non-silent Install). ponytail: switch to the Store apps link once Store Lively is verified.
+# User-facing "get Lively" link (banner, welcome, non-silent Install).
 $WsLivelyDownloadPage = 'https://apps.microsoft.com/detail/9ntm2qc6qws7'
 
 # Returns @{ Exe; DataDir; Store } or $null. Works before Lively's first run, when Settings.json doesn't exist yet.
@@ -344,7 +344,7 @@ function Start-Lively($Lively) {
 }
 
 # setwp with a raw file copies it into wptmp every time, so find an earlier copy by file name and size.
-# ponytail: a different video with the same name and size would match; hashing would fix that but costs seconds per run.
+# A different video with the same name and size would match; hashing would fix that but costs seconds per run.
 function Test-WsImportFolder($Lively, [string]$Path) {
     if (-not $Lively.WallpaperDir -or -not $Path) { return $false }
     $root = [IO.Path]::Combine($Lively.WallpaperDir, 'SaveData\wptmp') + '\'
@@ -453,7 +453,7 @@ function Get-WsFileSha256([string]$Path) {
 # Drops library items whose file is identical (same SHA-256) to a file in $FolderFiles (full paths) or to an earlier item,
 # so the same video is never listed or rotated twice. The wallpaper folder's own copy wins. Sizes are compared first, so
 # only files that could match are read. A file that can't be hashed is kept.
-# ponytail: hashes are cached in memory only, so a scheduled run re-reads identical pairs (about a second per 100 MB).
+# Hashes are cached in memory only, so a scheduled run re-reads identical pairs (about a second per 100 MB).
 function Select-WsUniqueLibraryItems($Items, [string[]]$FolderFiles) {
     $items = @($Items | Where-Object { $_ })
     if (-not $items) { return }
@@ -483,7 +483,7 @@ function Select-WsUniqueLibraryItems($Items, [string[]]$FolderFiles) {
 # wallpaper folder's files (full paths) as $FolderFiles to drop library items that are copies of them. $SkipFolders are
 # the import folders WindowSeat itself made (state.createdImports): they are copies of files in the wallpaper folder, so
 # once the user deletes that file the wallpaper must stop rotating. Callers wrap the result in @().
-# ponytail: reads one LivelyInfo.json per item (about 6 ms each); a library of thousands would slow a rotation by seconds.
+# Reads one LivelyInfo.json per item (about 6 ms each); a library of thousands would slow a rotation by seconds.
 function Get-LivelyLibraryItems($Lively, [string[]]$FolderFiles = @(), [string[]]$SkipFolders = @()) {
     $skip = @($SkipFolders | Where-Object { $_ } | ForEach-Object { $p = $_; try { [IO.Path]::GetFullPath($p).TrimEnd('\') } catch { $p.TrimEnd('\') } })
     $found = foreach ($root in Get-LivelyLibraryRoots $Lively) {
@@ -526,7 +526,7 @@ function Get-WsMonitorNumbers($Screens) {
 
 # The monitors WindowSeat sets, as Lively numbers, primary first. @(0) means "the primary screen, no --monitor": one screen,
 # or Lively set to span or duplicate (then it has no per-screen wallpapers to number).
-# ponytail: span/duplicate is read from Settings.json but not tested; a gap in the DISPLAY numbers is also untested.
+# Span/duplicate is read from Settings.json but not tested; a gap in the DISPLAY numbers is also untested.
 function Get-LivelyMonitors($Lively) {
     $settings = Read-Json (Join-Path $Lively.DataDir 'Settings.json')
     if ($settings -and $settings.WallpaperArrangement -gt 0) { return @(0) }

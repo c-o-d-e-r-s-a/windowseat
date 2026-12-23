@@ -2,7 +2,7 @@
 <!-- Identity is the real Partner Center reservation for WindowSeat - Live Wallpapers, Auto-Rotated. Version is a build-time
      placeholder ("0.0.0.0"); release.yml replaces it with the release tag before packing (Appx versions need 4 numeric parts). -->
 <!-- No unvirtualizedResources: the launcher starts PowerShell through headless conhost.exe, whose child runs outside the
-     package, so WindowSeat's scripts write to the real %LOCALAPPDATA% without it (verified in Task 11). -->
+     package, so WindowSeat's scripts write to the real %LOCALAPPDATA% without it (verified). -->
 <Package
   xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
   xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"

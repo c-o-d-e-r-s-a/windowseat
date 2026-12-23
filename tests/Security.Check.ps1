@@ -161,7 +161,7 @@ try {
     Remove-WsStarterFiles $record
     Assert (-not [IO.Directory]::Exists($WsDefaultWallpaperFolder)) 'unchanged recorded starter file removed'
 
-    # --- Remaining Part A adversarial cases (scratch only) ---
+    # --- More adversarial cases (scratch only) ---
 
     # Web / markdown handlers: only http(s) reach the browser helper.
     foreach ($bad in 'javascript:alert(1)', 'file:///C:/Windows/notepad.exe', 'ms-msdt:', 'search-ms:', 'ms-settings:display',
