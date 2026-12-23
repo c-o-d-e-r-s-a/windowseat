@@ -36,7 +36,7 @@ Lively Wallpaper is a separate app. It has its own update check; see [Lively's p
 ## The limits you should know about
 
 - Another program running as **you** can edit WindowSeat's files, just like it can edit anything else you own. WindowSeat does not try to protect itself from that, but it is designed so that edited files cannot make it delete or run more than it should.
-- The setup `.exe` from GitHub is **not code-signed** (signing certificates cost money). Windows may warn you the first time. Check the fingerprint as described below. The Microsoft Store version is signed by Microsoft.
+- The setup `.exe` from GitHub is **not code-signed** (signing certificates cost money, I'm broke loll). Windows may warn you the first time. Check the fingerprint as described below. The Microsoft Store version is signed by Microsoft.
 - If Windows Smart App Control is on, it blocks unsigned apps with no override. Use the Microsoft Store version.
 
 ## Verify your download
