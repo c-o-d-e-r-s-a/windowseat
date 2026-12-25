@@ -4,11 +4,11 @@
 
 > Traducción automática, pendiente de revisión por una persona nativa. La versión en inglés ([README.md](../README.md)) es la original.
 
-**Una vista nueva cada vez que abres tu portátil.**
+**Una vista nueva cada vez.**
 
 WindowSeat da a tu escritorio de Windows un fondo en movimiento (un video corto en bucle, como un tren al atardecer o la nieve cayendo sobre un lago) y lo cambia por ti automáticamente. Cada fondo se muestra una vez antes de que alguno se repita.
 
-> **Estado: desarrollo terminado.** La versión 1 está disponible en la [página de versiones](../../../releases). Las versiones de Microsoft Store y winget están pendientes de revisión.
+> **Estado: desarrollo terminado.** La versión 1 está disponible en [Microsoft Store](https://apps.microsoft.com/detail/9PMVWT0T163J) y en la [página de versiones](../../../releases). La versión de winget está pendiente de revisión.
 
 ---
 
@@ -23,7 +23,7 @@ WindowSeat usa la aplicación gratuita [Lively Wallpaper](https://github.com/roc
 
 Elige una forma. Las tres son gratuitas y te dan la misma aplicación.
 
-- **Microsoft Store** (la más fácil): abre WindowSeat en Microsoft Store y haz clic en **Obtener**. *(Pendiente de la revisión de Microsoft. Todavía no está disponible.)*
+- **Microsoft Store** (la más fácil): abre WindowSeat en [Microsoft Store](https://apps.microsoft.com/detail/9PMVWT0T163J) y haz clic en **Obtener**.
 - **winget**: abre Terminal y escribe `winget install SaadAgaria.WindowSeat`. *(Pendiente de revisión. Todavía no está disponible.)*
 - **Descarga**: obtén **`Windowseat-Setup.exe`** desde la [página de versiones](../../../releases) y haz doble clic en él.
   - Si Windows dice *"Windows protegió su PC"*, haz clic en **Más información** y luego en **Ejecutar de todas formas**. Este aviso aparece con las aplicaciones nuevas que aún no son muy conocidas. Puedes leer todo el código de WindowSeat en esta página.

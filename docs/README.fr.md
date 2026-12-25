@@ -4,11 +4,11 @@
 
 > Traduction automatique, en attente de relecture par une personne de langue maternelle. La version anglaise ([README.md](../README.md)) fait référence.
 
-**Une nouvelle vue chaque fois que vous ouvrez votre ordinateur portable.**
+**Une nouvelle vue à chaque fois.**
 
 WindowSeat donne à votre bureau Windows un fond d'écran animé (une courte vidéo en boucle, comme un train au coucher du soleil ou de la neige sur un lac) et le change automatiquement pour vous. Chaque fond est affiché une fois avant qu'un seul ne se répète.
 
-> **État : développement terminé.** La version 1 est disponible sur la [page des versions](../../../releases). Les versions Microsoft Store et winget sont en attente de validation.
+> **État : développement terminé.** La version 1 est disponible dans le [Microsoft Store](https://apps.microsoft.com/detail/9PMVWT0T163J) et sur la [page des versions](../../../releases). La version winget est en attente de validation.
 
 ---
 
@@ -23,7 +23,7 @@ WindowSeat utilise l'application gratuite [Lively Wallpaper](https://github.com/
 
 Choisissez une méthode. Les trois sont gratuites et donnent la même application.
 
-- **Microsoft Store** (le plus simple) : ouvrez WindowSeat dans le Microsoft Store et cliquez sur **Obtenir**. *(En attente de la validation de Microsoft. Pas encore disponible.)*
+- **Microsoft Store** (le plus simple) : ouvrez WindowSeat dans le [Microsoft Store](https://apps.microsoft.com/detail/9PMVWT0T163J) et cliquez sur **Obtenir**.
 - **winget** : ouvrez le Terminal et tapez `winget install SaadAgaria.WindowSeat`. *(En attente de validation. Pas encore disponible.)*
 - **Téléchargement** : téléchargez **`Windowseat-Setup.exe`** depuis la [page des versions](../../../releases) et double-cliquez dessus.
   - Si Windows affiche *« Windows a protégé votre ordinateur »*, cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**. Ce message apparaît pour les nouvelles applications qui ne sont pas encore très connues. Vous pouvez lire tout le code de WindowSeat sur cette page.

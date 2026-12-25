@@ -4,11 +4,11 @@
 
 > 기계 번역이며 원어민의 검토가 아직 필요합니다. 원본은 영어 버전([README.md](../README.md))입니다.
 
-**노트북을 열 때마다 새로운 풍경을.**
+**매번 새로운 풍경을.**
 
 WindowSeat은 Windows 바탕 화면에 움직이는 배경화면(해 질 녘에 지나가는 기차나 호수 위로 내리는 눈처럼 짧게 반복되는 동영상)을 설정하고 자동으로 바꿔 줍니다. 모든 배경화면이 한 번씩 표시된 뒤에야 반복됩니다.
 
-> **상태: 개발 완료.** 버전 1은 [릴리스 페이지](../../../releases)에서 받을 수 있습니다. Microsoft Store와 winget 버전은 심사 대기 중입니다.
+> **상태: 개발 완료.** 버전 1은 [Microsoft Store](https://apps.microsoft.com/detail/9PMVWT0T163J)와 [릴리스 페이지](../../../releases)에서 받을 수 있습니다. winget 버전은 심사 대기 중입니다.
 
 ---
 
@@ -23,7 +23,7 @@ WindowSeat은 동영상을 재생하기 위해 무료 앱 [Lively Wallpaper](htt
 
 한 가지 방법을 고르세요. 세 가지 모두 무료이며 같은 앱이 설치됩니다.
 
-- **Microsoft Store**(가장 쉬움): Microsoft Store에서 WindowSeat을 열고 **받기**를 클릭합니다. *(Microsoft 심사 대기 중이며 아직 이용할 수 없습니다.)*
+- **Microsoft Store**(가장 쉬움): [Microsoft Store](https://apps.microsoft.com/detail/9PMVWT0T163J)에서 WindowSeat을 열고 **받기**를 클릭합니다.
 - **winget**: 터미널을 열고 `winget install SaadAgaria.WindowSeat`을 입력합니다. *(심사 대기 중이며 아직 이용할 수 없습니다.)*
 - **다운로드**: [릴리스 페이지](../../../releases)에서 **`Windowseat-Setup.exe`**를 내려받아 두 번 클릭합니다.
   - Windows에 *"Windows의 PC 보호"*라고 나오면 **추가 정보**를 클릭한 다음 **실행**을 클릭합니다. 아직 널리 알려지지 않은 새 앱에는 이 메시지가 표시됩니다. WindowSeat의 모든 코드는 이 페이지에서 읽을 수 있습니다.

@@ -4,11 +4,11 @@
 
 > Maschinelle Übersetzung, noch nicht von Muttersprachlern geprüft. Die englische Version ([README.md](../README.md)) ist das Original.
 
-**Jedes Mal, wenn Sie Ihren Laptop öffnen, ein neuer Anblick.**
+**Jedes Mal ein neuer Anblick.**
 
 WindowSeat gibt Ihrem Windows-Desktop einen bewegten Hintergrund (ein kurzes Video in Endlosschleife, zum Beispiel ein Zug im Sonnenuntergang oder Schnee, der auf einen See fällt) und wechselt ihn automatisch für Sie. Jeder Hintergrund wird einmal gezeigt, bevor sich einer wiederholt.
 
-> **Status: Entwicklung abgeschlossen.** Version 1 ist auf der [Releases-Seite](../../../releases) verfügbar. Die Versionen für Microsoft Store und winget werden noch geprüft.
+> **Status: Entwicklung abgeschlossen.** Version 1 ist im [Microsoft Store](https://apps.microsoft.com/detail/9PMVWT0T163J) und auf der [Releases-Seite](../../../releases) verfügbar. Die Version für winget wird noch geprüft.
 
 ---
 
@@ -23,7 +23,7 @@ WindowSeat nutzt die kostenlose App [Lively Wallpaper](https://github.com/rocksd
 
 Wählen Sie einen Weg. Alle drei sind kostenlos und liefern dieselbe App.
 
-- **Microsoft Store** (am einfachsten): Öffnen Sie WindowSeat im Microsoft Store und klicken Sie auf **Herunterladen**. *(Wird noch von Microsoft geprüft. Noch nicht verfügbar.)*
+- **Microsoft Store** (am einfachsten): Öffnen Sie WindowSeat im [Microsoft Store](https://apps.microsoft.com/detail/9PMVWT0T163J) und klicken Sie auf **Herunterladen**.
 - **winget**: Öffnen Sie das Terminal und geben Sie `winget install SaadAgaria.WindowSeat` ein. *(Wird noch geprüft. Noch nicht verfügbar.)*
 - **Download**: Laden Sie **`Windowseat-Setup.exe`** von der [Releases-Seite](../../../releases) herunter und doppelklicken Sie darauf.
   - Wenn Windows *„Der Computer wurde durch Windows geschützt“* meldet, klicken Sie auf **Weitere Informationen** und dann auf **Trotzdem ausführen**. Diese Meldung erscheint bei neuen Apps, die noch nicht weit bekannt sind. Sie können den gesamten Code von WindowSeat auf dieser Seite lesen.

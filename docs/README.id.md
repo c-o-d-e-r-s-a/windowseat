@@ -4,11 +4,11 @@
 
 > Terjemahan mesin, belum ditinjau oleh penutur asli. Versi bahasa Inggris ([README.md](../README.md)) adalah versi aslinya.
 
-**Pemandangan baru setiap kali Anda membuka laptop.**
+**Selalu ada pemandangan baru.**
 
 WindowSeat memberi desktop Windows Anda wallpaper yang bergerak (video pendek yang berulang, seperti kereta yang lewat saat matahari terbenam atau salju yang turun di danau) dan menggantinya secara otomatis. Setiap wallpaper ditampilkan satu kali sebelum ada yang diulang.
 
-> **Status: pengembangan selesai.** Versi 1 tersedia di [halaman rilis](../../../releases). Versi Microsoft Store dan winget sedang menunggu peninjauan.
+> **Status: pengembangan selesai.** Versi 1 tersedia di [Microsoft Store](https://apps.microsoft.com/detail/9PMVWT0T163J) dan di [halaman rilis](../../../releases). Versi winget sedang menunggu peninjauan.
 
 ---
 
@@ -23,7 +23,7 @@ WindowSeat memakai aplikasi gratis [Lively Wallpaper](https://github.com/rocksda
 
 Pilih satu cara. Ketiganya gratis dan memberi aplikasi yang sama.
 
-- **Microsoft Store** (paling mudah): buka WindowSeat di Microsoft Store dan klik **Get**. *(Menunggu peninjauan Microsoft. Belum tersedia.)*
+- **Microsoft Store** (paling mudah): buka WindowSeat di [Microsoft Store](https://apps.microsoft.com/detail/9PMVWT0T163J) dan klik **Get**.
 - **winget**: buka Terminal dan ketik `winget install SaadAgaria.WindowSeat`. *(Menunggu peninjauan. Belum tersedia.)*
 - **Unduh**: ambil **`Windowseat-Setup.exe`** dari [halaman Releases](../../../releases) lalu klik dua kali file tersebut.
   - Jika Windows menampilkan *"Windows protected your PC"*, klik **More info**, lalu **Run anyway**. Pesan ini muncul untuk aplikasi baru yang belum banyak dikenal. Anda bisa membaca seluruh kode WindowSeat di halaman ini.
