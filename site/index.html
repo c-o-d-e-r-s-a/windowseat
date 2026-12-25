@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WindowSeat: moving wallpapers for Windows that change by themselves</title>
+<meta name="description" content="WindowSeat plays Live Wallpapers on your Windows desktop, and changes them for you. Free in the Microsoft Store, for Windows 10 and 11.">
+<meta name="theme-color" content="#1a1c21">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="images/windowseat.ico">
+<link rel="stylesheet" href="style.css">
+<!-- Link previews need a full address. tools/Build-Site.ps1 draws share.png. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WindowSeat">
+<meta property="og:title" content="WindowSeat: a new view every time">
+<meta property="og:description" content="WindowSeat plays Live Wallpapers on your Windows desktop, and changes them for you. Free, for Windows 10 and 11.">
+<meta property="og:url" content="https://c-o-d-e-r-s-a.github.io/windowseat/">
+<meta property="og:image" content="https://c-o-d-e-r-s-a.github.io/windowseat/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The WindowSeat logo, a window with a sunset, next to the words: A new view every time.">
+<meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main content</a>
+
+<header class="top">
+  <a class="brand" href="#main"><img src="images/logo-150x150.png" width="44" height="44" alt=""> WindowSeat</a>
+  <nav aria-label="Main">
+    <a href="#requirements">Requirements</a>
+    <a href="#install">How to install</a>
+    <a href="#questions">Questions</a>
+    <a href="#languages">Languages</a>
+    <a href="https://github.com/c-o-d-e-r-s-a/windowseat" target="_blank" rel="noopener noreferrer">GitHub</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+
+<section class="hero" data-view="train">
+  <div class="glow"></div>
+  <div class="hero-text">
+    <h1>A new view every time.</h1>
+    <p class="lead">WindowSeat plays Live Wallpapers on your Windows desktop, and changes them for you.</p>
+    <a class="download" href="https://apps.microsoft.com/detail/9PMVWT0T163J" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1 12H5zM8.500 11V7a3.500 3.500 0 0 1 7 0v4"/></svg>
+      Get it from Microsoft Store
+    </a>
+    <ul class="facts">
+      <li>Free</li>
+      <li>Windows 10 and 11</li>
+      <li>Works with the free Lively Wallpaper app</li>
+    </ul>
+  </div>
+
+  <figure class="seat">
+    <div class="window">
+      <div class="glass" role="img" aria-label="A drawing of a window. The view outside moves, and changes to a new view.">
+        <!-- scene:train -->
+        <div class="scene on" data-name="train">
+          <svg class="l " viewBox="0 0 1000 800" preserveAspectRatio="none"><rect width="1000" height="800" fill="url(#g-sunset)"/><circle cx="715" cy="440" r="250" fill="url(#g-sun)"/><circle cx="715" cy="440" r="128" fill="#fff1c8" opacity=".35"/><circle cx="715" cy="440" r="92" fill="#fff6dc"/></svg>
+          <svg class="l wide drift-slow" viewBox="0 0 2000 800" preserveAspectRatio="none"><path d="M0 190L50 202L100 212L150 221L200 226L250 228L300 226L350 221L400 212L450 202L500 190L550 178L600 168L650 159L700 154L750 152L800 154L850 159L900 168L950 178L1000 190L1050 202L1100 212L1150 221L1200 226L1250 228L1300 226L1350 221L1400 212L1450 202L1500 190L1550 178L1600 168L1650 159L1700 154L1750 152L1800 154L1850 159L1900 168L1950 178L2000 190L2000 293L1950 279L1900 262L1850 245L1800 227L1750 212L1700 201L1650 195L1600 194L1550 198L1500 207L1450 221L1400 238L1350 255L1300 273L1250 288L1200 299L1150 305L1100 306L1050 302L1000 293L950 279L900 262L850 245L800 227L750 212L700 201L650 195L600 194L550 198L500 207L450 221L400 238L350 255L300 273L250 288L200 299L150 305L100 306L50 302L0 293z" fill="#fff" opacity="0.16"/></svg>
+          <svg class="l wide drift" viewBox="0 0 2000 800" preserveAspectRatio="none"><path d="M0 285L50 294L100 303L150 309L200 314L250 315L300 314L350 309L400 303L450 294L500 285L550 276L600 267L650 261L700 256L750 255L800 256L850 261L900 267L950 276L1000 285L1050 294L1100 303L1150 309L1200 314L1250 315L1300 314L1350 309L1400 303L1450 294L1500 285L1550 276L1600 267L1650 261L1700 256L1750 255L1800 256L1850 261L1900 267L1950 276L2000 285L2000 346L1950 337L1900 325L1850 313L1800 302L1750 292L1700 285L1650 281L1600 281L1550 285L1500 292L1450 301L1400 313L1350 325L1300 336L1250 346L1200 353L1150 357L1100 357L1050 353L1000 346L950 337L900 325L850 313L800 302L750 292L700 285L650 281L600 281L550 285L500 292L450 301L400 313L350 325L300 336L250 346L200 353L150 357L100 357L50 353L0 346z" fill="#fff" opacity="0.22"/></svg>
+          <svg class="l birds" viewBox="0 0 1000 800" preserveAspectRatio="none"><g fill="none" stroke="#5b4a55" stroke-width="4" stroke-linecap="round"><path d="M250 250q12-14 22 0 12-14 24-2"/><path d="M310 222q9-11 17 0 9-11 18-2"/><path d="M322 276q8-10 15 0 8-10 16-2"/></g></svg>
+          <svg class="l " viewBox="0 0 1000 800" preserveAspectRatio="none"><path d="M0 470 90 420l70 38 110-92 96 84 74-40 130 92 120-34 90 26 110-66 110 52V800H0z" fill="#efa56c"/><path d="M270 366l-52 44 34 6 22-16 30 24 24-10z" fill="#ffd9a0" opacity=".7"/><path d="M0 540c160-60 330-40 500 10s340 40 500-20v270H0z" fill="#ffb265"/><path d="M0 600c200-50 360-20 540 24s320 10 460-34v210H0z" fill="#ff8f57"/><path d="M60 566V478h26M280 566V478h26M500 566V478h26M720 566V478h26M940 566V478h26" fill="none" stroke="#6e3a34" stroke-width="5"/><path d="M0 482h1000" stroke="#6e3a34" stroke-width="2"/></svg>
+          <svg class="l train" viewBox="0 0 1000 800" preserveAspectRatio="none"><rect x="0" y="516" width="146" height="50" rx="7" fill="#2b2f38"/><path d="M146 526h6v36h-6z" fill="#17191e"/><rect x="11" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="33" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="55" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="77" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="99" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="121" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><path d="M0 550h146v5H0z" fill="#e85d04"/><rect x="152" y="516" width="146" height="50" rx="7" fill="#2b2f38"/><path d="M298 526h6v36h-6z" fill="#17191e"/><rect x="163" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="185" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="207" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="229" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="251" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="273" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><path d="M152 550h146v5H152z" fill="#e85d04"/><rect x="304" y="516" width="146" height="50" rx="7" fill="#2b2f38"/><path d="M450 526h6v36h-6z" fill="#17191e"/><rect x="315" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="337" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="359" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="381" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="403" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="425" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><path d="M304 550h146v5H304z" fill="#e85d04"/><rect x="456" y="516" width="146" height="50" rx="7" fill="#2b2f38"/><path d="M602 526h6v36h-6z" fill="#17191e"/><rect x="467" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="489" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="511" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="533" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="555" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="577" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><path d="M456 550h146v5H456z" fill="#e85d04"/><path d="M615 516h112c26 0 44 22 48 50H608v-43a7 7 0 0 1 7-7z" fill="#2b2f38"/><path d="M728 524c12 3 22 12 27 24h-27z" fill="#ffe6a8"/><rect x="619" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="641" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="663" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="685" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><rect x="707" y="527" width="15" height="15" rx="3" fill="#ffe6a8"/><path d="M608 550h162v5H608z" fill="#e85d04"/></svg>
+          <svg class="l " viewBox="0 0 1000 800" preserveAspectRatio="none"><path fill-rule="evenodd" d="M0 566h1000v234H0zM-11 800V652a41 41 0 0 1 82 0V800zM89 800V652a41 41 0 0 1 82 0V800zM189 800V652a41 41 0 0 1 82 0V800zM289 800V652a41 41 0 0 1 82 0V800zM389 800V652a41 41 0 0 1 82 0V800zM489 800V652a41 41 0 0 1 82 0V800zM589 800V652a41 41 0 0 1 82 0V800zM689 800V652a41 41 0 0 1 82 0V800zM789 800V652a41 41 0 0 1 82 0V800zM889 800V652a41 41 0 0 1 82 0V800zM989 800V652a41 41 0 0 1 82 0V800z" fill="url(#g-stone)"/><path d="M0 560h1000v14H0z" fill="#e2764f"/><path d="M0 574h1000v6H0z" fill="#7d342b"/><path d="M0 640c130-50 230 20 380 72s380 30 620-80v168H0z" fill="#d9502f"/><path d="M0 700c190-40 320 20 500 50s340 0 500-50v100H0z" fill="#7a2c2a"/><use href="#pine" transform="translate(-7 550) scale(1.58)" fill="#33222b"/><use href="#pine" transform="translate(69 610) scale(1.17)" fill="#33222b"/><use href="#pine" transform="translate(136 656) scale(0.80)" fill="#33222b"/><use href="#pine" transform="translate(868 602) scale(1.25)" fill="#33222b"/><use href="#pine" transform="translate(906 538) scale(1.75)" fill="#33222b"/><use href="#pine" transform="translate(828 670) scale(0.75)" fill="#33222b"/><path d="M0 742c200-20 330 20 520 34s330-10 480-36v60H0z" fill="#33222b"/></svg>
+        </div>
+        <!-- /scene:train -->
+        <!-- scene:aurora -->
+        <div class="scene" data-name="aurora">
+          <svg class="l " viewBox="0 0 1000 800" preserveAspectRatio="none"><rect width="1000" height="800" fill="url(#g-night)"/><path d="M0 433h.1M289 99h.1M729 250h.1M329 353h.1M755 255h.1M685 299h.1M817 114h.1M374 333h.1M698 25h.1M684 220h.1M922 379h.1M123 241h.1M923 324h.1M644 271h.1M912 427h.1M372 158h.1M837 156h.1M153 140h.1M428 139h.1M937 262h.1M729 413h.1M59 129h.1M561 239h.1M421 91h.1M909 26h.1M365 162h.1M664 434h.1M515 78h.1M406 133h.1M364 199h.1M333 250h.1M614 110h.1M906 215h.1M863 299h.1M634 243h.1M505 324h.1M940 186h.1M708 118h.1M587 165h.1M331 184h.1M795 412h.1M111 385h.1M78 191h.1M154 37h.1M996 103h.1M632 68h.1M457 279h.1M138 433h.1M885 419h.1M885 427h.1M761 129h.1M10 117h.1M76 1h.1M617 109h.1M741 230h.1M688 112h.1M882 111h.1M374 420h.1M118 230h.1M3 429h.1M637 433h.1M21 423h.1M188 455h.1M565 319h.1M266 105h.1M209 265h.1M52 362h.1M701 336h.1M498 15h.1M110 432h.1M131 323h.1M893 17h.1M883 405h.1M993 449h.1M765 197h.1M248 342h.1M882 187h.1M235 190h.1M887 263h.1M351 292h.1M735 157h.1M725 199h.1M199 147h.1M985 467h.1M632 410h.1M918 94h.1M645 64h.1M497 262h.1M771 445h.1M482 88h.1" stroke="#dff5ff" stroke-width="3" stroke-linecap="round" opacity=".65"/></svg>
+          <svg class="l twinkle" viewBox="0 0 1000 800" preserveAspectRatio="none"><path d="M447 66h.1M562 203h.1M751 10h.1M203 289h.1M660 172h.1M823 366h.1M959 10h.1M724 359h.1M80 43h.1M605 378h.1M202 270h.1M994 169h.1M397 167h.1" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>
+          <svg class="l twinkle late" viewBox="0 0 1000 800" preserveAspectRatio="none"><path d="M663 209h.1M757 145h.1M299 217h.1M291 94h.1M75 309h.1M910 272h.1M762 240h.1M37 54h.1M85 4h.1M192 53h.1M243 183h.1M674 310h.1M61 92h.1" stroke="#fff1c8" stroke-width="5" stroke-linecap="round"/></svg>
+          <svg class="l curtain back" viewBox="0 0 1000 800" preserveAspectRatio="none"><g fill="url(#g-aurora2)"><rect x="-20" y="257" width="17" height="82" opacity="0.92"/><rect x="-5" y="246" width="17" height="90" opacity="0.66"/><rect x="10" y="243" width="17" height="90" opacity="0.59"/><rect x="25" y="246" width="17" height="83" opacity="0.89"/><rect x="40" y="252" width="17" height="72" opacity="1.00"/><rect x="55" y="257" width="17" height="62" opacity="0.89"/><rect x="70" y="255" width="17" height="60" opacity="0.59"/><rect x="85" y="241" width="17" height="68" opacity="0.66"/><rect x="100" y="215" width="17" height="89" opacity="0.93"/><rect x="115" y="178" width="17" height="119" opacity="1.00"/><rect x="130" y="137" width="17" height="156" opacity="0.84"/><rect x="145" y="104" width="17" height="183" opacity="0.52"/><rect x="160" y="84" width="17" height="197" opacity="0.72"/><rect x="175" y="77" width="17" height="199" opacity="0.96"/><rect x="190" y="79" width="17" height="192" opacity="0.98"/><rect x="205" y="86" width="17" height="180" opacity="0.79"/><rect x="220" y="93" width="17" height="168" opacity="0.45"/><rect x="235" y="93" width="17" height="163" opacity="0.78"/><rect x="250" y="85" width="17" height="168" opacity="0.98"/><rect x="265" y="67" width="17" height="182" opacity="0.96"/><rect x="280" y="44" width="17" height="202" opacity="0.73"/><rect x="295" y="20" width="17" height="222" opacity="0.52"/><rect x="310" y="4" width="17" height="236" opacity="0.84"/><rect x="325" y="0" width="17" height="238" opacity="0.99"/><rect x="340" y="10" width="17" height="225" opacity="0.93"/><rect x="355" y="35" width="17" height="200" opacity="0.67"/><rect x="370" y="68" width="17" height="166" opacity="0.59"/><rect x="385" y="104" width="17" height="131" opacity="0.88"/><rect x="400" y="133" width="17" height="101" opacity="1.00"/><rect x="415" y="151" width="17" height="84" opacity="0.89"/><rect x="430" y="154" width="17" height="83" opacity="0.60"/><rect x="445" y="142" width="17" height="97" opacity="0.65"/><rect x="460" y="119" width="17" height="121" opacity="0.92"/><rect x="475" y="93" width="17" height="150" opacity="1.00"/><rect x="490" y="70" width="17" height="176" opacity="0.85"/><rect x="505" y="55" width="17" height="194" opacity="0.53"/><rect x="520" y="53" width="17" height="200" opacity="0.72"/><rect x="535" y="61" width="17" height="195" opacity="0.95"/><rect x="550" y="76" width="17" height="184" opacity="0.98"/><rect x="565" y="92" width="17" height="172" opacity="0.79"/><rect x="580" y="104" width="17" height="164" opacity="0.46"/><rect x="595" y="107" width="17" height="165" opacity="0.78"/><rect x="610" y="104" width="17" height="172" opacity="0.98"/><rect x="625" y="102" width="17" height="177" opacity="0.96"/><rect x="640" y="100" width="17" height="183" opacity="0.74"/><rect x="655" y="104" width="17" height="183" opacity="0.51"/><rect x="670" y="117" width="17" height="173" opacity="0.83"/><rect x="685" y="140" width="17" height="153" opacity="0.99"/><rect x="700" y="170" width="17" height="126" opacity="0.93"/><rect x="715" y="203" width="17" height="96" opacity="0.67"/><rect x="730" y="233" width="17" height="68" opacity="0.58"/><rect x="745" y="257" width="17" height="45" opacity="0.88"/></g></svg>
+          <svg class="l curtain" viewBox="0 0 1000 800" preserveAspectRatio="none"><g id="curtain"><g fill="url(#g-aurora)"><rect x="60" y="366" width="17" height="88" opacity="0.66"/><rect x="75" y="345" width="17" height="115" opacity="0.90"/><rect x="90" y="324" width="17" height="142" opacity="1.00"/><rect x="105" y="305" width="17" height="166" opacity="0.93"/><rect x="120" y="291" width="17" height="184" opacity="0.73"/><rect x="135" y="286" width="17" height="193" opacity="0.47"/><rect x="150" y="290" width="17" height="192" opacity="0.75"/><rect x="165" y="302" width="17" height="182" opacity="0.95"/><rect x="180" y="319" width="17" height="166" opacity="1.00"/><rect x="195" y="337" width="17" height="149" opacity="0.88"/><rect x="210" y="351" width="17" height="135" opacity="0.63"/><rect x="225" y="356" width="17" height="129" opacity="0.57"/><rect x="240" y="349" width="17" height="134" opacity="0.83"/><rect x="255" y="335" width="17" height="145" opacity="0.98"/><rect x="270" y="315" width="17" height="162" opacity="0.97"/><rect x="285" y="290" width="17" height="182" opacity="0.81"/><rect x="300" y="266" width="17" height="200" opacity="0.54"/><rect x="315" y="248" width="17" height="213" opacity="0.66"/><rect x="330" y="237" width="17" height="217" opacity="0.90"/><rect x="345" y="235" width="17" height="213" opacity="1.00"/><rect x="360" y="240" width="17" height="201" opacity="0.93"/><rect x="375" y="247" width="17" height="186" opacity="0.73"/><rect x="390" y="253" width="17" height="173" opacity="0.47"/><rect x="405" y="252" width="17" height="166" opacity="0.75"/><rect x="420" y="242" width="17" height="168" opacity="0.95"/><rect x="435" y="221" width="17" height="181" opacity="1.00"/><rect x="450" y="190" width="17" height="204" opacity="0.88"/><rect x="465" y="152" width="17" height="235" opacity="0.63"/><rect x="480" y="112" width="17" height="268" opacity="0.57"/><rect x="495" y="75" width="17" height="298" opacity="0.83"/><rect x="510" y="47" width="17" height="319" opacity="0.98"/><rect x="525" y="33" width="17" height="328" opacity="0.97"/><rect x="540" y="34" width="17" height="322" opacity="0.81"/><rect x="555" y="50" width="17" height="302" opacity="0.54"/><rect x="570" y="77" width="17" height="272" opacity="0.66"/><rect x="585" y="112" width="17" height="235" opacity="0.90"/><rect x="600" y="147" width="17" height="198" opacity="1.00"/><rect x="615" y="178" width="17" height="166" opacity="0.94"/><rect x="630" y="199" width="17" height="144" opacity="0.73"/><rect x="645" y="209" width="17" height="135" opacity="0.47"/><rect x="660" y="208" width="17" height="139" opacity="0.75"/><rect x="675" y="197" width="17" height="152" opacity="0.95"/><rect x="690" y="181" width="17" height="171" opacity="1.00"/><rect x="705" y="165" width="17" height="191" opacity="0.88"/><rect x="720" y="153" width="17" height="207" opacity="0.63"/><rect x="735" y="149" width="17" height="216" opacity="0.57"/><rect x="750" y="155" width="17" height="216" opacity="0.83"/><rect x="765" y="169" width="17" height="208" opacity="0.98"/><rect x="780" y="189" width="17" height="194" opacity="0.97"/><rect x="795" y="210" width="17" height="180" opacity="0.81"/><rect x="810" y="236" width="17" height="160" opacity="0.54"/><rect x="825" y="255" width="17" height="148" opacity="0.66"/><rect x="840" y="264" width="17" height="146" opacity="0.90"/><rect x="855" y="265" width="17" height="151" opacity="1.00"/><rect x="870" y="261" width="17" height="161" opacity="0.94"/><rect x="885" y="256" width="17" height="172" opacity="0.73"/><rect x="900" y="254" width="17" height="179" opacity="0.47"/><rect x="915" y="258" width="17" height="179" opacity="0.75"/><rect x="930" y="270" width="17" height="171" opacity="0.95"/><rect x="945" y="290" width="17" height="155" opacity="1.00"/><rect x="960" y="315" width="17" height="132" opacity="0.88"/><rect x="975" y="343" width="17" height="106" opacity="0.63"/></g></g></svg>
+          <svg class="l " viewBox="0 0 1000 800" preserveAspectRatio="none"><path d="M0 566h1000v234H0z" fill="url(#g-lake)"/></svg>
+          <svg class="l reflection" viewBox="0 0 1000 800" preserveAspectRatio="none"><svg y="566" width="1000" height="234" viewBox="0 566 1000 234"><g transform="translate(0 850) scale(1 -.5)" opacity=".55"><use href="#curtain"/></g><g transform="translate(0 906) scale(1 -.6)" opacity=".75"><path d="M0 520 120 400l80 70 130-150 120 130 70-50 130 120 90-70 120 90 140-170V570H0z" fill="#0f2f3f"/><path d="M330 320l-58 67 30 10 24-20 30 26 26-22zM1000 370l-66 80 34-6 32 14zM120 400l-38 38 34 4 34-12z" fill="#5fa9a6" opacity=".55"/><path d="M0 556c80-30 160-26 260-10s200-24 330-6 260-18 410-2v32H0z" fill="#071922"/></g></svg></svg>
+          <svg class="l glint" viewBox="0 0 1000 800" preserveAspectRatio="none"><path d="M146 717h100M164 616h42M954 675h53M397 581h28M419 712h82M334 693h63M639 676h66M421 724h104M329 641h31M199 742h96M610 736h94M839 728h73M565 647h35M842 637h51M381 580h29M909 609h32M779 687h29" stroke="#a8ffe0" stroke-width="3" stroke-linecap="round" opacity=".35"/></svg>
+          <svg class="l glint late" viewBox="0 0 1000 800" preserveAspectRatio="none"><path d="M117 737h71M621 593h31M302 593h33M887 596h31M769 725h103M475 649h48M849 688h71M936 663h72M709 730h85M100 620h48M425 701h63M417 626h47M789 619h50M884 600h33M862 584h33M112 699h39M123 681h70" stroke="#a8ffe0" stroke-width="3" stroke-linecap="round" opacity=".3"/></svg>
+          <svg class="l " viewBox="0 0 1000 800" preserveAspectRatio="none"><path d="M0 520 120 400l80 70 130-150 120 130 70-50 130 120 90-70 120 90 140-170V570H0z" fill="#0f2f3f"/><path d="M330 320l-58 67 30 10 24-20 30 26 26-22zM1000 370l-66 80 34-6 32 14zM120 400l-38 38 34 4 34-12z" fill="#5fa9a6" opacity=".55"/><path d="M0 556c80-30 160-26 260-10s200-24 330-6 260-18 410-2v32H0z" fill="#071922"/><circle cx="735" cy="712" r="130" fill="url(#g-lamp)"/><path d="M0 700c120-30 220 20 360 50s240-20 380-16 180 10 260-14v80H0z" fill="#040c12"/><path d="M735 662l62 76H673z" fill="#ff9a4d"/><path d="M735 662l14 76h-34z" fill="#fff1c8"/><path d="M735 662l62 76h-30z" fill="#d9602a"/><path d="M728 654l7 8 7-8" stroke="#040c12" stroke-width="4" fill="none"/><use href="#pine" transform="translate(-46 410) scale(2.75)" fill="#040c12"/><use href="#pine" transform="translate(48 502) scale(2.08)" fill="#040c12"/><use href="#pine" transform="translate(130 592) scale(1.42)" fill="#040c12"/><use href="#pine" transform="translate(198 660) scale(0.92)" fill="#040c12"/><use href="#pine" transform="translate(903 490) scale(2.17)" fill="#040c12"/><use href="#pine" transform="translate(870 582) scale(1.42)" fill="#040c12"/></svg>
+        </div>
+        <!-- /scene:aurora -->
+        <!-- scene:snow -->
+        <div class="scene" data-name="snow">
+          <svg class="l " viewBox="0 0 1000 800" preserveAspectRatio="none"><rect width="1000" height="800" fill="url(#g-winter)"/><circle cx="270" cy="170" r="150" fill="url(#g-moon)"/><circle cx="270" cy="170" r="46" fill="#fff8e6"/><path d="M0 470 130 330l90 80 150-180 150 170 80-70 150 130 110-90 140 110V800H0z" fill="#7f97c1"/><path d="M370 230l-88 106 40-8 24 26 34-30 36 30 22-30 40 4zM130 330l-56 60 40-4 24 14 30-22 14 2zM860 370l-52 42 38-2 24 14 26-18 14 2zM600 330l-36 34 32 2 24 12 22-16z" fill="#eef3fb"/><use href="#pine" transform="translate(-37 393) scale(1.08)" fill="#5f7bab"/><use href="#pine" transform="translate(13 401) scale(1.00)" fill="#5f7bab"/><use href="#pine" transform="translate(62 413) scale(0.92)" fill="#5f7bab"/><use href="#pine" transform="translate(85 403) scale(0.92)" fill="#5f7bab"/><use href="#pine" transform="translate(136 430) scale(0.76)" fill="#5f7bab"/><use href="#pine" transform="translate(172 410) scale(0.93)" fill="#5f7bab"/><use href="#pine" transform="translate(228 390) scale(1.06)" fill="#5f7bab"/><use href="#pine" transform="translate(253 423) scale(0.83)" fill="#5f7bab"/><use href="#pine" transform="translate(312 401) scale(1.01)" fill="#5f7bab"/><use href="#pine" transform="translate(337 421) scale(0.87)" fill="#5f7bab"/><use href="#pine" transform="translate(395 394) scale(1.04)" fill="#5f7bab"/><use href="#pine" transform="translate(435 396) scale(1.06)" fill="#5f7bab"/><use href="#pine" transform="translate(482 399) scale(0.97)" fill="#5f7bab"/><use href="#pine" transform="translate(499 386) scale(1.08)" fill="#5f7bab"/><use href="#pine" transform="translate(577 433) scale(0.68)" fill="#5f7bab"/><use href="#pine" transform="translate(587 401) scale(1.04)" fill="#5f7bab"/><use href="#pine" transform="translate(658 429) scale(0.73)" fill="#5f7bab"/><use href="#pine" transform="translate(667 412) scale(0.90)" fill="#5f7bab"/><use href="#pine" transform="translate(713 414) scale(0.86)" fill="#5f7bab"/><use href="#pine" transform="translate(764 434) scale(0.66)" fill="#5f7bab"/><use href="#pine" transform="translate(795 419) scale(0.86)" fill="#5f7bab"/><use href="#pine" transform="translate(858 418) scale(0.88)" fill="#5f7bab"/><use href="#pine" transform="translate(895 408) scale(0.92)" fill="#5f7bab"/><use href="#pine" transform="translate(940 394) scale(1.08)" fill="#5f7bab"/><use href="#pine" transform="translate(976 400) scale(1.01)" fill="#5f7bab"/><path d="M0 510c200-26 420 20 600 4s280-14 400 6v280H0z" fill="#b9c9e2"/><use href="#pine" transform="translate(-50 400) scale(1.33)" fill="#3b5686"/><use href="#pine" transform="translate(27 422) scale(1.22)" fill="#3b5686"/><use href="#pine" transform="translate(86 456) scale(0.95)" fill="#3b5686"/><use href="#pine" transform="translate(131 428) scale(1.10)" fill="#3b5686"/><use href="#pine" transform="translate(192 410) scale(1.27)" fill="#3b5686"/><use href="#pine" transform="translate(257 454) scale(0.88)" fill="#3b5686"/><use href="#pine" transform="translate(336 471) scale(0.90)" fill="#3b5686"/><use href="#pine" transform="translate(386 430) scale(1.13)" fill="#3b5686"/><use href="#pine" transform="translate(456 471) scale(0.88)" fill="#3b5686"/><use href="#pine" transform="translate(506 410) scale(1.28)" fill="#3b5686"/><use href="#pine" transform="translate(557 441) scale(0.98)" fill="#3b5686"/><use href="#pine" transform="translate(624 452) scale(1.03)" fill="#3b5686"/><use href="#pine" transform="translate(684 449) scale(1.07)" fill="#3b5686"/><use href="#pine" transform="translate(732 441) scale(1.03)" fill="#3b5686"/><use href="#pine" transform="translate(796 423) scale(1.30)" fill="#3b5686"/><use href="#pine" transform="translate(841 412) scale(1.39)" fill="#3b5686"/><use href="#pine" transform="translate(906 398) scale(1.48)" fill="#3b5686"/><use href="#pine" transform="translate(966 406) scale(1.32)" fill="#3b5686"/></svg>
+          <i class="snowfall s1"></i>
+          <svg class="l " viewBox="0 0 1000 800" preserveAspectRatio="none"><path d="M0 590c180-50 380-10 560 16s300-30 440-20v214H0z" fill="#dbe5f3"/><ellipse cx="645" cy="664" rx="270" ry="66" fill="url(#g-warm)"/><path d="M688 470h36v70h-36z" fill="#4c3230"/><path d="M682 462h48v14h-48z" fill="#f7fafe"/><path d="M540 556h210v106H540z" fill="#5b3a33"/><path d="M540 584h210M540 612h210M540 640h210" stroke="#472c28" stroke-width="3"/><path d="M645 470 510 566h270z" fill="#6b443a"/><path d="M645 458 494 566c10 12 26 10 34 0l117-82 117 82c8 10 24 12 34 0z" fill="#f7fafe"/><g fill="#ffd77f" stroke="#3a2422" stroke-width="5"><rect x="562" y="586" width="46" height="42" rx="3"/><rect x="684" y="586" width="46" height="42" rx="3"/><path d="M585 586v42M562 607h46M707 586v42M684 607h46"/></g><path d="M626 592h40v70h-40z" fill="#3a2422"/><circle cx="657" cy="630" r="3" fill="#ffd77f"/><circle cx="645" cy="528" r="14" fill="#ffd77f" stroke="#3a2422" stroke-width="5"/></svg>
+          <svg class="l smoke" viewBox="0 0 1000 800" preserveAspectRatio="none"><g fill="#fff"><circle cx="706" cy="440" r="15" opacity=".5"/><circle cx="722" cy="404" r="21" opacity=".32"/><circle cx="744" cy="358" r="29" opacity=".18"/></g></svg>
+          <i class="snowfall s2"></i>
+          <svg class="l " viewBox="0 0 1000 800" preserveAspectRatio="none"><path d="M0 676c220-40 420 40 620 34s280-50 380-40v130H0z" fill="#f4f8fd"/><use href="#pine-snow" transform="translate(-30 342) scale(3.33)" fill="#1f3358"/><use href="#pine-snow" transform="translate(111 482) scale(2.25)" fill="#1f3358"/><use href="#pine-snow" transform="translate(222 600) scale(1.33)" fill="#1f3358"/><use href="#pine-snow" transform="translate(854 418) scale(2.75)" fill="#1f3358"/><use href="#pine-snow" transform="translate(805 566) scale(1.58)" fill="#1f3358"/><path d="M0 716c200-14 330 34 560 40s300-34 440-34v80H0z" fill="#dfe8f5"/></svg>
+          <i class="snowfall s3"></i>
+        </div>
+        <!-- /scene:snow -->
+        <!-- scene:ocean -->
+        <div class="scene" data-name="ocean">
+          <svg class="l " viewBox="0 0 1000 800" preserveAspectRatio="none"><rect width="1000" height="800" fill="url(#g-day)"/><circle cx="230" cy="230" r="260" fill="url(#g-sun)"/><circle cx="230" cy="230" r="62" fill="#fffbe9"/></svg>
+          <svg class="l wide drift-slow" viewBox="0 0 2000 800" preserveAspectRatio="none"><path transform="translate(60 150) scale(1.1)" opacity="0.95" fill="#fff" d="M0 60a30 30 0 0 1 8-58 46 46 0 0 1 84-18 38 38 0 0 1 62 16 32 32 0 0 1 14 60z"/><path transform="translate(1060 150) scale(1.1)" opacity="0.95" fill="#fff" d="M0 60a30 30 0 0 1 8-58 46 46 0 0 1 84-18 38 38 0 0 1 62 16 32 32 0 0 1 14 60z"/><path transform="translate(420 90) scale(0.7)" opacity="0.7" fill="#fff" d="M0 60a30 30 0 0 1 8-58 46 46 0 0 1 84-18 38 38 0 0 1 62 16 32 32 0 0 1 14 60z"/><path transform="translate(1420 90) scale(0.7)" opacity="0.7" fill="#fff" d="M0 60a30 30 0 0 1 8-58 46 46 0 0 1 84-18 38 38 0 0 1 62 16 32 32 0 0 1 14 60z"/><path transform="translate(640 210) scale(1.35)" opacity="0.9" fill="#fff" d="M0 60a30 30 0 0 1 8-58 46 46 0 0 1 84-18 38 38 0 0 1 62 16 32 32 0 0 1 14 60z"/><path transform="translate(1640 210) scale(1.35)" opacity="0.9" fill="#fff" d="M0 60a30 30 0 0 1 8-58 46 46 0 0 1 84-18 38 38 0 0 1 62 16 32 32 0 0 1 14 60z"/><path transform="translate(880 120) scale(0.6)" opacity="0.65" fill="#fff" d="M0 60a30 30 0 0 1 8-58 46 46 0 0 1 84-18 38 38 0 0 1 62 16 32 32 0 0 1 14 60z"/><path transform="translate(1880 120) scale(0.6)" opacity="0.65" fill="#fff" d="M0 60a30 30 0 0 1 8-58 46 46 0 0 1 84-18 38 38 0 0 1 62 16 32 32 0 0 1 14 60z"/></svg>
+          <svg class="l birds" viewBox="0 0 1000 800" preserveAspectRatio="none"><g fill="none" stroke="#33485f" stroke-width="4" stroke-linecap="round"><path d="M400 300q14-16 26 0 14-16 28-2"/><path d="M462 262q10-12 19 0 10-12 20-2"/></g></svg>
+          <svg class="l " viewBox="0 0 1000 800" preserveAspectRatio="none"><path d="M0 432h1000v368H0z" fill="#2f93bd"/><path d="M335 461h14M281 493h31M317 470h32M170 445h15M260 443h31M332 480h33M164 491h25M210 470h24M245 487h20M174 472h28M187 488h17M253 479h34M192 476h26M275 476h25M164 452h13M275 462h33M211 481h19M143 466h14M234 445h20M275 447h20M136 469h32M189 458h13M224 454h15M260 478h30M238 489h33M141 483h26" stroke="#fff6d5" stroke-width="4" stroke-linecap="round" opacity=".8"/><path d="M640 470c10-34 40-30 62-52 20-20 44-10 66-22 34-18 64-4 90 6 40 14 90 6 142 40v60H640z" fill="#4a4f5c"/><path d="M700 420c20-22 46-12 68-24 34-18 64-4 90 6 40 14 90 6 142 40v10c-60-24-110-12-150-26-40-12-90-8-150-6z" fill="#7fae7a"/><path d="M782 402l12-186h44l12 186z" fill="#fff9ee"/><path d="M786.600 330l3-46h52.800l3 46zM782 402l2.600-40h62.800l2.600 40z" fill="#ff7a4d"/><path d="M784 216h64v9h-64z" fill="#2b2f38"/><rect x="796" y="184" width="40" height="32" fill="#ffe6a8"/><path d="M806 184v32M826 184v32" stroke="#2b2f38" stroke-width="4"/><path d="M790 186c4-26 48-26 52 0z" fill="#e85d04"/><path d="M816 150v18" stroke="#2b2f38" stroke-width="4"/><path d="M870 404v-30l24-16 24 16v32z" fill="#fff9ee"/><path d="M862 378l32-24 32 24z" fill="#e85d04"/></svg>
+          <div class="bob b1"><svg class="l wide" viewBox="0 0 2000 800" preserveAspectRatio="none"><path d="M-11 474L-5 471L0 470L5 471L11 473L18 476L25 480L34 483L45 486L56 487L67 486L77 484L86 480L94 476L101 472L106 470L111 469L116 469L121 472L127 476L135 480L145 484L155 487L167 488L178 487L189 485L199 480L207 476L213 472L218 469L222 468L226 469L231 471L238 476L246 480L255 485L266 488L278 489L289 488L300 485L310 480L318 476L324 472L329 469L333 468L338 469L343 472L349 476L357 480L367 484L378 487L389 488L400 487L411 484L420 480L428 476L434 473L440 470L444 469L449 470L455 473L462 476L470 480L479 483L489 485L500 486L511 485L520 483L529 480L537 477L544 474L550 472L556 471L561 472L567 474L575 477L583 479L592 482L601 483L611 484L621 483L630 482L639 479L647 477L654 475L661 473L667 473L673 474L679 475L687 477L695 479L703 481L713 482L722 483L732 482L741 481L750 479L758 477L765 475L771 474L778 473L784 474L791 475L798 477L806 479L814 481L824 483L833 483L843 483L852 481L861 479L869 477L876 475L883 473L889 472L895 473L901 474L908 477L916 479L925 482L934 484L944 485L955 484L965 482L974 480L982 476L989 474L995 471L1000 470L1005 471L1011 473L1018 476L1025 480L1034 483L1045 486L1056 487L1067 486L1077 484L1086 480L1094 476L1101 472L1106 470L1111 469L1116 469L1121 472L1127 476L1135 480L1145 484L1155 487L1167 488L1178 487L1189 485L1199 480L1207 476L1213 472L1218 469L1222 468L1226 469L1231 471L1238 476L1246 480L1255 485L1266 488L1278 489L1289 488L1300 485L1310 480L1318 476L1324 472L1329 469L1333 468L1338 469L1343 472L1349 476L1357 480L1367 484L1378 487L1389 488L1400 487L1411 484L1420 480L1428 476L1434 473L1440 470L1444 469L1449 470L1455 473L1462 476L1470 480L1479 483L1489 485L1500 486L1511 485L1520 483L1529 480L1537 477L1544 474L1550 472L1556 471L1561 472L1567 474L1575 477L1583 479L1592 482L1601 483L1611 484L1621 483L1630 482L1639 479L1647 477L1654 475L1661 473L1667 473L1673 474L1679 475L1687 477L1695 479L1703 481L1713 482L1722 483L1732 482L1741 481L1750 479L1758 477L1765 475L1771 474L1778 473L1784 474L1791 475L1798 477L1806 479L1814 481L1824 483L1833 483L1843 483L1852 481L1861 479L1869 477L1876 475L1883 473L1889 472L1895 473L1901 474L1908 477L1916 479L1925 482L1934 484L1944 485L1955 484L1965 482L1974 480L1982 476L1989 474L1995 471L2000 470L2005 471V900H-40z" fill="#a9e0ee"/><path d="M-12 482L-6 480L0 479L6 479L12 481L18 484L26 487L35 490L45 492L56 493L66 492L76 490L85 487L93 484L100 481L106 478L111 477L116 478L122 480L128 484L136 487L145 491L156 493L167 494L178 493L188 491L197 487L205 483L212 480L217 477L222 476L227 477L232 480L239 483L247 487L256 491L267 494L278 494L289 493L299 491L309 487L316 483L323 480L328 478L333 477L338 478L344 480L351 484L359 487L368 491L378 493L389 494L400 493L410 490L419 487L427 484L433 481L439 479L444 478L450 479L456 481L463 484L471 487L480 490L490 491L500 492L510 491L520 489L529 487L536 484L543 482L550 480L556 480L562 480L568 482L575 484L583 487L592 489L601 490L611 490L621 490L630 488L639 486L646 484L654 483L660 482L667 481L673 482L680 483L687 485L695 486L704 488L713 489L722 489L732 489L741 488L749 486L757 485L764 483L771 482L778 481L784 482L791 483L798 485L806 486L815 488L824 489L833 490L843 489L852 488L861 486L869 484L876 483L883 481L889 481L895 481L902 482L909 484L917 487L925 489L935 490L944 491L954 491L964 489L973 487L981 484L988 482L994 480L1000 479L1006 479L1012 481L1018 484L1026 487L1035 490L1045 492L1056 493L1066 492L1076 490L1085 487L1093 484L1100 481L1106 478L1111 477L1116 478L1122 480L1128 484L1136 487L1145 491L1156 493L1167 494L1178 493L1188 491L1197 487L1205 483L1212 480L1217 477L1222 476L1227 477L1232 480L1239 483L1247 487L1256 491L1267 494L1278 494L1289 493L1299 491L1309 487L1316 483L1323 480L1328 478L1333 477L1338 478L1344 480L1351 484L1359 487L1368 491L1378 493L1389 494L1400 493L1410 490L1419 487L1427 484L1433 481L1439 479L1444 478L1450 479L1456 481L1463 484L1471 487L1480 490L1490 491L1500 492L1510 491L1520 489L1529 487L1536 484L1543 482L1550 480L1556 480L1562 480L1568 482L1575 484L1583 487L1592 489L1601 490L1611 490L1621 490L1630 488L1639 486L1646 484L1654 483L1660 482L1667 481L1673 482L1680 483L1687 485L1695 486L1704 488L1713 489L1722 489L1732 489L1741 488L1749 486L1757 485L1764 483L1771 482L1778 481L1784 482L1791 483L1798 485L1806 486L1815 488L1824 489L1833 490L1843 489L1852 488L1861 486L1869 484L1876 483L1883 481L1889 481L1895 481L1902 482L1909 484L1917 487L1925 489L1935 490L1944 491L1954 491L1964 489L1973 487L1981 484L1988 482L1994 480L2000 479L2006 479V900H-40z" fill="#2a86b4"/></svg></div>
+          <div class="boat"><svg class="l " viewBox="0 0 1000 800" preserveAspectRatio="none"><path d="M330 372v150" stroke="#2b2f38" stroke-width="6"/><path d="M338 376c44 34 62 84 62 128h-62z" fill="#fffaf0"/><path d="M322 392c-34 34-48 74-50 112h50z" fill="#ff8552"/><path d="M256 516h162c-8 26-26 40-50 40h-70c-22 0-36-14-42-40z" fill="#2b2f38"/><path d="M259 526h156l-3 8H262z" fill="#f6c768"/></svg></div>
+          <div class="bob b2"><svg class="l wide" viewBox="0 0 2000 800" preserveAspectRatio="none"><path d="M-22 519L-17 521L-11 526L-3 533L7 541L21 548L36 552L52 553L69 551L83 545L96 538L105 530L112 523L117 519L121 518L125 521L131 526L139 533L150 541L164 547L179 551L195 552L211 550L225 544L237 537L247 530L254 525L259 521L264 521L269 523L276 528L285 534L296 540L309 545L323 548L338 548L352 546L365 542L377 537L386 532L394 528L401 525L407 525L414 527L422 530L431 534L442 539L454 542L467 544L480 544L493 543L506 540L517 537L527 533L535 530L543 528L550 528L558 529L566 531L575 535L586 538L598 541L610 543L623 543L636 542L648 540L660 536L670 533L678 530L686 527L693 527L700 528L708 531L717 534L727 539L739 542L752 545L766 546L780 545L793 541L805 537L815 532L823 527L830 524L836 523L842 524L848 528L857 534L867 540L880 545L894 549L909 550L925 548L939 544L951 537L961 530L968 524L974 520L978 519L983 521L989 526L997 533L1007 541L1021 548L1036 552L1052 553L1069 551L1083 545L1096 538L1105 530L1112 523L1117 519L1121 518L1125 521L1131 526L1139 533L1150 541L1164 547L1179 551L1195 552L1211 550L1225 544L1237 537L1247 530L1254 525L1259 521L1264 521L1269 523L1276 528L1285 534L1296 540L1309 545L1323 548L1338 548L1352 546L1365 542L1377 537L1386 532L1394 528L1401 525L1407 525L1414 527L1422 530L1431 534L1442 539L1454 542L1467 544L1480 544L1493 543L1506 540L1517 537L1527 533L1535 530L1543 528L1550 528L1558 529L1566 531L1575 535L1586 538L1598 541L1610 543L1623 543L1636 542L1648 540L1660 536L1670 533L1678 530L1686 527L1693 527L1700 528L1708 531L1717 534L1727 539L1739 542L1752 545L1766 546L1780 545L1793 541L1805 537L1815 532L1823 527L1830 524L1836 523L1842 524L1848 528L1857 534L1867 540L1880 545L1894 549L1909 550L1925 548L1939 544L1951 537L1961 530L1968 524L1974 520L1978 519L1983 521L1989 526L1997 533L2007 541V900H-40z" fill="#b6e8f2"/><path d="M-22 530L-16 532L-10 537L-1 543L9 549L22 555L37 558L52 559L67 557L82 552L94 546L103 540L111 534L116 530L121 530L126 532L133 536L141 543L152 549L165 555L180 558L195 558L210 556L224 552L235 546L245 540L252 535L259 532L264 532L270 534L277 538L286 543L297 548L310 552L323 555L338 555L351 553L364 550L375 546L385 541L393 538L400 536L407 535L415 537L423 540L432 543L443 547L455 550L467 552L480 552L493 551L505 548L516 545L526 542L535 540L543 538L550 538L558 539L567 541L576 544L587 547L598 549L610 551L623 551L635 550L647 548L659 545L669 542L678 539L686 538L693 537L701 538L709 540L718 543L728 547L740 550L753 553L766 553L779 552L792 549L804 546L814 541L822 537L829 535L836 534L842 535L850 538L858 543L869 548L881 553L895 556L909 557L924 555L937 551L949 546L959 540L967 535L973 531L978 530L984 532L990 537L999 543L1009 549L1022 555L1037 558L1052 559L1067 557L1082 552L1094 546L1103 540L1111 534L1116 530L1121 530L1126 532L1133 536L1141 543L1152 549L1165 555L1180 558L1195 558L1210 556L1224 552L1235 546L1245 540L1252 535L1259 532L1264 532L1270 534L1277 538L1286 543L1297 548L1310 552L1323 555L1338 555L1351 553L1364 550L1375 546L1385 541L1393 538L1400 536L1407 535L1415 537L1423 540L1432 543L1443 547L1455 550L1467 552L1480 552L1493 551L1505 548L1516 545L1526 542L1535 540L1543 538L1550 538L1558 539L1567 541L1576 544L1587 547L1598 549L1610 551L1623 551L1635 550L1647 548L1659 545L1669 542L1678 539L1686 538L1693 537L1701 538L1709 540L1718 543L1728 547L1740 550L1753 553L1766 553L1779 552L1792 549L1804 546L1814 541L1822 537L1829 535L1836 534L1842 535L1850 538L1858 543L1869 548L1881 553L1895 556L1909 557L1924 555L1937 551L1949 546L1959 540L1967 535L1973 531L1978 530L1984 532L1990 537L1999 543L2009 549V900H-40z" fill="#1f75a6"/></svg></div>
+          <div class="bob b3"><svg class="l wide" viewBox="0 0 2000 800" preserveAspectRatio="none"><path d="M-47 595L-33 605L-15 615L6 621L28 624L50 621L70 615L88 607L102 597L113 589L122 584L129 582L137 584L147 589L158 596L173 604L190 610L209 614L228 615L247 614L265 610L281 604L296 599L308 594L319 590L329 589L339 590L350 594L363 598L377 603L393 607L410 611L428 612L446 611L464 608L480 604L495 599L508 594L519 590L529 588L539 588L549 592L560 597L574 604L590 610L608 615L628 618L648 617L668 613L686 606L701 597L713 589L722 583L729 580L736 581L744 586L754 595L768 605L785 615L805 622L828 625L851 623L872 617L890 607L905 596L916 586L924 579L929 576L935 578L942 585L953 595L967 605L985 615L1006 621L1028 624L1050 621L1070 615L1088 607L1102 597L1113 589L1122 584L1129 582L1137 584L1147 589L1158 596L1173 604L1190 610L1209 614L1228 615L1247 614L1265 610L1281 604L1296 599L1308 594L1319 590L1329 589L1339 590L1350 594L1363 598L1377 603L1393 607L1410 611L1428 612L1446 611L1464 608L1480 604L1495 599L1508 594L1519 590L1529 588L1539 588L1549 592L1560 597L1574 604L1590 610L1608 615L1628 618L1648 617L1668 613L1686 606L1701 597L1713 589L1722 583L1729 580L1736 581L1744 586L1754 595L1768 605L1785 615L1805 622L1828 625L1851 623L1872 617L1890 607L1905 596L1916 586L1924 579L1929 576L1935 578L1942 585L1953 595L1967 605L1985 615L2006 621L2028 624V900H-40z" fill="#c9f0f6"/><path d="M-44 606L-30 615L-13 623L7 629L28 631L49 629L68 623L85 616L99 608L111 601L121 597L129 595L138 597L148 602L160 608L175 614L191 619L209 623L228 624L247 622L264 619L280 614L294 609L307 605L318 602L329 602L340 603L351 605L364 609L378 613L394 617L411 620L428 621L446 620L463 618L479 614L494 610L507 605L518 602L529 600L539 601L550 604L562 608L576 614L591 619L609 624L628 626L648 625L666 621L684 616L699 608L711 601L721 596L729 593L737 594L746 599L757 606L770 615L787 623L807 629L828 632L849 630L870 625L888 617L902 608L914 599L922 593L929 590L936 592L945 598L956 606L970 615L987 623L1007 629L1028 631L1049 629L1068 623L1085 616L1099 608L1111 601L1121 597L1129 595L1138 597L1148 602L1160 608L1175 614L1191 619L1209 623L1228 624L1247 622L1264 619L1280 614L1294 609L1307 605L1318 602L1329 602L1340 603L1351 605L1364 609L1378 613L1394 617L1411 620L1428 621L1446 620L1463 618L1479 614L1494 610L1507 605L1518 602L1529 600L1539 601L1550 604L1562 608L1576 614L1591 619L1609 624L1628 626L1648 625L1666 621L1684 616L1699 608L1711 601L1721 596L1729 593L1737 594L1746 599L1757 606L1770 615L1787 623L1807 629L1828 632L1849 630L1870 625L1888 617L1902 608L1914 599L1922 593L1929 590L1936 592L1945 598L1956 606L1970 615L1987 623L2007 629L2028 631V900H-40z" fill="#186294"/></svg></div>
+          <div class="bob b4"><svg class="l wide" viewBox="0 0 2000 800" preserveAspectRatio="none"><path d="M-30 651L-21 649L-13 653L-2 662L12 674L31 687L55 699L82 706L111 707L139 702L165 692L186 679L202 665L214 653L222 646L228 646L236 651L247 661L263 674L283 687L307 696L333 702L360 702L386 697L409 688L429 678L445 668L458 661L469 657L480 658L492 662L506 668L523 675L542 682L563 687L586 690L609 691L631 688L653 683L672 677L689 671L704 666L718 662L730 661L743 663L757 668L772 675L790 683L811 690L835 695L860 696L885 694L908 687L929 678L947 667L960 658L970 651L979 649L987 653L998 662L1012 674L1031 687L1055 699L1082 706L1111 707L1139 702L1165 692L1186 679L1202 665L1214 653L1222 646L1228 646L1236 651L1247 661L1263 674L1283 687L1307 696L1333 702L1360 702L1386 697L1409 688L1429 678L1445 668L1458 661L1469 657L1480 658L1492 662L1506 668L1523 675L1542 682L1563 687L1586 690L1609 691L1631 688L1653 683L1672 677L1689 671L1704 666L1718 662L1730 661L1743 663L1757 668L1772 675L1790 683L1811 690L1835 695L1860 696L1885 694L1908 687L1929 678L1947 667L1960 658L1970 651L1979 649L1987 653L1998 662V900H-40z" fill="#dcf7fa"/><path d="M-31 667L-21 666L-11 669L1 676L16 686L35 698L57 707L83 714L110 715L137 710L162 702L182 690L199 678L211 669L220 663L229 662L238 667L250 676L266 687L286 697L309 705L334 710L360 710L384 706L407 698L426 690L442 682L456 675L468 672L480 673L493 676L508 681L525 687L544 693L564 698L586 700L609 700L630 698L651 694L670 689L687 684L703 679L717 676L731 676L744 677L758 681L774 687L792 694L813 700L835 704L859 705L883 703L906 698L926 690L944 681L958 673L969 667L979 666L989 669L1001 676L1016 686L1035 698L1057 707L1083 714L1110 715L1137 710L1162 702L1182 690L1199 678L1211 669L1220 663L1229 662L1238 667L1250 676L1266 687L1286 697L1309 705L1334 710L1360 710L1384 706L1407 698L1426 690L1442 682L1456 675L1468 672L1480 673L1493 676L1508 681L1525 687L1544 693L1564 698L1586 700L1609 700L1630 698L1651 694L1670 689L1687 684L1703 679L1717 676L1731 676L1744 677L1758 681L1774 687L1792 694L1813 700L1835 704L1859 705L1883 703L1906 698L1926 690L1944 681L1958 673L1969 667L1979 666L1989 669L2001 676V900H-40z" fill="#124f7f"/></svg></div>
+          <div class="bob b5"><svg class="l wide" viewBox="0 0 2000 800" preserveAspectRatio="none"><path d="M-67 776L-35 784L-1 785L32 782L62 774L89 764L112 754L132 746L150 741L167 740L185 742L204 747L225 753L249 761L275 768L303 773L333 776L363 775L393 771L421 763L446 754L468 744L486 736L501 731L515 732L530 738L547 750L569 764L597 778L630 789L665 794L702 792L737 782L767 768L792 751L810 736L824 725L835 721L846 725L860 735L879 749L903 764L933 776L965 784L999 785L1032 782L1062 774L1089 764L1112 754L1132 746L1150 741L1167 740L1185 742L1204 747L1225 753L1249 761L1275 768L1303 773L1333 776L1363 775L1393 771L1421 763L1446 754L1468 744L1486 736L1501 731L1515 732L1530 738L1547 750L1569 764L1597 778L1630 789L1665 794L1702 792L1737 782L1767 768L1792 751L1810 736L1824 725L1835 721L1846 725L1860 735L1879 749L1903 764L1933 776L1965 784L1999 785L2032 782V900H-40z" fill="#eefcfd"/><path d="M-64 786L-33 793L-1 795L31 791L60 785L86 776L110 768L130 761L149 757L167 756L186 757L206 762L227 767L251 774L277 780L304 784L333 786L362 786L391 782L418 776L443 768L465 759L484 752L501 748L516 749L532 755L551 764L573 776L600 788L632 797L666 802L700 800L733 792L763 780L787 765L806 752L821 743L834 740L848 743L863 752L883 764L907 776L936 786L967 793L999 795L1031 791L1060 785L1086 776L1110 768L1130 761L1149 757L1167 756L1186 757L1206 762L1227 767L1251 774L1277 780L1304 784L1333 786L1362 786L1391 782L1418 776L1443 768L1465 759L1484 752L1501 748L1516 749L1532 755L1551 764L1573 776L1600 788L1632 797L1666 802L1700 800L1733 792L1763 780L1787 765L1806 752L1821 743L1834 740L1848 743L1863 752L1883 764L1907 776L1936 786L1967 793L1999 795L2031 791V900H-40z" fill="#0d3e68"/></svg></div>
+        </div>
+        <!-- /scene:ocean -->
+        <span class="pillar"></span>
+        <span class="shine"></span>
+        <span class="bar"></span>
+      </div>
+    </div>
+    <div class="sill" aria-hidden="true">
+      <svg class="cup" viewBox="0 0 90 110">
+        <g class="steam" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".35">
+          <path d="M30 42c-8-10 8-16 0-28"/><path d="M48 40c-8-10 8-18 0-30"/>
+        </g>
+        <path d="M66 62h8a12 12 0 0 1 0 26h-10" fill="none" stroke="#ff8552" stroke-width="7"/>
+        <path d="M10 52h58v36a20 20 0 0 1-20 20H30a20 20 0 0 1-20-20z" fill="#ff8552"/>
+        <path d="M10 52h16v56a20 20 0 0 1-16-20z" fill="#ffb265"/>
+        <ellipse cx="39" cy="52" rx="29" ry="6" fill="#5a2c1d"/>
+      </svg>
+    </div>
+    <figcaption>On your computer, the view is your desktop wallpaper.</figcaption>
+    <div class="controls" hidden>
+      <button type="button" class="next">Next view</button>
+      <button type="button" class="pause">Pause</button>
+    </div>
+  </figure>
+</section>
+
+<section class="trailer" aria-labelledby="trailer-title">
+  <h2 id="trailer-title">Watch the trailer</h2>
+  <div class="player">
+    <button type="button" class="play" data-embed="https://www.youtube-nocookie.com/embed/m6Go-Zrb8wU?rel=0" aria-label="Play the WindowSeat trailer">
+      <img src="images/app-trailer.jpg" width="1280" height="720" loading="lazy" alt="A hand opens a laptop, and a sunset fills the screen.">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#e85d04"/><path d="m40 29 34 21-34 21z" fill="#fff"/></svg>
+    </button>
+  </div>
+</section>
+
+<section class="app" aria-labelledby="app-title">
+  <h2 id="app-title">All your wallpapers in one place</h2>
+  <figure>
+    <img src="images/app-wallpapers.png" width="1024" height="615" loading="lazy" alt="The Wallpapers page of the WindowSeat app: a list of wallpapers, a large preview of the selected one, and the button Set as wallpaper now.">
+    <figcaption>This is the WindowSeat app. Click a wallpaper to preview it, then set it.</figcaption>
+  </figure>
+</section>
+
+<section class="how" aria-labelledby="how-title">
+  <h2 id="how-title">How it works</h2>
+  <ol class="how-steps">
+    <li>
+      <svg viewBox="0 0 300 190" aria-hidden="true">
+        <path d="M54 62a12 12 0 0 1 12-12h52l16 18h100a12 12 0 0 1 12 12v84H54z" fill="#c98a2b"/>
+        <g transform="rotate(-9 110 70)"><rect x="70" y="20" width="84" height="62" rx="9" fill="url(#g-dusk)" stroke="#1a1c21" stroke-width="5"/><path d="m104 41 20 11-20 11z" fill="#fff"/></g>
+        <g transform="rotate(8 190 66)"><rect x="150" y="14" width="84" height="62" rx="9" fill="url(#g-day)" stroke="#1a1c21" stroke-width="5"/><path d="m184 34 20 11-20 11z" fill="#fff"/></g>
+        <path d="M40 92h220l-14 76a10 10 0 0 1-10 8H64a10 10 0 0 1-10-8z" fill="#f6c768"/>
+        <path d="M40 92h220l-2 10H42z" fill="#ffe09a"/>
+      </svg>
+      <h3>Add your videos</h3>
+      <p>Put videos, GIFs or pictures in one folder. Or download the free starter pack in the app.</p>
+    </li>
+    <li>
+      <svg viewBox="0 0 300 190" aria-hidden="true">
+        <circle cx="132" cy="98" r="78" fill="#3a3e47"/><circle cx="132" cy="98" r="64" fill="#fff1c8"/>
+        <path d="M132 34a64 64 0 0 1 64 64h-64z" fill="#ff8552"/>
+        <g stroke="#262a31" stroke-width="5" stroke-linecap="round"><path d="M132 44v8M132 144v8M78 98h8M178 98h8"/><path d="M132 98V58M132 98h32" stroke-width="7"/></g>
+        <circle cx="132" cy="98" r="7" fill="#262a31"/>
+        <path d="M196 112V98a21 21 0 0 1 41-6" fill="none" stroke="#a9b9d2" stroke-width="9" stroke-linecap="round"/>
+        <rect x="184" y="112" width="66" height="54" rx="10" fill="#6c95ee" stroke="#202228" stroke-width="6"/><path d="M217 132v14" stroke="#1a1c21" stroke-width="7" stroke-linecap="round"/>
+      </svg>
+      <h3>Choose when they change</h3>
+      <p>For example, every time you unlock your computer, or once a day.</p>
+    </li>
+    <li>
+      <svg viewBox="0 0 300 190" aria-hidden="true">
+        <rect x="56" y="18" width="188" height="128" rx="12" fill="#3a3e47"/>
+        <svg x="65" y="27" width="170" height="110" viewBox="0 0 170 110"><rect width="170" height="110" fill="url(#g-dusk)"/><circle cx="112" cy="68" r="21" fill="#fff1c8"/><path d="M0 66c50-12 90 14 170 6v38H0z" fill="#ffb265"/><path d="M0 74c60-6 90 26 170 20v16H0z" fill="#ff8552"/></svg>
+        <path d="M30 152h240l-10 14a8 8 0 0 1-6 3H46a8 8 0 0 1-6-3z" fill="#50555f"/><path d="M122 152h56l-4 6h-48z" fill="#2a2d34"/>
+      </svg>
+      <h3>Enjoy the view</h3>
+      <p>The wallpaper changes by itself. You do not need to keep the app open.</p>
+    </li>
+  </ol>
+  <div class="once">
+    <div class="once-row" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p>Every wallpaper is shown once before any repeats.</p>
+  </div>
+</section>
+
+<section class="needs" id="requirements" aria-labelledby="needs-title">
+  <h2 id="needs-title">What you need</h2>
+  <div class="ticket">
+    <dl>
+      <div><dt>Computer</dt><dd>Windows 10 or Windows 11 <small>From the Microsoft Store: Windows 10 version 2004 or newer.</small></dd></div>
+      <div><dt>Free app</dt><dd><a href="https://apps.microsoft.com/detail/9ntm2qc6qws7" target="_blank" rel="noopener noreferrer">Lively Wallpaper</a> <small>It plays the videos. WindowSeat helps you get it if it is missing.</small></dd></div>
+      <div><dt>Internet</dt><dd>To download and install <small>The optional starter pack is a 115 MB download.</small></dd></div>
+      <div><dt>Account</dt><dd>No administrator account needed</dd></div>
+    </dl>
+    <p class="stub"><strong>Does not work</strong> on Windows in S mode</p>
+  </div>
+</section>
+
+<svg class="dunes" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 60C260 0 520 20 800 74s460 30 640-14v110H0z" fill="#ff8552"/>
+  <path d="M0 96c300-60 560-20 820 20s460 10 620-30v84H0z" fill="#ffb265"/>
+  <path d="M0 126c280-46 560 0 840 26 260 22 440-6 600-32v50H0z" fill="#fff3dc"/>
+</svg>
+<section class="install" id="install" aria-labelledby="install-title">
+  <h2 id="install-title">How to install</h2>
+  <ol class="line">
+    <li>
+      <div class="step-text">
+        <h3>Get WindowSeat</h3>
+        <p>Click the button. On the Microsoft Store page, click <strong>Download</strong>. Then open the file you downloaded. It is free.</p>
+        <a class="download" href="https://apps.microsoft.com/detail/9PMVWT0T163J" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1 12H5zM8.500 11V7a3.500 3.500 0 0 1 7 0v4"/></svg>
+          Get it from Microsoft Store
+        </a>
+      </div>
+      <div class="step-art">
+        <svg viewBox="0 0 320 200" role="img" aria-label="Drawing: the WindowSeat page in the Microsoft Store. Click Download.">
+          <g id="store-page"><rect width="320" height="200" rx="16" fill="#1b2230"/><path d="M0 30V16A16 16 0 0 1 16 0h288a16 16 0 0 1 16 16v14z" fill="#0b0e14"/><text x="16" y="20" fill="#f0f0f0" font-size="13">Microsoft Store</text><rect x="22" y="124" width="104" height="40" rx="5" fill="#60cdff"/><text x="74" y="150" fill="#0b0e14" font-size="17" font-weight="600" text-anchor="middle">Download</text><rect x="13" y="115" width="122" height="58" rx="14" fill="none" stroke="#f6c768" stroke-width="3"/></g>
+          <rect x="22" y="48" width="56" height="56" rx="14" fill="#3a3e47"/><rect x="30" y="56" width="40" height="40" rx="8" fill="url(#g-dusk)"/><path d="M30 82c15-5 24 5 40 2v4a8 8 0 0 1-8 8H38a8 8 0 0 1-8-8z" fill="#ff8552"/><path d="M50 56v40" stroke="#3a3e47" stroke-width="3"/>
+          <text x="92" y="82" fill="#fff" font-size="21" font-weight="600">WindowSeat</text>
+          <use href="#pointer" transform="translate(118 153)"/>
+        </svg>
+      </div>
+    </li>
+    <li>
+      <div class="step-text">
+        <h3>Get Lively Wallpaper</h3>
+        <p>WindowSeat needs this free app to play the videos. If you already have it, go to step 3.</p>
+        <p>Open <a href="https://apps.microsoft.com/detail/9ntm2qc6qws7" target="_blank" rel="noopener noreferrer">Lively Wallpaper in the Microsoft Store</a> and click <strong>Download</strong>. Then open the file you downloaded.</p>
+      </div>
+      <div class="step-art">
+        <svg viewBox="0 0 320 200" role="img" aria-label="Drawing: the Lively Wallpaper page in the Microsoft Store. Click Download.">
+          <use href="#store-page"/>
+          <rect x="22" y="48" width="56" height="56" rx="14" fill="#3a3e47"/><path d="m43 63 22 13-22 13z" fill="#f0f0f0"/>
+          <text x="92" y="82" fill="#fff" font-size="21" font-weight="600">Lively Wallpaper</text>
+          <use href="#pointer" transform="translate(118 153)"/>
+        </svg>
+      </div>
+    </li>
+    <li>
+      <div class="step-text">
+        <h3>Open WindowSeat and click Start</h3>
+        <p>Open <strong>WindowSeat</strong> from the Start menu. Choose when your wallpaper changes. If you have no videos yet, tick the box for the free starter pack (115 MB). Then click <strong>Start</strong>.</p>
+      </div>
+      <div class="step-art">
+        <svg viewBox="0 0 320 220" role="img" aria-label="Drawing: the WindowSeat welcome screen. Choose when your wallpaper changes, tick the starter pack if you want it, and click Start.">
+          <rect width="320" height="220" rx="16" fill="#202228"/><path d="M0 28V16A16 16 0 0 1 16 0h288a16 16 0 0 1 16 16v12z" fill="#1a1c21"/>
+          <text x="14" y="19" fill="#f0f0f0" font-size="12">WindowSeat</text>
+          <text x="22" y="58" fill="#f0f0f0" font-size="15" font-weight="600">When should your wallpaper change?</text>
+          <g fill="none" stroke="#f0f0f0" stroke-width="2"><circle cx="30" cy="82" r="7"/><circle cx="30" cy="106" r="7"/><rect x="23" y="128" width="14" height="14" rx="2" fill="#e85d04" stroke="#e85d04"/><path d="m26 135 3 4 6-7"/></g>
+          <circle cx="30" cy="82" r="3.500" fill="#f0f0f0"/>
+          <g fill="#f0f0f0" font-size="13.500"><text x="46" y="87">When I wake or unlock my computer</text><text x="46" y="111">Once a day</text><text x="46" y="140">Download the starter wallpaper pack</text></g>
+          <rect x="22" y="164" width="92" height="36" rx="7" fill="#e85d04"/><text x="68" y="188" fill="#fff" font-size="17" font-weight="700" text-anchor="middle">Start</text>
+          <use href="#pointer" transform="translate(98 184)"/>
+        </svg>
+      </div>
+    </li>
+  </ol>
+</section>
+<svg class="crest" viewBox="0 0 1440 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 36c300-52 560-20 820 22s440 18 620-18v60H0z" fill="#202228"/></svg>
+
+<section class="features" aria-labelledby="features-title">
+  <h2 id="features-title">What you can do</h2>
+  <h3 class="board-title" id="board-title">Choose when your wallpaper changes</h3>
+  <table class="board" aria-labelledby="board-title">
+    <thead><tr><th scope="col">Your choice</th><th scope="col">What happens</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">When I wake or unlock my computer <span>Already chosen for you</span></th><td>A new wallpaper when you turn on, wake, or unlock your computer</td></tr>
+      <tr><th scope="row">Once a day</th><td>One new wallpaper per day</td></tr>
+      <tr><th scope="row">Every few hours</th><td>You choose how many hours</td></tr>
+      <tr><th scope="row">Only when I start my computer</th><td>A new wallpaper only after you sign in</td></tr>
+      <tr><th scope="row">Never (I change it myself)</th><td>You click “Change wallpaper now” when you like</td></tr>
+    </tbody>
+  </table>
+  <div class="more">
+    <div class="now">
+      <h3>Change it right now</h3>
+      <p class="keys"><kbd>Ctrl</kbd> <span>+</span> <kbd>Alt</kbd> <span>+</span> <kbd>W</kbd></p>
+      <p>Press these three keys together, from anywhere in Windows.</p>
+    </div>
+    <div>
+      <h3>Your own files</h3>
+      <p>Use your own videos, GIFs and pictures. Put them in your wallpapers folder. WindowSeat finds them.</p>
+    </div>
+    <div>
+      <h3>Several screens</h3>
+      <p>Show the same wallpaper on every screen, or a different one on each.</p>
+    </div>
+    <div>
+      <h3>Lively’s library</h3>
+      <p>Do you already use Lively Wallpaper? WindowSeat can also use the videos, GIFs and pictures you saved there. Turn this on in Settings.</p>
+    </div>
+    <div>
+      <h3>Keyboard and Narrator</h3>
+      <p>You can use all of WindowSeat with the keyboard. It works with Windows Narrator, which reads the screen aloud.</p>
+    </div>
+    <div class="languages">
+      <h3>13 languages</h3>
+      <ul>
+        <li lang="en">English</li><li lang="es">Español</li><li lang="pt-BR">Português (Brasil)</li><li lang="fr">Français</li><li lang="de">Deutsch</li><li lang="ru">Русский</li><li lang="zh-Hans">简体中文</li><li lang="ja">日本語</li><li lang="ko">한국어</li><li lang="hi">हिन्दी</li><li lang="ar" dir="rtl">العربية</li><li lang="id">Bahasa Indonesia</li><li lang="tr">Türkçe</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="privacy" aria-labelledby="privacy-title">
+  <div>
+    <h2 id="privacy-title">Your privacy</h2>
+    <p class="lead">WindowSeat never connects to the internet on its own.</p>
+    <p>It has no accounts, no ads, no tracking, and no update checks.</p>
+  </div>
+  <ul>
+    <li>It goes online in only one case, and only if you agree: to download the starter wallpaper pack from this project’s GitHub page.</li>
+    <li>Your wallpapers and settings stay on your computer.</li>
+    <li>It runs only as your user account, never as administrator.</li>
+    <li>Lively Wallpaper and the Microsoft Store are separate. They may check for updates. <a href="https://github.com/c-o-d-e-r-s-a/windowseat#your-privacy" target="_blank" rel="noopener noreferrer">Read all the privacy details</a>.</li>
+  </ul>
+</section>
+
+<section class="questions" id="questions" aria-labelledby="questions-title">
+  <h2 id="questions-title">Questions</h2>
+  <div>
+    <details>
+      <summary>Is it really free?</summary>
+      <p>Yes. You do not pay, and there are no ads and no accounts. Lively Wallpaper is free too. The code of WindowSeat is public, so anyone can read it.</p>
+    </details>
+    <details>
+      <summary>Does it slow down my computer or use a lot of battery?</summary>
+      <p>Lively pauses the video when a game or full-screen app is open. You can also make it pause on battery, in Lively’s settings. WindowSeat itself only runs for about a second when it changes the wallpaper. The app only runs while you have it open.</p>
+    </details>
+    <details>
+      <summary>How do I uninstall?</summary>
+      <p>Open Windows <strong>Settings</strong>, then <strong>Apps</strong>, then <strong>Installed apps</strong>. Find <strong>WindowSeat</strong> and click <strong>Uninstall</strong>. WindowSeat removes everything it added. It does not delete wallpapers you added yourself. Lively Wallpaper stays installed. You can remove it the same way.</p>
+    </details>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <svg class="sunset" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <circle cx="900" cy="186" r="150" fill="#f6c768" opacity=".16"/><circle cx="900" cy="186" r="108" fill="#f6c768" opacity=".3"/><circle cx="900" cy="186" r="74" fill="#fff1c8"/>
+    <path d="M0 150c300-50 620 20 860 60s420 0 580-30v120H0z" fill="#ffb265"/>
+    <path d="M0 176c280-30 560 40 840 72s440 0 600-24v76H0z" fill="#ff8552"/>
+    <path d="M0 232c260-24 540 24 800 40s480-8 640-24v52H0z" fill="#1a1c21"/>
+  </svg>
+  <div class="foot">
+    <div>
+      <p class="brand"><img src="images/logo-150x150.png" width="44" height="44" alt=""> WindowSeat</p>
+      <p>Made by Saad Agaria.<br>Free and open source, under the <a href="https://github.com/c-o-d-e-r-s-a/windowseat/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">Apache License 2.0</a>.</p>
+      <p>Wallpapers are played by <a href="https://github.com/rocksdanister/lively" target="_blank" rel="noopener noreferrer">Lively Wallpaper</a>, made by rocksdanister.</p>
+    </div>
+    <nav aria-label="Project">
+      <h2>Help and project</h2>
+      <ul>
+        <li><a href="https://github.com/c-o-d-e-r-s-a/windowseat/discussions" target="_blank" rel="noopener noreferrer">Ask a question</a></li>
+        <li><a href="https://github.com/c-o-d-e-r-s-a/windowseat/issues/new/choose" target="_blank" rel="noopener noreferrer">Report a bug</a></li>
+        <li><a href="https://github.com/c-o-d-e-r-s-a/windowseat/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">Report a security problem</a></li>
+        <li><a href="https://apps.microsoft.com/detail/9PMVWT0T163J" target="_blank" rel="noopener noreferrer">WindowSeat in the Microsoft Store</a></li>
+        <li><a href="https://github.com/c-o-d-e-r-s-a/windowseat" target="_blank" rel="noopener noreferrer">WindowSeat on GitHub</a></li>
+      </ul>
+    </nav>
+    <nav id="languages" aria-label="Guides in other languages">
+      <h2>Read the guide in your language</h2>
+      <ul class="guides">
+        <li><a lang="es" hreflang="es" href="https://github.com/c-o-d-e-r-s-a/windowseat/blob/main/docs/README.es.md" target="_blank" rel="noopener noreferrer">Español</a></li>
+        <li><a lang="pt-BR" hreflang="pt-BR" href="https://github.com/c-o-d-e-r-s-a/windowseat/blob/main/docs/README.pt-BR.md" target="_blank" rel="noopener noreferrer">Português (Brasil)</a></li>
+        <li><a lang="fr" hreflang="fr" href="https://github.com/c-o-d-e-r-s-a/windowseat/blob/main/docs/README.fr.md" target="_blank" rel="noopener noreferrer">Français</a></li>
+        <li><a lang="de" hreflang="de" href="https://github.com/c-o-d-e-r-s-a/windowseat/blob/main/docs/README.de.md" target="_blank" rel="noopener noreferrer">Deutsch</a></li>
+        <li><a lang="ru" hreflang="ru" href="https://github.com/c-o-d-e-r-s-a/windowseat/blob/main/docs/README.ru.md" target="_blank" rel="noopener noreferrer">Русский</a></li>
+        <li><a lang="zh-Hans" hreflang="zh-Hans" href="https://github.com/c-o-d-e-r-s-a/windowseat/blob/main/docs/README.zh-Hans.md" target="_blank" rel="noopener noreferrer">简体中文</a></li>
+        <li><a lang="ja" hreflang="ja" href="https://github.com/c-o-d-e-r-s-a/windowseat/blob/main/docs/README.ja.md" target="_blank" rel="noopener noreferrer">日本語</a></li>
+        <li><a lang="ko" hreflang="ko" href="https://github.com/c-o-d-e-r-s-a/windowseat/blob/main/docs/README.ko.md" target="_blank" rel="noopener noreferrer">한국어</a></li>
+        <li><a lang="hi" hreflang="hi" href="https://github.com/c-o-d-e-r-s-a/windowseat/blob/main/docs/README.hi.md" target="_blank" rel="noopener noreferrer">हिन्दी</a></li>
+        <li><a lang="ar" hreflang="ar" dir="rtl" href="https://github.com/c-o-d-e-r-s-a/windowseat/blob/main/docs/README.ar.md" target="_blank" rel="noopener noreferrer">العربية</a></li>
+        <li><a lang="id" hreflang="id" href="https://github.com/c-o-d-e-r-s-a/windowseat/blob/main/docs/README.id.md" target="_blank" rel="noopener noreferrer">Bahasa Indonesia</a></li>
+        <li><a lang="tr" hreflang="tr" href="https://github.com/c-o-d-e-r-s-a/windowseat/blob/main/docs/README.tr.md" target="_blank" rel="noopener noreferrer">Türkçe</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+<!-- Shapes and colours shared by the drawings above. -->
+<!-- scene:defs -->
+<svg class="defs" width="0" height="0" aria-hidden="true"><defs>
+<linearGradient id="g-sunset" x2="0" y2="1"><stop offset="0" stop-color="#4f80e2"/><stop offset="0.22" stop-color="#86a0d6"/><stop offset="0.4" stop-color="#d3bfa6"/><stop offset="0.52" stop-color="#f6c768"/><stop offset="0.68" stop-color="#ffe09a"/></linearGradient>
+<linearGradient id="g-dusk" x2="0" y2="1"><stop offset="0" stop-color="#5b88e8"/><stop offset="0.6" stop-color="#f6c768"/><stop offset="1" stop-color="#ffe09a"/></linearGradient>
+<linearGradient id="g-day" x2="0" y2="1"><stop offset="0" stop-color="#2f7fd8"/><stop offset="0.34" stop-color="#7cc0f0"/><stop offset="0.54" stop-color="#ffeccb"/></linearGradient>
+<linearGradient id="g-night" x2="0" y2="1"><stop offset="0" stop-color="#040916"/><stop offset="0.4" stop-color="#0a1f38"/><stop offset="0.71" stop-color="#1c6a66"/></linearGradient>
+<linearGradient id="g-lake" x2="0" y2="1"><stop offset="0" stop-color="#1d6361"/><stop offset="1" stop-color="#040c14"/></linearGradient>
+<linearGradient id="g-winter" x2="0" y2="1"><stop offset="0" stop-color="#1d2d54"/><stop offset="0.3" stop-color="#4b6699"/><stop offset="0.52" stop-color="#b4bcd6"/><stop offset="0.66" stop-color="#ffd9b4"/></linearGradient>
+<linearGradient id="g-stone" x2="0" y2="1"><stop offset="0" stop-color="#b5503a"/><stop offset="1" stop-color="#8a3a30"/></linearGradient>
+<linearGradient id="g-aurora" x2="0" y2="1"><stop offset="0" stop-color="#ff8fa3" stop-opacity="0"/><stop offset="0.25" stop-color="#ff9fa8" stop-opacity="0.12"/><stop offset="0.55" stop-color="#3be0a0" stop-opacity="0.5"/><stop offset="0.92" stop-color="#a4ffd6" stop-opacity="0.95"/><stop offset="1" stop-color="#a4ffd6" stop-opacity="0"/></linearGradient>
+<linearGradient id="g-aurora2" x2="0" y2="1"><stop offset="0" stop-color="#6c95ee" stop-opacity="0"/><stop offset="0.5" stop-color="#38b6c8" stop-opacity="0.35"/><stop offset="0.92" stop-color="#5ff0c0" stop-opacity="0.6"/><stop offset="1" stop-color="#5ff0c0" stop-opacity="0"/></linearGradient>
+<radialGradient id="g-sun"><stop offset="0" stop-color="#fff1c8" stop-opacity="0.85"/><stop offset="1" stop-color="#fff1c8" stop-opacity="0"/></radialGradient>
+<radialGradient id="g-moon"><stop offset="0" stop-color="#fff8e6" stop-opacity="0.45"/><stop offset="1" stop-color="#fff8e6" stop-opacity="0"/></radialGradient>
+<radialGradient id="g-lamp"><stop offset="0" stop-color="#ff9a4d" stop-opacity="0.55"/><stop offset="1" stop-color="#ff9a4d" stop-opacity="0"/></radialGradient>
+<radialGradient id="g-warm"><stop offset="0" stop-color="#ffb84d" stop-opacity="0.8"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient>
+<path id="pine" d="M30 0 43 32 37 31 51 64 42 62 60 100 34 97V120H26V97L0 100 18 62 9 64 23 31 17 32z"/>
+<g id="pine-snow"><path d="M30 0 43 32 37 31 51 64 42 62 60 100 34 97V120H26V97L0 100 18 62 9 64 23 31 17 32z"/><path d="M30 0 43 32 36 28 31 34 25 27 17 32zM42 44 51 64 42 58 33 66 24 58 9 64 18 44 24 52 31 46 37 53zM50 79 60 100 47 92 34 99 22 91 0 100 11 78 22 86 31 80 40 88z" fill="#f4f8fd"/></g>
+<path id="pointer" d="M0 0v25l6-5 5 11 6-3-5-10h8z" fill="#fff" stroke="#1a1c21" stroke-width="2" stroke-linejoin="round"/>
+</defs></svg>
+<!-- /scene:defs -->
+<script src="site.js"></script>
+</body>
+</html>

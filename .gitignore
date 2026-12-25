@@ -15,7 +15,9 @@ free wallpapers/
 !/assets/logo.png
 !/assets/store/logo-*.png
 !/docs/app-*.png
+!/docs/app-trailer.jpg
 *.zip
+*.bundle
 *.msix
 *.msixupload
 

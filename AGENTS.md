@@ -30,7 +30,7 @@ Priorities, in order. When two conflict, the higher one wins:
 - **Windows PowerShell 5.1 only** (built into Windows). Do not use PowerShell 7 syntax (`??`, `?:`, `-Parallel`, `ForEach-Object -AsJob`, and so on). .NET Framework 4.8 types are fine: WPF loaded from a XAML string with `[Windows.Markup.XamlReader]` (the app), and WinForms. No `Add-Type` or other runtime compiling (it fails when `%TEMP%` has CJK characters). No third-party modules.
 - **Save every `.ps1` as UTF-8 with BOM.** PowerShell 5.1 reads BOM-less files as the system ANSI code page, which corrupts non-English text. Read and write JSON with `-Encoding UTF8`.
 - **Paths must work for everyone:** user names with spaces and non-ASCII characters (`C:\Users\José María`, `C:\Users\张伟`), other drive letters, and OneDrive. Always quote paths. Never hardcode `C:\`, a user name, or `C:\Wallpapers`. Use `$env:LOCALAPPDATA`, `$env:USERPROFILE`, and so on.
-- **No user-facing text in code.** Every string a user can see comes from `locales/<lang>.json` through the shared `Get-Text` helper. Write English strings in simple, short sentences with no idioms, so they translate well.
+- **No user-facing text in code.** Every string a user can see comes from `locales/<lang>.json` through the shared `Get-Text` helper. Write English strings in simple, short sentences with no idioms, so they translate well. This rule is for the app. The website (`site/`) is English text written directly in its HTML, in the same simple style.
 - **Never delete user files.** The only things Windowseat may delete are files it created itself: its install folder, its config, state, and log, its scheduled task, its shortcuts, and Lively imports it recorded in `state.json`.
 - **No wallpaper files (videos, GIFs) in git.** `.gitignore` blocks them, including the maintainer's `free wallpapers/` folder. The only wallpapers we distribute are in the starter pack zip on GitHub Releases.
 - **Starter pack: public domain only.** Every file must be CC0, public domain, or a work the maintainer created. Never include Pixabay, Pexels, Mixkit, or similar "free to use" content published under their own licenses: they forbid redistributing files as-is ("standalone"), including as wallpapers. Pixabay content published **before January 9, 2019** is CC0 and allowed. Linking to any wallpaper's page is always fine; that's what the recommendation pages are for. Tests create any media they need under `$env:TEMP` and delete it afterwards.
@@ -69,10 +69,12 @@ windowseat/                     (this repo)
     Build-WsCaption.ps1         builds src/WsCaption.dll
     Build-Msix.ps1              builds the Store package
     Test-MsixSideload.ps1       maintainer tool: installs, updates and removes the Store package locally
+    Build-Site.ps1              builds the website into dist/site: site/ plus its images from docs/ and assets/
+  site/                         the public website: one page of plain HTML, CSS and JavaScript; loads nothing from other hosts
   docs/
     wallpaper-sites.md          "Best websites for wallpapers"
     my-recommendations.md       "My recommendations": the author's favourites, linked to their pages
-  assets/                       logo master, windowseat.ico, store/ PNGs (with docs/app-*.png, the only images in git)
+  assets/                       logo master, windowseat.ico, store/ PNGs (with docs/app-*.png and docs/app-trailer.jpg, the only images in git)
   installer/
     windowseat.iss              Inno Setup script (wraps Install.ps1 / Uninstall.ps1)
   packaging/
@@ -82,6 +84,7 @@ windowseat/                     (this repo)
     run.ps1                     runs every check in tests/; exits non-zero on failure
   LICENSE, NOTICE               Apache 2.0 and the attribution notice
   .github/workflows/release.yml on a tag: builds and publishes Windowseat-Setup.exe + SHA256; checks the MSIX build
+  .github/workflows/pages.yml   on a push to main that changes the website: publishes it to GitHub Pages
 ```
 
 ### On the user's machine
@@ -158,6 +161,8 @@ Three channels, all free, two packages built from the same `src/`. One differenc
 | GitHub Releases | `Windowseat-Setup.exe` (Inno, per-user) | no (SmartScreen warns; SignPath later, optional) | Inno copies files, runs `Install.ps1 -Silent` |
 | winget (`winget-pkgs`) | the same `.exe`, silent switches | no (winget doesn't require it) | same, silently: never downloads the starter pack |
 | Microsoft Store | MSIX | by Microsoft, free, on submission | see below |
+
+**Only app releases may be "Latest" on GitHub.** The website only links to the Microsoft Store and offers no setup file; `README.md` and its translations send people to the Releases page for `Windowseat-Setup.exe`. If any other release (such as a new starter pack) is marked "Latest", people see that one first and do not find the setup file. Create those releases with `gh release create ... --latest=false`, or untick **Set as the latest release**.
 
 All channels end the same way: the app's first-run welcome asks for the mode and offers the starter pack, so the Inno wizard has no custom pages.
 
