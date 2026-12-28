@@ -26,7 +26,7 @@ try {
     $lively = [pscustomobject]@{ WallpaperDir = $lib; DataDir = $lib; Store = $true }
     $staleDir = Join-Path $work 'OldInstallerLib\SaveData\wptmp\stale1'
     [void][IO.Directory]::CreateDirectory($staleDir)
-    [IO.File]::WriteAllText("$staleDir\LivelyInfo.json", '{}')
+    [IO.File]::WriteAllText("$staleDir\LivelyInfo.json", '{"Type":7,"FileName":"a.mp4"}')
     [IO.File]::WriteAllText("$staleDir\a.mp4", 'abc')
     [IO.File]::WriteAllText("$work\a.mp4", 'abc')
     Assert (-not (Test-WsImportFolder $lively $staleDir)) 'stale import under removed Lively library is rejected'
@@ -161,7 +161,7 @@ try {
         [IO.File]::WriteAllBytes("$w500\$n", [byte[]](1..16))
         $d = "$imp500\d$i"
         [void][IO.Directory]::CreateDirectory($d)
-        [IO.File]::WriteAllText("$d\LivelyInfo.json", '{}')
+        [IO.File]::WriteAllText("$d\LivelyInfo.json", "{`"Type`":7,`"FileName`":`"$n`"}")
         [IO.File]::WriteAllBytes("$d\$n", [byte[]](1..16))
     }
     $t0 = Get-Date

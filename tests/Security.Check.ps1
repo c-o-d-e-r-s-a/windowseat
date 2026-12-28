@@ -138,12 +138,38 @@ try {
     $lively = @{ WallpaperDir = "$work\Library"; DataDir = "$work\Library" }
     $import = "$work\Library\SaveData\wptmp\sample"
     [void][IO.Directory]::CreateDirectory($import)
-    [IO.File]::WriteAllText("$import\LivelyInfo.json", '{}')
+    [IO.File]::WriteAllText("$import\LivelyInfo.json", '{"Type":7,"FileName":"clip.mp4"}')
     [IO.File]::WriteAllText("$import\clip.mp4", 'one')
     [IO.File]::WriteAllText("$work\Library\WallpaperLayout.json", '[]')
     $record = @{ createdImports = @($import); imports = @{ 'clip.mp4|3' = $import } }
     Assert ((Find-LivelyImport $lively ([IO.FileInfo]::new("$import\clip.mp4")) $import) -eq $import) 'verified import reuse'
     Assert (-not (Test-WsImportFolder $lively $root)) 'only the current library is eligible'
+    # A matching video next to a LivelyInfo.json that opens something else must never reach Lively.
+    & {
+        $script:setwpCalls = 0
+        function Start-Process($FilePath, $ArgumentList, [switch]$PassThru, $WindowStyle) {
+            $script:setwpCalls++
+            [pscustomobject]@{} | Add-Member ScriptMethod WaitForExit { $true } -PassThru
+        }
+        $clip = [IO.FileInfo]::new("$import\clip.mp4")
+        $stub = @{ Exe = 'stub'; WallpaperDir = $lively.WallpaperDir; DataDir = $lively.DataDir }
+        Assert (Invoke-LivelySetwp $stub $import) 'a real video import is passed to Lively'
+        [IO.File]::WriteAllText("$import\evil.exe", 'x')
+        foreach ($json in '{"Type":0,"FileName":"evil.exe"}', '{"Type":7,"FileName":"evil.exe"}', '{"Type":0,"FileName":"clip.mp4"}',
+                          '{"Type":7,"FileName":"C:\\evil\\clip.mp4","IsAbsolutePath":true}', '{"Type":7,"FileName":"..\\clip.mp4"}', '{}', 'not json') {
+            [IO.File]::WriteAllText("$import\LivelyInfo.json", $json)
+            Assert (-not (Find-LivelyImport $lively $clip $import)) "decoy cached import is not reused: $json"
+            Assert (-not (Find-LivelyImport $lively $clip)) "decoy import is not found by scan: $json"
+            Assert (-not (Invoke-LivelySetwp $stub $import)) "decoy import is not passed to Lively: $json"
+        }
+        Assert ($script:setwpCalls -eq 1) 'Lively started only for the real import'
+        [IO.File]::WriteAllText("$import\other.mp4", 'two')
+        [IO.File]::WriteAllText("$import\LivelyInfo.json", '{"Type":7,"FileName":"other.mp4"}')
+        Assert (-not (Find-LivelyImport $lively $clip $import)) 'an import of another video is not reused'
+        [IO.File]::Delete("$import\evil.exe")
+        [IO.File]::Delete("$import\other.mp4")
+        [IO.File]::WriteAllText("$import\LivelyInfo.json", '{"Type":7,"FileName":"clip.mp4"}')
+    }
     Remove-WsImports $lively $record
     Assert (-not [IO.Directory]::Exists($import)) 'known unused test import removed'
 

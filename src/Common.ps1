@@ -353,13 +353,16 @@ function Test-WsImportFolder($Lively, [string]$Path) {
         (Test-WsLocalPath "$Path\LivelyInfo.json") -and [IO.File]::Exists("$Path\LivelyInfo.json")
 }
 
+# Lively opens what LivelyInfo.json names, so that must be this media file, not just a file lying next to it.
+function Test-WsImportOf($Lively, [string]$Path, [IO.FileInfo]$File) {
+    $item = Get-LivelyLibraryItem $Lively $Path
+    [bool]($item -and [IO.Path]::GetFileName($item.Media) -eq $File.Name -and $item.Length -eq $File.Length)
+}
+
 function Find-LivelyImport($Lively, [IO.FileInfo]$File, [string]$Cached) {
     $root = Join-Path $Lively.WallpaperDir 'SaveData\wptmp'
     if (-not (Test-WsLocalPath $root)) { return }
-    if ($Cached -and (Test-WsImportFolder $Lively $Cached)) {
-        $copy = Join-Path $Cached $File.Name
-        if ((Test-WsLocalPath $copy) -and [IO.File]::Exists($copy) -and [IO.FileInfo]::new($copy).Length -eq $File.Length) { return $Cached }
-    }
+    if ($Cached -and (Test-WsImportFolder $Lively $Cached) -and (Test-WsImportOf $Lively $Cached $File)) { return $Cached }
     foreach ($dir in Get-ChildItem -LiteralPath $root -Directory -ErrorAction SilentlyContinue) {
         if ($dir.FullName.Length -ge 260 -or ([int]$dir.Attributes -band $WsSkipAttributes)) { continue }
         $copy = Join-Path $dir.FullName $File.Name
@@ -369,7 +372,7 @@ function Find-LivelyImport($Lively, [IO.FileInfo]$File, [string]$Cached) {
             if (-not [IO.File]::Exists($copy) -or -not [IO.File]::Exists($info)) { continue }
             if (([int][IO.File]::GetAttributes($copy) -band $WsSkipAttributes) -or
                 ([int][IO.File]::GetAttributes($info) -band $WsSkipAttributes)) { continue }
-            if ([IO.FileInfo]::new($copy).Length -eq $File.Length) { return $dir.FullName }
+            if ([IO.FileInfo]::new($copy).Length -eq $File.Length -and (Test-WsImportOf $Lively $dir.FullName $File)) { return $dir.FullName }
         } catch {}
     }
 }
@@ -591,7 +594,8 @@ function Invoke-LivelySetwp($Lively, [string]$Target, [int]$Monitor = 0) {
     if (-not (Test-WsLocalPath $Target)) { Write-Log 'Lively setwp target path rejected'; return $false }
     $isImport = [IO.Directory]::Exists($Target)
     if ($isImport) {
-        if (-not ((Test-WsImportFolder $Lively $Target) -or (Test-WsLibraryFolder $Lively $Target))) { Write-Log 'Lively setwp import folder invalid'; return $false }
+        # Covers wptmp imports too. Test-WsImportFolder is not enough here: it doesn't read what LivelyInfo.json opens.
+        if (-not (Test-WsLibraryFolder $Lively $Target)) { Write-Log 'Lively setwp import folder invalid'; return $false }
     } elseif ([IO.Path]::GetExtension($Target) -notin $WsExtensions -or -not [IO.File]::Exists($Target)) {
         Write-Log 'Lively setwp file missing or unsupported'
         return $false
