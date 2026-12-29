@@ -71,6 +71,8 @@ In the app, go to **Settings** and pick one:
 
 To stop automatic changes for a while, pick **Never (I change it myself)**. When you want them back, choose your usual option and click **Save**.
 
+If you just signed in, WindowSeat waits for Lively Wallpaper to finish starting before it changes the wallpaper. The first change after sign-in may take a little while.
+
 ## Add or remove wallpapers
 
 - **Add your own:** click **Open my wallpapers folder** in the app and drop videos, GIFs or pictures (`.mp4`, `.webm`, `.gif`, `.jpg`, `.png` and more) into it. WindowSeat picks them up automatically.
